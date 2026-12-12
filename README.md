@@ -1,5 +1,7 @@
 # PARAFISH
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25124840.svg)](https://doi.org/10.5281/zenodo.25124840)
+
 **PARAFISH** is an open-source web platform for the bioinformatic analysis of DNA
 metabarcoding data, built for surveys of fish and their parasites. It runs the whole
 workflow from a graphical interface in the browser: quality control, primer removal and
@@ -377,6 +379,11 @@ BLAST+, BOLDigger3, MAFFT, FastTree 2, RAxML-NG, SILVA, PR2, BOLD and scikit-bio
 > Faria, J. F. F. (2026). *Development of a Cross-Platform Graphical Interface for
 > Bioinformatic Analysis of Metabarcoding Data*. MSc dissertation in Bioinformatics,
 > University of Minho.
+
+To cite the software itself, use the Zenodo record (this DOI always resolves to the latest release):
+
+> Faria, J. F. F. (2026). *PARAFISH* [Software]. Zenodo.
+> https://doi.org/10.5281/zenodo.25124840
 
 ## Acknowledgements
 
