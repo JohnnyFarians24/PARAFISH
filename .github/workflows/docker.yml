@@ -59,7 +59,6 @@ jobs:
           ' 2>&1 | tee ci_logs/02_versions.txt
 
       - name: Test suite inside the image
-        continue-on-error: true
         run: |
           set -o pipefail
           docker run --rm parafish:ci bash -c 'pip install -q pytest && python -m pytest -q -p no:cacheprovider' 2>&1 | tee ci_logs/03_pytest.txt

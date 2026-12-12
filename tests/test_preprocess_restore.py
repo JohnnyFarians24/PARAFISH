@@ -42,6 +42,10 @@ def _make_run(runs_root: Path, project_slug: str, run_id: str) -> Path:
     return run_dir
 
 
+@unittest.skipUnless(
+    SRC_PREPROCESS.is_dir(),
+    "needs the local reference run {} (not distributed with the repository)".format(SRC_PREPROCESS),
+)
 class PreprocessRestoreLogicTests(unittest.TestCase):
     def setUp(self):
         self._prev = os.environ.get("RUNS_DIR")

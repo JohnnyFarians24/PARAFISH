@@ -1,6 +1,6 @@
 # Conda environment for PARAFISH (used by the Dockerfile; also: conda env create -f environment.yml).
 # Versions follow the environment that produced the Guadiana results (Ubuntu 24.04 server,
-# October 2026), which is known to resolve together. BLAST is left unpinned: older builds
+# October 2026), which is known to resolve together. BLAST is pinned to 2.17.0, the version of the server; older builds
 # (2.15.0) require libzlib < 1.3 and cannot be installed next to current R packages.
 name: parafish
 channels:
@@ -16,7 +16,7 @@ dependencies:
   - raxml-ng=2.0.3
   - fasttree=2.2.0
   - pear=0.9.11
-  - blast
+  - blast=2.17.0
   - r-base=4.5
   - bioconductor-dada2=1.38.0
   - openjdk

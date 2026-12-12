@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import os
+
 import json as _json
 import threading
 from importlib import import_module
@@ -169,10 +171,16 @@ def main() -> None:
 	# The duplicate-toast problem is handled where it belongs: the connection banner
 	# reports a dead server once, with a retry count. A crashed callback is a different
 	# thing and must remain visible.
+	# Flask/Werkzeug debug mode is off by default: the app may listen on 0.0.0.0 inside
+	# Docker, and the interactive debugger must never be reachable from the network.
+	# PARAFISH_DEBUG=1 turns it back on for local development. The Dash error overlay
+	# (dev_tools_ui) is set explicitly so that crashed callbacks stay visible either way.
+	debug = os.environ.get("PARAFISH_DEBUG", "0").strip().lower() in {"1", "true", "yes"}
 	app.run(
-		debug=True,
+		debug=debug,
 		threaded=True,
 		use_reloader=False,
+		dev_tools_ui=True,
 		dev_tools_props_check=False,
 	)
 
