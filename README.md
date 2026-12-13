@@ -324,9 +324,10 @@ machine.
 python -m pytest tests/ -q
 ```
 
-**712 tests**: 710 pass and 2 are skipped on the development machine (commit `acb38ae`).
-Inside the Docker image in CI, 12 tests fail because they rebuild pages from stored
-reference runs that are not distributed with the repository.
+**712 tests**: 710 pass and 2 are skipped on the development machine (commit `acb38ae`,
+the version described in the dissertation). Tests that rebuild pages from stored reference
+runs are skipped when those runs are not present, so inside the Docker image in CI the
+suite gives 696 passed and 16 skipped, with no failures (release v1.0.0).
 
 ---
 
