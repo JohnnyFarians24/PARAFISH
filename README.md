@@ -91,11 +91,26 @@ it, the record shows the commit as `unknown`. Build from a **clean clone**: the 
 copies the working directory, so local runs, test data or reference caches would end up in
 the image.
 
-The image is built from `continuumio/miniconda3` and installs every tool from
-`environment.yml` with fixed versions. It is built and tested on GitHub by the
-`docker-validation` workflow, which lists the tool versions inside the image, runs the
-test suite inside it and checks that the interface answers over HTTP. It was also built
-from a clean clone on a laptop with 3 GB available to Docker, in 7 to 9 minutes.
+The image is built from `mambaorg/micromamba` on Debian 12, pinned by digest. It installs
+the tools from `conda-lock.yml` and the Python packages from `requirements.lock`, both with
+checksums, so every build of a commit gets exactly the same environment. After a change to
+`environment.yml` or `requirements.txt`, regenerate the locks with the commands below and
+commit them in the same pull request, together with `docker/env-manifest.txt`, which
+`scripts/env_manifest.sh` writes from inside the new image.
+
+```bash
+pip install uv conda-lock
+uv pip compile requirements.txt --python-version 3.13 --python-platform x86_64-manylinux_2_28 --generate-hashes -o requirements.lock
+uv pip compile requirements-dev.txt -c requirements.lock --python-version 3.13 --python-platform x86_64-manylinux_2_28 --generate-hashes -o requirements-dev.lock
+conda-lock lock -f environment.yml -p linux-64 --lockfile conda-lock.yml
+```
+
+The image is built and tested on GitHub by the `docker-validation` workflow, which checks
+its environment against `docker/env-manifest.txt`, lists the tool versions inside it, runs
+the test suite inside it and checks that the interface answers over HTTP. The app runs as
+an unprivileged user with UID and GID 1000, so files written to `RUNS_DIR` belong to the
+usual first user on Linux and WSL; if yours differ, add
+`--build-arg PARAFISH_UID=$(id -u) --build-arg PARAFISH_GID=$(id -g)` to the build.
 
 ```bash
 docker compose down          # stop
@@ -114,7 +129,7 @@ run. `docs/setup_docker.md` has the longer setup notes.
 | cutadapt | 5.2 | BLAST+ | 2.17.0 |
 | Trimmomatic | 0.39 | MAFFT | 7.526 |
 | PEAR | 0.9.11 | FastTree | 2.2.0 |
-| BOLDigger3 | 3.x | RAxML-NG | 2.0.3 |
+| BOLDigger3 | 3.0.3 | RAxML-NG | 2.0.3 |
 
 ---
 
@@ -332,11 +347,6 @@ Tests that run external tools (cutadapt, VSEARCH, BLAST+, Trimmomatic, R/DADA2) 
 marked `tools` and are skipped when the tool is missing, unless `PARAFISH_REQUIRE_TOOLS=1`
 is set, which turns a missing tool into a failure. GitHub Actions runs the fast set and the
 full set with the Conda environment on every push and pull request.
-
-**712 tests**: 710 pass and 2 are skipped on the development machine (commit `acb38ae`,
-the version described in the dissertation). Tests that rebuild pages from stored reference
-runs are skipped when those runs are not present, so inside the Docker image in CI the
-suite gives 696 passed and 16 skipped, with no failures (release v1.0.0).
 
 ---
 
