@@ -2,4 +2,4 @@ feature_id,feature_type,Consensus_Kingdom,Consensus_Phylum,Consensus_Class,Conse
 OTU1,OTU,Eukaryota,Vertebrata,Actinopterygii,,,Gadus,Gadus_morhua,,,SILVA,PR2|SILVA,high,,,,Gadus_morhua,1.00,lca,
 OTU2,OTU,Eukaryota,Nematozoa,Chromadorea,Ascaridida,,Hysterothylacium,Hysterothylacium_reliquens,,,SILVA,PR2|SILVA,moderate,,,,Hysterothylacium_reliquens,0.84,lca,
 OTU3,OTU,Eukaryota,Nematozoa,Chromadorea,Ascaridida,,Hysterothylacium,,,,SILVA,PR2|SILVA,high,,,,,1.00,lca,
-OTU4,OTU,Eukaryota,Platyhelminthes,Trematoda,Azygiida,,Gadus,Gadus_morhua,,,PR2,PR2|SILVA,high,,,,Gadus_morhua,0.95,lca,
+OTU4,OTU,Eukaryota,Platyhelminthes,Trematoda,Azygiida,,,,,,PR2,PR2|SILVA,high,,,,,1.00,lca,
