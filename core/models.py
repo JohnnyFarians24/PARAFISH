@@ -152,6 +152,8 @@ class RunConfig:
 		"truncQ": 2,
 		"ref_fasta": None,
 		"multithread": True,
+		# Seeds learnErrors(randomize = TRUE); see analysis.dada2_runner.DEFAULT_DADA2_SEED.
+		"seed": 42,
 	})
 	mafft_params: Dict = field(default_factory=lambda: {
 		"mode": "auto",
