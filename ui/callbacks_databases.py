@@ -963,11 +963,13 @@ def register_callbacks(app: Any) -> None:
         if "permanova_csv" in paths:
             try:
                 result = pd.read_csv(paths["permanova_csv"]).iloc[0]
+                # Runs written before the seed was recorded have no such column.
+                seed = f", seed {int(result['seed'])}" if "seed" in result and pd.notna(result["seed"]) else ""
                 children.append(
                     html.Div(
                         f"{result['test']}: pseudo-F = {result['pseudo_f']}, p = {result['p_value']} "
                         f"({int(result['n_groups'])} groups, {int(result['n_samples'])} samples, "
-                        f"{int(result['permutations'])} permutations).",
+                        f"{int(result['permutations'])} permutations{seed}).",
                         className="status-pill",
                     )
                 )
