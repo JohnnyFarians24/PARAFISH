@@ -11,9 +11,11 @@ from core.config import DEFAULT_SILVA_PATH, DEFAULT_SILVA_URL
 from core.utils import (
 	_gunzip_file,
 	SINTAX_FORMAT_VERSION,
+	is_placeholder_name,
 	load_silva_rank_map,
 	silva_declared_labels,
 	silva_rank_labels,
+	strip_common_name,
 	taxonomy_fields_to_sintax,
 )
 
@@ -49,6 +51,15 @@ def _convert_silva_to_sintax(src_fasta: Path, dest_fasta: Path, rank_map: Option
 						headers_with_declared_rank += 1
 				else:
 					labels = silva_rank_labels(len(fields))
+				if len(fields) > 1:
+					# The organism name, without SILVA's appended common name. An
+					# environmental name is not a species: the record keeps its lineage
+					# and loses the species rank (FR874430, "uncultured marine
+					# picoeukaryote" on a teleost lineage, kept the host at the domain
+					# in the thesis, 5.4.4).
+					fields[-1] = strip_common_name(fields[-1])
+					if is_placeholder_name(fields[-1]):
+						labels = list(labels[:-1]) + [None]
 				dst.write(f">{accession};tax={taxonomy_fields_to_sintax(fields, labels)};\n")
 			else:
 				dst.write(line)

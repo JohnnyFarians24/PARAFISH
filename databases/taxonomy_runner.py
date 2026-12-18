@@ -1656,7 +1656,10 @@ def run_taxonomy_pipeline(
 				log_lines.append(custom_result.error_message or "Custom BLAST failed")
 				source_status.append({"source": "Custom database (BLAST)", "status": "failed", "detail": custom_result.error_message or "failed"})
 		else:
-			custom_path = run_sintax(fasta_path, custom_db_path, sintax_cutoff, threads, output_dir=output_dir / "custom", prefix="custom_sintax")
+			from databases.custom_db import clean_sintax_reference
+
+			custom_reference = clean_sintax_reference(custom_db_path, output_dir / "custom")
+			custom_path = run_sintax(fasta_path, custom_reference, sintax_cutoff, threads, output_dir=output_dir / "custom", prefix="custom_sintax")
 			files["custom_sintax_csv"] = custom_path
 			_merge_sintax("CUSTOM", custom_path)
 			status, detail = _classify_sintax_source(custom_path, output_dir / "custom" / "custom_sintax.log")

@@ -173,9 +173,10 @@ class ReferenceCacheTests(unittest.TestCase):
 
 	def test_without_rank_file_the_cache_name_and_content_are_unchanged(self):
 		path = SILVAConfig(db_path=self.silva).sintax_ready_path()
-		self.assertEqual(path.name, "SILVA_test_tax_silva.sintax.v4.fasta")
+		self.assertEqual(path.name, "SILVA_test_tax_silva.sintax.v5.fasta")
 		headers = [line for line in path.read_text().splitlines() if line.startswith(">")]
-		self.assertIn(">FISH0.1.300;tax=d:Eukaryota,s:Gadus_morhua_(Atlantic_cod);", headers)
+		# Plan 1.4: SILVA's appended common name no longer reaches the species.
+		self.assertIn(">FISH0.1.300;tax=d:Eukaryota,s:Gadus_morhua;", headers)
 		self.assertTrue(all(",p:" not in h and ",g:" not in h for h in headers))
 
 	def test_ranked_cache_has_its_own_name_and_leaves_the_unranked_one_alone(self):
@@ -183,10 +184,10 @@ class ReferenceCacheTests(unittest.TestCase):
 		before = (unranked.read_bytes(), unranked.stat().st_mtime_ns)
 		ranked = SILVAConfig(db_path=self.silva, rank_path=self.ranks).sintax_ready_path()
 		self.assertNotEqual(ranked, unranked)
-		self.assertRegex(ranked.name, r"^SILVA_test_tax_silva\.sintax\.v4r\.[0-9a-f]{8}\.fasta$")
+		self.assertRegex(ranked.name, r"^SILVA_test_tax_silva\.sintax\.v5r\.[0-9a-f]{8}\.fasta$")
 		self.assertEqual((unranked.read_bytes(), unranked.stat().st_mtime_ns), before)
 		text = ranked.read_text()
-		self.assertIn(">FISH0.1.300;tax=d:Eukaryota,p:Vertebrata,c:Actinopterygii,o:Gadiformes,f:Gadidae,g:Gadus,s:Gadus_morhua_(Atlantic_cod);", text)
+		self.assertIn(">FISH0.1.300;tax=d:Eukaryota,p:Vertebrata,c:Actinopterygii,o:Gadiformes,f:Gadidae,g:Gadus,s:Gadus_morhua;", text)
 		# Sequences are untouched: only headers change.
 		self.assertEqual(
 			[l for l in text.splitlines() if not l.startswith(">")],
@@ -203,7 +204,7 @@ class ReferenceCacheTests(unittest.TestCase):
 		wrong = _write_rank_file(self.tmp / "wrong.txt", lines=[("Bacteria;", "3", "domain"), ("Bacteria;Firmicutes;", "4", "phylum")])
 		with self.assertRaises(ValueError):
 			SILVAConfig(db_path=self.silva, rank_path=wrong).sintax_ready_path()
-		self.assertEqual(sorted(p.name for p in self.tmp.glob("*.v4r.*")), [])
+		self.assertEqual(sorted(p.name for p in self.tmp.glob("*.v5r.*")), [])
 
 	def test_a_file_that_is_not_a_rank_file_is_refused(self):
 		junk = self.tmp / "junk.txt"
@@ -211,7 +212,10 @@ class ReferenceCacheTests(unittest.TestCase):
 		with self.assertRaises(ValueError):
 			SILVAConfig(db_path=self.silva, rank_path=junk).sintax_ready_path()
 
-	def test_convert_without_map_matches_the_previous_converter_line_for_line(self):
+	def test_convert_without_map_follows_the_unranked_rule_line_for_line(self):
+		"""Domain and organism name only, the organism without its common name (plan 1.4)."""
+		from core.utils import is_placeholder_name, strip_common_name
+
 		dest = self.tmp / "out.fasta"
 		_convert_silva_to_sintax(self.silva, dest)
 		expected = []
@@ -219,7 +223,11 @@ class ReferenceCacheTests(unittest.TestCase):
 			if line.startswith(">"):
 				accession, _, taxonomy = line[1:].partition(" ")
 				fields = [f for f in taxonomy.split(";") if f.strip()]
-				expected.append(f">{accession};tax={taxonomy_fields_to_sintax(fields, silva_rank_labels(len(fields)))};")
+				labels = silva_rank_labels(len(fields))
+				fields[-1] = strip_common_name(fields[-1])
+				if is_placeholder_name(fields[-1]):
+					labels = labels[:-1] + [None]
+				expected.append(f">{accession};tax={taxonomy_fields_to_sintax(fields, labels)};")
 			else:
 				expected.append(line)
 		self.assertEqual(dest.read_text().splitlines(), expected)

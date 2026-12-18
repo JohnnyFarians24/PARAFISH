@@ -249,6 +249,35 @@ _BESTHIT_COLUMNS = [
 ]
 
 
+def clean_sintax_reference(reference_fasta: Path, work_dir: Path) -> Path:
+    """A copy of a SINTAX-format user reference with its species labels cleaned (plan 1.4).
+
+    The rule SILVA and PR2 follow: an environmental species label ("s:uncultured_eukaryote")
+    is dropped while the rest of the lineage stays, and a trailing common name is removed
+    from the species. The user's file is never modified; the copy is written into the run.
+    """
+    from core.utils import is_placeholder_name, strip_common_name
+
+    work_dir.mkdir(parents=True, exist_ok=True)
+    cleaned = work_dir / "custom_reference.sintax.fasta"
+    with _open_maybe_gzip(Path(reference_fasta)) as src, cleaned.open("w", encoding="utf-8") as dst:
+        for line in src:
+            if line.startswith(">") and ";tax=" in line:
+                head, _, tax = line.rstrip("\n").partition(";tax=")
+                parts = []
+                for part in tax.rstrip(";").split(","):
+                    label, _, value = part.partition(":")
+                    if label == "s":
+                        value = strip_common_name(value.replace("_", " ")).replace(" ", "_")
+                        if not value or is_placeholder_name(value):
+                            continue
+                    parts.append(f"{label}:{value}")
+                dst.write(f"{head};tax={','.join(parts)};\n")
+            else:
+                dst.write(line)
+    return cleaned
+
+
 def blast_tools_available() -> bool:
     return bool(
         (shutil.which(BLASTN_PATH) or Path(BLASTN_PATH).is_file())

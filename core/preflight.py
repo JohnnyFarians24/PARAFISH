@@ -143,6 +143,20 @@ def preflight_notes(
         )
     sources -= ruled_out
 
+    # SILVA without its rank file gives the consensus only the domain and the species:
+    # in the thesis 89% of the parasite reads stayed at the domain this way (5.4.4), and
+    # with the file no parasite OTU did. The file is optional, so say so before the run.
+    if "silva" in sources and getattr(db_paths, "silva", None):
+        ranks = getattr(db_paths, "silva_ranks", None)
+        if not ranks or not Path(ranks).exists():
+            notes.append(
+                "SILVA: no rank file (DB_SILVA_RANKS_PATH"
+                + (f" points to a missing file, {ranks}" if ranks else " is not set")
+                + "). SILVA will contribute only the domain and the species to the consensus, and "
+                "features its species call does not reach stay at the domain. Download "
+                "tax_slv_ssu_<release>.txt.gz from the same SILVA release and set DB_SILVA_RANKS_PATH."
+            )
+
     if available is None:
         return notes
 
