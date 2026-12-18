@@ -1,0 +1,3 @@
+stage: qc
+dataset: public_coi_otu
+source: scripts/refreeze.py --only coi_otu

@@ -27,24 +27,25 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import pytest
+
+from conftest import public_run
+
 ROOT = Path(__file__).resolve().parent.parent
-FROZEN_RESOLUTION = ROOT / "golden" / "real" / "taxonomy" / "databases" / "otu" / "metrics" / "taxonomic_resolution.csv"
-FROZEN_CONFLICT = ROOT / "golden" / "real" / "taxonomy" / "databases" / "otu" / "conflict_report.csv"
-SRC_DATABASES = ROOT / "runs" / "_real" / "current" / "databases"
+FROZEN_RESOLUTION = ROOT / "golden" / "public_18s_otu" / "taxonomy" / "databases" / "otu" / "metrics" / "taxonomic_resolution.csv"
+FROZEN_CONFLICT = ROOT / "golden" / "public_18s_otu" / "taxonomy" / "databases" / "otu" / "conflict_report.csv"
+PUBLIC_DATASET = "18s_otu"  # tests/data/public, run once per session (conftest.public_run)
 
 
 def _make_run(runs_root: Path, project_slug: str, run_id: str) -> Path:
     run_dir = runs_root / project_slug / run_id
     run_dir.mkdir(parents=True, exist_ok=True)
-    shutil.copytree(SRC_DATABASES, run_dir / "databases", dirs_exist_ok=True)
+    shutil.copytree(public_run(PUBLIC_DATASET) / "databases", run_dir / "databases", dirs_exist_ok=True)
     (run_dir / "progress.json").write_text(json.dumps({"run_id": run_id, "done": True}), encoding="utf-8")
     return run_dir
 
 
-@unittest.skipUnless(
-    SRC_DATABASES.is_dir(),
-    "needs the local reference run {} (not distributed with the repository)".format(SRC_DATABASES),
-)
+@pytest.mark.tools
 class DatabasesRestoreLogicTests(unittest.TestCase):
     def setUp(self):
         self._prev = os.environ.get("RUNS_DIR")

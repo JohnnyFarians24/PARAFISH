@@ -43,7 +43,13 @@ def run_mafft(fasta_path: Path, output_dir: Path, params: Dict) -> StepOutput:
         primary += ["--auto"]
     if adjust:
         primary.append("--adjustdirection")
-    primary += ["--thread", threads, str(sanitized)]
+    # --threadit 0: MAFFT's iterative refinement (FFT-NS-i, which --auto picks for a few
+    # hundred sequences) returns different alignments from run to run when it runs on
+    # several threads, as the MAFFT manual warns. Measured on the 252 COI OTUs of the public
+    # test set: one run in three gave a different alignment, and a different tree, from the
+    # same input. This flag keeps the other stages multithreaded and only the refinement on
+    # one thread, which is what the manual prescribes for identical results.
+    primary += ["--thread", threads, "--threadit", "0", str(sanitized)]
 
     # Memory-frugal fallback: a single progressive pass without FFT uses far less
     # RAM, so alignment still completes on small machines where --auto is
@@ -51,7 +57,7 @@ def run_mafft(fasta_path: Path, output_dir: Path, params: Dict) -> StepOutput:
     fallback = [MAFFT_PATH, "--retree", "1", "--nofft"]
     if adjust:
         fallback.append("--adjustdirection")
-    fallback += ["--thread", threads, str(sanitized)]
+    fallback += ["--thread", threads, "--threadit", "0", str(sanitized)]
 
     def _attempt(command):
         return subprocess.run(command, capture_output=True, text=True, check=True)

@@ -1,0 +1,154 @@
+{
+  "description": "Public test set of PARAFISH (plan task 0.4). Rebuild with scripts/build_test_data.py.",
+  "parts": {
+    "coi": {
+      "source": "Guadiana estuary ichthyoplankton, MiCOI assay (mlCOIintF / LoboR1), BioProject PRJNA1334324 (SRA, public)",
+      "samples": [
+        {
+          "sample": "SRR35620923",
+          "source_reads": 121243,
+          "kept": 2000,
+          "r1": 2000,
+          "r2": 2000
+        },
+        {
+          "sample": "SRR35620912",
+          "source_reads": 63422,
+          "kept": 2000,
+          "r1": 2000,
+          "r2": 2000
+        }
+      ],
+      "pairs_per_sample": 2000,
+      "seed": 20261218,
+      "outputs": {
+        "tests/data/public/reads/SRR35620923_R1.fastq.gz": {
+          "sha256": "3cee3f22633f99444c8138afc6a0b6f94f80cce5ab356f7979164aa5bb5885b1",
+          "bytes": 242863
+        },
+        "tests/data/public/reads/SRR35620923_R2.fastq.gz": {
+          "sha256": "9ea551fbf3dcc2b4cd695a0765ab7fcf5e1b58e3bb74b0a85b976808b6dc1cfb",
+          "bytes": 321165
+        },
+        "tests/data/public/reads/SRR35620912_R1.fastq.gz": {
+          "sha256": "0e83c56a0358cc0af1d4982dbc1a0169d16d6261c7df20c27f9dbc6beb14ee1b",
+          "bytes": 225336
+        },
+        "tests/data/public/reads/SRR35620912_R2.fastq.gz": {
+          "sha256": "5a52755e2ea0e5978b6eacd472875b3720bd11517ff4d6d67d2f5e5efc075892",
+          "bytes": 282060
+        }
+      }
+    },
+    "synth18s": {
+      "method": "thesis section 5.4.3, on public material: amplicons cut from SILVA between the TAReuk primers, exact primer sequences at the read ends, qualities copied from real public reads, errors drawn from them",
+      "primers": {
+        "forward": "CCAGCASCYGCGGTAATTCC",
+        "reverse": "ACTTTCGTTCTTGATYRA"
+      },
+      "inline_tags": {
+        "SYN18S_SPIKED": {
+          "forward": "ACCCCACG",
+          "reverse": "CAGCCTTG"
+        },
+        "SYN18S_BLANK": {
+          "forward": "GAGGGAAC",
+          "reverse": "GCACGTCG"
+        }
+      },
+      "amplicon_sources": {
+        "host": "AF518205.1.1570 Eukaryota;Amorphea;Obazoa;Opisthokonta;Holozoa;Choanozoa;Metazoa;Animalia;BCP clade;Bilateria;Deuterostomia;Chordata;Vertebrata;Gnathostomata;Euteleostomi;Actinopterygii;Neopterygii;Teleostei;Gadus morhua (Atlantic cod)",
+        "Hysterothylacium_reliquens": "U94376.1.1754 Eukaryota;Amorphea;Obazoa;Opisthokonta;Holozoa;Choanozoa;Metazoa;Animalia;BCP clade;Bilateria;Protostomia;Ecdysozoa;Nematozoa;Nematoda;Chromadorea;Ascaridida;Hysterothylacium reliquens",
+        "Derogenes_varicus": "AJ287511.1.1905 Eukaryota;Amorphea;Obazoa;Opisthokonta;Holozoa;Choanozoa;Metazoa;Animalia;BCP clade;Bilateria;Protostomia;Lophotrochozoa;Platyhelminthes;Trematoda;Digenea;Azygiida;Derogenes varicus",
+        "Bothriocephalus_scorpii": "AJ228776.1.2096 Eukaryota;Amorphea;Obazoa;Opisthokonta;Holozoa;Choanozoa;Metazoa;Animalia;BCP clade;Bilateria;Protostomia;Lophotrochozoa;Platyhelminthes;Cestoda;Eucestoda;Bothriocephalidea;Bothriocephalus scorpii",
+        "H_reliquens_divergent": "U94376.1.1754 Eukaryota;Amorphea;Obazoa;Opisthokonta;Holozoa;Choanozoa;Metazoa;Animalia;BCP clade;Bilateria;Protostomia;Ecdysozoa;Nematozoa;Nematoda;Chromadorea;Ascaridida;Hysterothylacium reliquens with 5% random substitutions"
+      },
+      "insert_lengths": {
+        "host": 376,
+        "Hysterothylacium_reliquens": 380,
+        "Derogenes_varicus": 452,
+        "Bothriocephalus_scorpii": 520,
+        "H_reliquens_divergent": 380
+      },
+      "pairs": {
+        "SYN18S_SPIKED": {
+          "host": 1600,
+          "Hysterothylacium_reliquens": 200,
+          "H_reliquens_divergent": 200,
+          "Derogenes_varicus": 200,
+          "Bothriocephalus_scorpii": 200
+        },
+        "SYN18S_BLANK": {
+          "host": 2000
+        }
+      },
+      "read_length": 256,
+      "quality_source": [
+        "SRR35620923_1.fastq.gz",
+        "SRR35620923_2.fastq.gz"
+      ],
+      "seed": 20261218,
+      "outputs": {
+        "tests/data/public/reads/SYN18S_SPIKED_R1.fastq.gz": {
+          "sha256": "b2d9451f284b74f5b3b1b97dd612099e1fb6291c1dfaac26e92b858c5b827dc6",
+          "bytes": 102644
+        },
+        "tests/data/public/reads/SYN18S_SPIKED_R2.fastq.gz": {
+          "sha256": "bc8ec960baaa61609beb6a09eb49211d4dfadcfd4e5169c58fc594235c743891",
+          "bytes": 188919
+        },
+        "tests/data/public/reads/SYN18S_BLANK_R1.fastq.gz": {
+          "sha256": "76aa2a813e174ee9cf0d3198171e3ce610669631a602c85241fef7d726518154",
+          "bytes": 81024
+        },
+        "tests/data/public/reads/SYN18S_BLANK_R2.fastq.gz": {
+          "sha256": "07d5be642a002128135174b1bbd8206fb3538894abfb3c663e723b72e084b5c6",
+          "bytes": 154514
+        },
+        "tests/data/public/reads/SYN18S_truth.fasta": {
+          "sha256": "dbdc4b043176e873f70d40a47b641cf91f9d02a29973910e6e981d0bdb312bfa",
+          "bytes": 2304
+        }
+      }
+    },
+    "references": {
+      "selection": "eukaryote records of the genera ['Bothriocephalus', 'Derogenes', 'Gadus', 'Hysterothylacium'], and up to 40 records of each parent level of theirs in the SILVA lineage (['Ascaridida', 'Azygiida', 'Bothriocephalidea', 'Cladosporium', 'Opiliones', 'Perkinsus', 'Pseudophyllidea', 'Puccinia', 'Teleostei', 'Verticillium'])",
+      "sources": {
+        "silva": {
+          "file": "SILVA_138.2_SSURef_NR99_tax_silva.fasta.gz",
+          "licence": "CC BY 4.0 (SILVA, release 138 onwards): https://www.arb-silva.de/silva-license-information"
+        },
+        "silva_ranks": {
+          "file": "tax_slv_ssu_138.2.txt.gz",
+          "licence": "CC BY 4.0 (SILVA)"
+        },
+        "pr2": {
+          "file": "pr2_version_5.1.1_SSU_mothur.fasta.gz",
+          "licence": "MIT (PR2 repository): https://github.com/pr2database/pr2database/blob/master/LICENSE.md"
+        }
+      },
+      "records": {
+        "silva": 332
+      },
+      "seed": 20261218,
+      "outputs": {
+        "tests/data/public/references/silva_mini.fasta.gz": {
+          "sha256": "c25b2b34517ae8e3fc81e38a3674475769853e92f8b983280fa84eea9b0cbade",
+          "bytes": 68415
+        },
+        "tests/data/public/references/tax_slv_ssu_mini.txt.gz": {
+          "sha256": "40ccaa6d5f69636ec72138db74bb009a734e7873750c08c3bad76a1492b22f64",
+          "bytes": 921
+        },
+        "tests/data/public/references/pr2_mini_mothur.fasta.gz": {
+          "sha256": "4e53b9ddf2e5a6a5b700df8892161b7bd1965ef58990b5a7f227844f8a22060f",
+          "bytes": 3090
+        },
+        "tests/data/public/references/pr2_mini_mothur.tax.gz": {
+          "sha256": "99f6e420cfa79b4fe81f24b79868959dd8aa1b6704e996407e61b9fa3cdea819",
+          "bytes": 426
+        }
+      }
+    }
+  }
+}

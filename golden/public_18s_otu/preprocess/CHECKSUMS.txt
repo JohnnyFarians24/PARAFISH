@@ -1,0 +1,2 @@
+4376575a32cce0439f0edc63df8e3b27  preprocess/syn18s_blank_01/pear/syn18s_blank_01.assembled.fastq
+d0ec41d3046ae5e1c1b2d2462efd3c60  preprocess/syn18s_spiked_02/pear/syn18s_spiked_02.assembled.fastq

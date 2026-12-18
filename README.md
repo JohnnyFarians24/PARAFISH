@@ -348,6 +348,15 @@ marked `tools` and are skipped when the tool is missing, unless `PARAFISH_REQUIR
 is set, which turns a missing tool into a failure. GitHub Actions runs the fast set and the
 full set with the Conda environment on every push and pull request.
 
+The full set re-runs the whole pipeline on a small **public test set** in
+`tests/data/public` (1.7 MB): two MiCOI samples of the Guadiana dataset reduced to 2,000
+read pairs each, and synthetic 18S V4 reads of a fish host and three fish parasites built
+from SILVA records, with minimal SILVA and PR2 references. Every table each run produces
+must be byte-identical to `golden/public_*`. `scripts/build_test_data.py` rebuilds the set
+from its public sources (listed, with checksums and licences, in `MANIFEST.json`). When a
+change is meant to alter results, `python scripts/refreeze.py` regenerates the golden
+outputs; that diff goes into a pull request of its own.
+
 ---
 
 ## Evaluation (summary of the dissertation)

@@ -1,0 +1,41 @@
+sample,read,module,status
+syn18s_blank_01,R1,Basic Statistics,pass
+syn18s_blank_01,R1,Per base sequence quality,pass
+syn18s_blank_01,R1,Per sequence quality scores,pass
+syn18s_blank_01,R1,Per base sequence content,fail
+syn18s_blank_01,R1,Per sequence GC content,fail
+syn18s_blank_01,R1,Per base N content,pass
+syn18s_blank_01,R1,Sequence Length Distribution,pass
+syn18s_blank_01,R1,Sequence Duplication Levels,fail
+syn18s_blank_01,R1,Overrepresented sequences,fail
+syn18s_blank_01,R1,Adapter Content,pass
+syn18s_blank_01,R2,Basic Statistics,pass
+syn18s_blank_01,R2,Per base sequence quality,pass
+syn18s_blank_01,R2,Per sequence quality scores,pass
+syn18s_blank_01,R2,Per base sequence content,fail
+syn18s_blank_01,R2,Per sequence GC content,pass
+syn18s_blank_01,R2,Per base N content,pass
+syn18s_blank_01,R2,Sequence Length Distribution,pass
+syn18s_blank_01,R2,Sequence Duplication Levels,fail
+syn18s_blank_01,R2,Overrepresented sequences,fail
+syn18s_blank_01,R2,Adapter Content,pass
+syn18s_spiked_02,R1,Basic Statistics,pass
+syn18s_spiked_02,R1,Per base sequence quality,pass
+syn18s_spiked_02,R1,Per sequence quality scores,pass
+syn18s_spiked_02,R1,Per base sequence content,fail
+syn18s_spiked_02,R1,Per sequence GC content,fail
+syn18s_spiked_02,R1,Per base N content,pass
+syn18s_spiked_02,R1,Sequence Length Distribution,pass
+syn18s_spiked_02,R1,Sequence Duplication Levels,fail
+syn18s_spiked_02,R1,Overrepresented sequences,fail
+syn18s_spiked_02,R1,Adapter Content,pass
+syn18s_spiked_02,R2,Basic Statistics,pass
+syn18s_spiked_02,R2,Per base sequence quality,pass
+syn18s_spiked_02,R2,Per sequence quality scores,pass
+syn18s_spiked_02,R2,Per base sequence content,fail
+syn18s_spiked_02,R2,Per sequence GC content,fail
+syn18s_spiked_02,R2,Per base N content,pass
+syn18s_spiked_02,R2,Sequence Length Distribution,pass
+syn18s_spiked_02,R2,Sequence Duplication Levels,fail
+syn18s_spiked_02,R2,Overrepresented sequences,fail
+syn18s_spiked_02,R2,Adapter Content,pass

@@ -27,26 +27,27 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import pytest
+
+from conftest import public_run
+
 ROOT = Path(__file__).resolve().parent.parent
-GA = ROOT / "golden" / "fixture_asv" / "analysis" / "analysis"
+GA = ROOT / "golden" / "public_18s_asv" / "analysis" / "analysis"
 FROZEN_ASV_ALPHA = GA / "metrics" / "asv" / "alpha_diversity.csv"
 FROZEN_ASV_RANK = GA / "metrics" / "asv" / "rank_abundance.csv"
 FROZEN_ASV_ABUNDANCE = GA / "dada2" / "asv_abundance.csv"
-SRC_ANALYSIS = ROOT / "runs" / "_fixture_asv" / "current" / "analysis"
+PUBLIC_DATASET = "18s_asv"  # tests/data/public, run once per session (conftest.public_run)
 
 
 def _make_run(runs_root: Path, project_slug: str, run_id: str) -> Path:
     run_dir = runs_root / project_slug / run_id
     run_dir.mkdir(parents=True, exist_ok=True)
-    shutil.copytree(SRC_ANALYSIS, run_dir / "analysis", dirs_exist_ok=True)
+    shutil.copytree(public_run(PUBLIC_DATASET) / "analysis", run_dir / "analysis", dirs_exist_ok=True)
     (run_dir / "progress.json").write_text(json.dumps({"run_id": run_id, "done": True}), encoding="utf-8")
     return run_dir
 
 
-@unittest.skipUnless(
-    SRC_ANALYSIS.is_dir(),
-    "needs the local reference run {} (not distributed with the repository)".format(SRC_ANALYSIS),
-)
+@pytest.mark.tools
 class AnalysisAsvResidualTests(unittest.TestCase):
     def setUp(self):
         self._prev = os.environ.get("RUNS_DIR")

@@ -1,0 +1,9 @@
+feature_id,feature_type,reads,sample_pct,hit_rank,source,rank,taxon,species,genus,family,identity,coverage,confidence,reliability,subject,evalue,bitscore
+OTU1,OTU,3316,90.04,1,SILVA,species,Gadus_morhua_(Atlantic_cod),Gadus_morhua_(Atlantic_cod),,,,,1.00,high,,,
+OTU1,OTU,3316,90.04,2,PR2,species,Gadus_morhua,Gadus_morhua,Gadus,,,,1.00,high,,,
+OTU2,OTU,187,5.08,1,SILVA,species,Hysterothylacium_reliquens,Hysterothylacium_reliquens,,,,,0.90,moderate,,,
+OTU2,OTU,187,5.08,2,PR2,species,Hysterothylacium_reliquens,Hysterothylacium_reliquens,Hysterothylacium,,,,0.84,low,,,
+OTU3,OTU,179,4.86,1,SILVA,order,Ascaridida,,,,,,1.00,high,,,
+OTU3,OTU,179,4.86,2,PR2,genus,Hysterothylacium,,Hysterothylacium,,,,1.00,high,,,
+OTU4,OTU,1,0.03,1,PR2,species,Gadus_morhua,Gadus_morhua,Gadus,,,,0.95,high,,,
+OTU4,OTU,1,0.03,2,SILVA,order,Azygiida,,,,,,0.88,moderate,,,

@@ -1,0 +1,7 @@
+feature_id,source,rank,taxon,identity,coverage,confidence,reliability
+ASV1,SILVA,species,Gadus_morhua_(Atlantic_cod),,,1.00,high
+ASV1,PR2,species,Gadus_morhua,,,1.00,high
+ASV2,SILVA,order,Ascaridida,,,1.00,high
+ASV2,PR2,genus,Hysterothylacium,,,1.00,high
+ASV3,SILVA,species,Hysterothylacium_reliquens,,,0.93,moderate
+ASV3,PR2,species,Hysterothylacium_reliquens,,,0.86,moderate

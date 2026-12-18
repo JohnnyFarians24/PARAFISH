@@ -23,24 +23,25 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import pytest
+
+from conftest import public_run
+
 ROOT = Path(__file__).resolve().parent.parent
-FROZEN_LENGTH = ROOT / "golden" / "real" / "qc" / "qc" / "metrics" / "qc_length_distribution.csv"
-FROZEN_OVERVIEW = ROOT / "golden" / "real" / "qc" / "qc" / "metrics" / "qc_overview.csv"
-SRC_QC = ROOT / "runs" / "_real" / "current" / "qc"
+FROZEN_LENGTH = ROOT / "golden" / "public_18s_otu" / "qc" / "qc" / "metrics" / "qc_length_distribution.csv"
+FROZEN_OVERVIEW = ROOT / "golden" / "public_18s_otu" / "qc" / "qc" / "metrics" / "qc_overview.csv"
+PUBLIC_DATASET = "18s_otu"  # tests/data/public, run once per session (conftest.public_run)
 
 
 def _make_run(runs_root: Path, project_slug: str, run_id: str) -> Path:
     run_dir = runs_root / project_slug / run_id
     run_dir.mkdir(parents=True, exist_ok=True)
-    shutil.copytree(SRC_QC, run_dir / "qc", dirs_exist_ok=True)
+    shutil.copytree(public_run(PUBLIC_DATASET) / "qc", run_dir / "qc", dirs_exist_ok=True)
     (run_dir / "progress.json").write_text(json.dumps({"run_id": run_id, "done": True}), encoding="utf-8")
     return run_dir
 
 
-@unittest.skipUnless(
-    SRC_QC.is_dir(),
-    "needs the local reference run {} (not distributed with the repository)".format(SRC_QC),
-)
+@pytest.mark.tools
 class QCRestoreLogicTests(unittest.TestCase):
     def setUp(self):
         self._prev = os.environ.get("RUNS_DIR")
