@@ -38,6 +38,10 @@ COPY --chown=$MAMBA_USER:$MAMBA_USER conda-lock.yml /tmp/conda-lock.yml
 RUN micromamba install -y -n base -f /tmp/conda-lock.yml \
     && micromamba clean -afy
 ENV PATH="$MAMBA_ROOT_PREFIX/bin:$PATH"
+# The environment is reached through PATH, as in the previous image, and not activated by
+# the entrypoint: Dash ignores HOST whenever CONDA_PREFIX is set (plotly/dash#3069) and
+# would listen on 127.0.0.1, unreachable from outside the container.
+ENV MAMBA_SKIP_ACTIVATE=1
 
 COPY --chown=$MAMBA_USER:$MAMBA_USER requirements.lock /tmp/requirements.lock
 RUN pip install --no-cache-dir --require-hashes -r /tmp/requirements.lock
