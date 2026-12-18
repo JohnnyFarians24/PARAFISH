@@ -77,3 +77,19 @@ golden/*
 *.fastq.gz
 *.fastq
 *:Zone.Identifier
+
+# The public test set (plan task 0.4) IS committed, against the data/, *.fasta and *.fastq
+# patterns above: about 1.7 MB of public reads and reference excerpts, rebuilt by
+# scripts/build_test_data.py and listed with their sha256 in tests/data/public/MANIFEST.json.
+# Its golden outputs travel with it, so the regression test runs on every clone and in CI.
+!tests/data/
+!tests/data/public/
+!tests/data/public/**
+!golden/public_*/
+!golden/public_*/**/*.fasta
+# ...but never the caches the Databases stage derives from a reference (run_pipeline.py
+# --public works on copies, so these should not appear; this is the safety net).
+tests/data/public/references/*.sha256.json
+tests/data/public/references/*.sintax.*
+tests/data/public/references/*.fasta
+tests/data/public/references/*.tax
