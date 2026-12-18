@@ -5,13 +5,14 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, Optional
 
-from dash import Input, Output, State, dash_table, dcc, html, no_update
+from dash import Input, Output, State, dcc, html, no_update
 from dash.exceptions import PreventUpdate
 
 from core.models import AnalysisMode
 from qc.fastqc_runner import run_fastqc
+from qc.qc_metrics import build_qc_metrics
 from ui.components.table import STYLE_CELL, data_table
-from ui.pipeline_state import _normalize_store, get_stage_record, stage_ready, stage_status, utc_now_iso
+from ui.pipeline_state import _normalize_store, get_stage_record, stage_status, utc_now_iso
 from ui.runtime_state import latest_run_dir, resolve_project_data, run_config_from_store, serialize_step_output
 
 

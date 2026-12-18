@@ -155,10 +155,10 @@ def _pcoa(counts: np.ndarray, samples: list[str], metric: str, tree_path: Option
     # sample, all samples are identical to it. Plotting NaN axes would be nonsense.
     if not np.any(np.asarray(matrix.data) > 0):
         raise OrdinationError(
-            f"Every sample is at zero distance under this metric, so there are no axes "
-            f"to decompose. With Jaccard this happens when every feature is present in "
-            f"every sample — use a metric that accounts for abundance (Aitchison or "
-            f"Bray-Curtis)."
+            "Every sample is at zero distance under this metric, so there are no axes "
+            "to decompose. With Jaccard this happens when every feature is present in "
+            "every sample — use a metric that accounts for abundance (Aitchison or "
+            "Bray-Curtis)."
         )
 
     result = skbio_pcoa(matrix)

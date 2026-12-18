@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from core.models import AnalysisMode, Marker, Sample, SamplePaths, StepOutput
+from core.models import AnalysisMode, Marker, Sample, SamplePaths
 
 
 class TestFastQC(unittest.TestCase):

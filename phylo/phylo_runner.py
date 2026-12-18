@@ -2,12 +2,11 @@
 
 from __future__ import annotations
 
-import subprocess
+import subprocess  # noqa: F401  (tests patch phylo.phylo_runner.subprocess.run)
 from pathlib import Path
-from typing import Dict
 
 from core.models import PhyloMode, RunConfig, StepOutput
-from phylo.fasta_utils import sanitize_fasta_for_phylo
+from phylo.fasta_utils import sanitize_fasta_for_phylo  # noqa: F401  (re-exported; tests import it from here)
 from phylo.mafft_runner import run_mafft
 from phylo.fasttree_runner import run_fasttree
 from phylo.raxmlng_runner import run_raxml

@@ -11,10 +11,10 @@ from unittest.mock import patch
 from analysis.dada2_runner import run_dada2
 from analysis.vsearch_runner import run_vsearch_filter_sample, run_vsearch_pool_and_cluster
 from core.utils import taxonomy_fields_to_sintax
-from core.models import AnalysisBranch, AnalysisMode, Marker, PhyloMode, RunConfig, Sample, SamplePaths, StepOutput
+from core.models import AnalysisBranch, AnalysisMode, Marker, RunConfig, Sample, SamplePaths, StepOutput
 from core.validation import validate_fasta_headers
 from databases.taxonomy_runner import run_boldigger
-from phylo.phylo_runner import run_fasttree, run_mafft, run_raxml, sanitize_fasta_for_phylo
+from phylo.phylo_runner import run_fasttree, sanitize_fasta_for_phylo
 from preprocess.pear_runner import run_pear
 from preprocess.trimmomatic_runner import run_trimmomatic
 

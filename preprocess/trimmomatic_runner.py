@@ -3,10 +3,9 @@
 from __future__ import annotations
 
 import gzip
-import os
 import subprocess
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import List
 
 from core.config import TRIMMOMATIC_ADAPTERS, TRIMMOMATIC_ADAPTERS_PE, TRIMMOMATIC_JAR_PATH
 from core.models import AnalysisMode, RunConfig, Sample, StepOutput

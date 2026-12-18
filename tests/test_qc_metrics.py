@@ -188,5 +188,11 @@ class SampleControlMetadataTests(unittest.TestCase):
             self.assertIsNone(sample.group)
 
 
+def test_qc_page_callback_can_build_metrics():
+    import qc.qc_metrics
+    import ui.callbacks_qc
+    assert ui.callbacks_qc.build_qc_metrics is qc.qc_metrics.build_qc_metrics
+
+
 if __name__ == "__main__":
     unittest.main()

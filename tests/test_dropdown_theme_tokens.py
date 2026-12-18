@@ -19,7 +19,6 @@ This only stops a known, invisible drift.
 
 from __future__ import annotations
 
-import os
 import re
 import unittest
 from pathlib import Path

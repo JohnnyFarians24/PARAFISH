@@ -9,11 +9,10 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, Optional
 
-from dash import Input, Output, State, dcc, html, no_update
+from dash import Input, Output, State, dcc, html
 from dash.exceptions import PreventUpdate
 
 from analysis.ordination import (
-    LOW_CONFIDENCE_SAMPLES,
     NEEDS_TREE,
     OrdinationError,
     ordinate,

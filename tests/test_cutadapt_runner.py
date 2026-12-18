@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import gzip
-import shutil
 import tempfile
 import subprocess
 import unittest
@@ -128,7 +127,7 @@ class PrimerPresetDefaultTests(unittest.TestCase):
     """
 
     def _config(self, marker, **params):
-        from core.models import AnalysisBranch, AnalysisMode, Marker, RunConfig, Sample, SamplePaths
+        from core.models import AnalysisBranch, AnalysisMode, RunConfig, Sample, SamplePaths
 
         sample = Sample(
             internal_id="s1",
@@ -217,7 +216,7 @@ class DiscardUntrimmedTests(unittest.TestCase):
         import tempfile
         from unittest.mock import patch
 
-        from core.models import AnalysisMode, AnalysisBranch, RunConfig, Sample, SamplePaths
+        from core.models import AnalysisBranch, RunConfig, Sample, SamplePaths
         from preprocess.cutadapt_runner import run_cutadapt
 
         with tempfile.TemporaryDirectory() as d:
