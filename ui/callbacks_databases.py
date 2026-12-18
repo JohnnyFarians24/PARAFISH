@@ -1443,6 +1443,7 @@ def register_callbacks(app: Any) -> None:
             marker=run_marker,
             primers=resolve_primers(run_config),
             identity_floor=run_config.vsearch_params.get("identity_floor"),
+            taxdump_path=getattr(get_db_paths(), "taxdump", None),
 		)
         log_lines.append({"ts": utc_now_iso(), "level": "OK" if taxonomy_result.success else "ERR", "msg": taxonomy_result.error_message or "Taxonomy pipeline completed"})
         try:

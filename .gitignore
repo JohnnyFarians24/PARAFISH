@@ -93,3 +93,4 @@ tests/data/public/references/*.sha256.json
 tests/data/public/references/*.sintax.*
 tests/data/public/references/*.fasta
 tests/data/public/references/*.tax
+tests/data/public/references/taxdump_mini/*.sqlite

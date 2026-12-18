@@ -157,6 +157,20 @@ def preflight_notes(
                 "tax_slv_ssu_<release>.txt.gz from the same SILVA release and set DB_SILVA_RANKS_PATH."
             )
 
+    # Plan 1.3: with two or more references and no NCBI taxdump, names are compared as each
+    # reference writes them, so a naming difference (Nematozoa vs Nematoda, Metazoa vs
+    # Eukaryota) counts as a conflict.
+    if len(sources & {"silva", "pr2", "ncbi", "bold", "custom"}) >= 2:
+        taxdump = getattr(db_paths, "taxdump", None)
+        if not taxdump or not Path(taxdump).exists():
+            notes.append(
+                "No NCBI taxdump (DB_TAXDUMP_PATH"
+                + (f" points to a missing path, {taxdump}" if taxdump else " is not set")
+                + "): the references' names are compared as each one writes them, so a naming "
+                "difference counts as a conflict. Download taxdump.tar.gz from "
+                "https://ftp.ncbi.nlm.nih.gov/pub/taxonomy/ and set DB_TAXDUMP_PATH."
+            )
+
     if available is None:
         return notes
 

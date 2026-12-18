@@ -222,6 +222,11 @@ def _recorded_references(run_config, requested_sources, db_paths, ncbi_local: bo
     custom = (run_config.vsearch_params or {}).get("custom_db_path")
     if custom:
         candidates.append(("custom", custom))
+    # Plan 1.3: the NCBI taxdump the common spine was built from (names.dmp when a folder).
+    taxdump = getattr(db_paths, "taxdump", None)
+    if taxdump:
+        taxdump = Path(taxdump)
+        candidates.append(("taxdump", taxdump / "names.dmp" if taxdump.is_dir() else taxdump))
     references = []
     for source, path in candidates:
         if not path:
@@ -956,6 +961,7 @@ def _run_pipeline_thread(run_config, run_config_data, progress_path):
                         marker=run_marker,
                         primers=run_primers,
                         identity_floor=run_config.vsearch_params.get("identity_floor"),
+                        taxdump_path=getattr(get_db_paths(), "taxdump", None),
                     )
                     taxonomy_by_set[key] = serialize_step_output(tax_result)
                     any_success = any_success or tax_result.success

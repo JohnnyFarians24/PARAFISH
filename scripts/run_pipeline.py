@@ -80,6 +80,7 @@ PUBLIC_ENV = {
     "DB_SILVA_RANKS_PATH": PUBLIC_REFS / "tax_slv_ssu_mini.txt.gz",
     "DB_PR2_PATH": PUBLIC_REFS / "pr2_mini_mothur.fasta.gz",
     "DB_PR2_TAX_PATH": PUBLIC_REFS / "pr2_mini_mothur.tax.gz",
+    "DB_TAXDUMP_PATH": PUBLIC_REFS / "taxdump_mini",
 }
 
 
@@ -198,7 +199,10 @@ def main() -> int:
         references.mkdir(exist_ok=True)
         for variable, path in PUBLIC_ENV.items():
             copy = references / path.name
-            shutil.copy2(path, copy)
+            if path.is_dir():
+                shutil.copytree(path, copy, dirs_exist_ok=True)
+            else:
+                shutil.copy2(path, copy)
             os.environ[variable] = str(copy)
 
     # A FIXED run_id, not a timestamp: the output path must be stable so that

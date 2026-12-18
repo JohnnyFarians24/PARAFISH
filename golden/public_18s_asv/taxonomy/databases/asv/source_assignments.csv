@@ -1,7 +1,7 @@
-feature_id,source,rank,taxon,identity,coverage,confidence,reliability
-ASV1,SILVA,species,Gadus_morhua,,,1.00,high
-ASV1,PR2,species,Gadus_morhua,,,1.00,high
-ASV2,SILVA,order,Ascaridida,,,1.00,high
-ASV2,PR2,genus,Hysterothylacium,,,1.00,high
-ASV3,SILVA,species,Hysterothylacium_reliquens,,,0.93,moderate
-ASV3,PR2,species,Hysterothylacium_reliquens,,,0.86,moderate
+feature_id,source,rank,taxon,identity,coverage,confidence,reliability,spine_taxon,spine_rank,spine_taxid,spine_match
+ASV1,SILVA,species,Gadus_morhua,,,1.00,high,Gadus morhua,species,8049,exact
+ASV1,PR2,species,Gadus_morhua,,,1.00,high,Gadus morhua,species,8049,exact
+ASV2,SILVA,order,Ascaridida,,,1.00,high,Ascaridomorpha,infraorder,6249,synonym
+ASV2,PR2,genus,Hysterothylacium,,,1.00,high,Hysterothylacium,genus,59255,exact
+ASV3,SILVA,species,Hysterothylacium_reliquens,,,0.93,moderate,Hysterothylacium reliquens,species,59258,exact
+ASV3,PR2,species,Hysterothylacium_reliquens,,,0.86,moderate,Hysterothylacium reliquens,species,59258,exact

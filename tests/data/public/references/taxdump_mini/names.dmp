@@ -1,0 +1,1854 @@
+1	|	all	|		|	synonym	|
+1	|	root	|		|	scientific name	|
+2	|	Bacteria	|	Bacteria <bacteria>	|	scientific name	|
+2	|	bacteria	|	bacteria <blast name>	|	blast name	|
+2	|	bacteria	|	bacteria <genbank common name>	|	genbank common name	|
+2	|	"Bacteria" Cavalier-Smith 1987	|		|	authority	|
+2	|	Bacteria (ex Cavalier-Smith 1987)	|		|	synonym	|
+2	|	Bacteria Woese et al. 2024	|		|	synonym	|
+2	|	"Bacteriobiota" Luketa 2012	|		|	authority	|
+2	|	Bacteriobiota	|		|	synonym	|
+2	|	eubacteria	|		|	common name	|
+2	|	Monera	|	Monera <bacteria>	|	in-part	|
+2	|	Procaryotae	|	Procaryotae <bacteria>	|	in-part	|
+2	|	Prokaryotae	|	Prokaryotae <bacteria>	|	in-part	|
+2	|	Prokaryota	|	Prokaryota <bacteria>	|	in-part	|
+2	|	prokaryote	|	prokaryote <bacteria>	|	in-part	|
+2	|	prokaryotes	|	prokaryotes <bacteria>	|	in-part	|
+468	|	Acinetobacteraceae	|		|	synonym	|
+468	|	Branhamaceae	|		|	synonym	|
+468	|	Moraxellaceae Rossau et al. 1991	|		|	authority	|
+468	|	Moraxellaceae Rossau et al. 1991 emend. Flores-Felix et al. 2025	|		|	authority	|
+468	|	Moraxellaceae	|		|	scientific name	|
+469	|	Acinetobacter Brisou and Prevot 1954 (Approved Lists 1980)	|		|	authority	|
+469	|	Acinetobacter	|		|	scientific name	|
+470	|	Acinetobacter baumannii Bouvet and Grimont 1986	|		|	authority	|
+470	|	Acinetobacter baumannii CM-128	|		|	includes	|
+470	|	Acinetobacter baumannii	|		|	scientific name	|
+470	|	Acinetobacter genomosp. 2	|		|	synonym	|
+470	|	Acinetobacter genomospecies 2	|		|	synonym	|
+470	|	Acinetobacter sp. 3208	|		|	includes	|
+470	|	Acinetobacter sp. CCUG 19096	|		|	includes	|
+470	|	Acinetobacter sp. NCTC 7422	|		|	includes	|
+470	|	ATCC 19606	|	ATCC 19606 <type strain>	|	type material	|
+470	|	Bacterium anitratum	|		|	synonym	|
+470	|	bacterium SPL81	|		|	includes	|
+470	|	CCUG 19096	|	CCUG 19096 <type strain>	|	type material	|
+470	|	CIP 70.34	|	CIP 70.34 <type strain>	|	type material	|
+470	|	DSM 30007	|	DSM 30007 <type strain>	|	type material	|
+470	|	JCM 6841	|	JCM 6841 <type strain>	|	type material	|
+470	|	KCTC 2508	|	KCTC 2508 <type strain>	|	type material	|
+470	|	KCTC-2508	|	KCTC-2508 <type strain>	|	type material	|
+470	|	KCTC:2508	|	KCTC:2508 <type strain>	|	type material	|
+470	|	KCTC2508	|	KCTC2508 <type strain>	|	type material	|
+470	|	LMG 1041	|	LMG 1041 <type strain>	|	type material	|
+470	|	LMG:1041	|	LMG:1041 <type strain>	|	type material	|
+470	|	NBRC 109757	|	NBRC 109757 <type strain>	|	type material	|
+470	|	NBRC-109757	|	NBRC-109757 <type strain>	|	type material	|
+470	|	NBRC:109757	|	NBRC:109757 <type strain>	|	type material	|
+470	|	NBRC109757	|	NBRC109757 <type strain>	|	type material	|
+470	|	NCCB 85021	|	NCCB 85021 <type strain>	|	type material	|
+470	|	NCTC 12156	|	NCTC 12156 <type strain>	|	type material	|
+470	|	strain 2208	|	strain 2208 <type strain>	|	type material	|
+470	|	strain 81	|	strain 81 <type strain>	|	type material	|
+470	|	strain L2	|	strain L2 <type strain>	|	type material	|
+1224	|	Alphaproteobacteriota	|		|	synonym	|
+1224	|	"Alphaproteobacteriota" Whitman et al. 2018	|		|	synonym	|
+1224	|	"Proteobacteria" Garrity et al. 2005	|		|	authority	|
+1224	|	proteobacteria	|	proteobacteria <blast name>	|	blast name	|
+1224	|	proteobacteria	|	proteobacteria <genbank common name>	|	genbank common name	|
+1224	|	Proteobacteria Stackebrandt et al. 1988	|		|	authority	|
+1224	|	Proteobacteria	|		|	synonym	|
+1224	|	"Proteobacteriota" Panda et al. 2022	|		|	authority	|
+1224	|	Proteobacteriota	|		|	synonym	|
+1224	|	Pseudomonadota corrig. Garrity et al. 2021	|		|	authority	|
+1224	|	Pseudomonadota	|		|	scientific name	|
+1224	|	purple photosynthetic bacteria and relatives	|		|	common name	|
+1236	|	Gammaproteobacteria Garrity et al. 2005 emend. Williams and Kelly 2013	|		|	authority	|
+1236	|	Gammaproteobacteria	|		|	scientific name	|
+1236	|	gamma proteobacteria	|		|	synonym	|
+1236	|	gamma subdivision	|		|	synonym	|
+1236	|	gamma subgroup	|		|	synonym	|
+1236	|	g-proteobacteria	|	g-proteobacteria <blast name>	|	blast name	|
+1236	|	g-proteobacteria	|	g-proteobacteria <genbank common name>	|	genbank common name	|
+1236	|	Proteobacteria gamma subdivision	|		|	synonym	|
+1236	|	"Pseudomonadia" Oren et al. 2016	|		|	authority	|
+1236	|	Pseudomonadia	|		|	synonym	|
+1236	|	Purple bacteria, gamma subdivision	|		|	synonym	|
+2759	|	Eucarya	|		|	synonym	|
+2759	|	Eucaryotae	|		|	synonym	|
+2759	|	Eukarya	|		|	synonym	|
+2759	|	Eukaryotae	|		|	synonym	|
+2759	|	Eukaryota	|		|	scientific name	|
+2759	|	eukaryotes	|	eukaryotes <blast name>	|	blast name	|
+2759	|	eukaryotes	|	eukaryotes <genbank common name>	|	genbank common name	|
+2763	|	algae	|	algae <red algae>	|	in-part	|
+2763	|	red algae	|	red algae <blast name>	|	blast name	|
+2763	|	red algae	|	red algae <genbank common name>	|	genbank common name	|
+2763	|	Rhodophyceae	|		|	synonym	|
+2763	|	Rhodophycota	|		|	synonym	|
+2763	|	Rhodophyta	|		|	scientific name	|
+2763	|	rhodophytes	|		|	common name	|
+2802	|	Ceramiales Oltmanns	|		|	authority	|
+2802	|	Ceramiales	|		|	scientific name	|
+2803	|	Rhodomelaceae	|		|	scientific name	|
+2806	|	Florideophyceae	|		|	scientific name	|
+2806	|	Florideophycideae	|		|	synonym	|
+3193	|	Embryophyta	|		|	scientific name	|
+3193	|	higher plants	|		|	common name	|
+3193	|	land plants	|	land plants <blast name>	|	blast name	|
+3193	|	land plants	|	land plants <genbank common name>	|	genbank common name	|
+3398	|	Angiospermae	|		|	synonym	|
+3398	|	angiosperms	|		|	common name	|
+3398	|	flowering plants	|	flowering plants <blast name>	|	blast name	|
+3398	|	flowering plants	|	flowering plants <genbank common name>	|	genbank common name	|
+3398	|	Magnoliophyta	|		|	synonym	|
+3398	|	Magnoliopsida	|		|	scientific name	|
+4011	|	Anacardiaceae R.Br., 1818	|		|	authority	|
+4011	|	Anacardiaceae	|		|	scientific name	|
+4011	|	sumac family	|		|	common name	|
+4751	|	fungi	|		|	blast name	|
+4751	|	Fungi	|		|	scientific name	|
+4751	|	Mycota	|		|	synonym	|
+4890	|	ascomycete fungi	|	ascomycete fungi <blast name>	|	blast name	|
+4890	|	ascomycete fungi	|	ascomycete fungi <genbank common name>	|	genbank common name	|
+4890	|	Ascomycota	|		|	scientific name	|
+4890	|	sac fungi	|		|	common name	|
+5125	|	Hypocreales Lindau, 1897	|		|	authority	|
+5125	|	Hypocreales	|		|	scientific name	|
+5125	|	Pyrenomycetes	|	Pyrenomycetes <Hypocreales>	|	in-part	|
+5139	|	Sordariales Chadef. ex D. Hawksw. & O.E. Erikss., 1986	|		|	authority	|
+5139	|	Sordariales	|		|	scientific name	|
+5149	|	Chaetomium Kunze, 1817	|		|	authority	|
+5149	|	Chaetomium	|		|	scientific name	|
+5197	|	Lecanorales Nannf., 1932	|		|	authority	|
+5197	|	Lecanorales	|		|	scientific name	|
+5204	|	basidiomycete fungi	|	basidiomycete fungi <blast name>	|	blast name	|
+5204	|	basidiomycete fungi	|	basidiomycete fungi <genbank common name>	|	genbank common name	|
+5204	|	basidiomycetes	|		|	common name	|
+5204	|	Basidiomycota	|		|	scientific name	|
+5258	|	Pucciniales Caruel, 1881	|		|	authority	|
+5258	|	Pucciniales	|		|	scientific name	|
+5258	|	rusts	|		|	genbank common name	|
+5258	|	Uredinales	|		|	synonym	|
+5262	|	Pucciniaceae Chevall., 1826	|		|	authority	|
+5262	|	Pucciniaceae	|		|	scientific name	|
+5262	|	Pucciniosiraceae (Dietel) Cummins & Y. Hirats., 1983	|		|	authority	|
+5262	|	Pucciniosiraceae	|		|	synonym	|
+5296	|	Puccinia Pers., 1801	|		|	authority	|
+5296	|	Puccinia	|		|	scientific name	|
+5298	|	Puccinia poarum Nielsen, 1877	|		|	authority	|
+5298	|	Puccinia poarum	|		|	scientific name	|
+5498	|	Cladosporium Link, 1816	|		|	authority	|
+5498	|	Cladosporium	|		|	scientific name	|
+6072	|	Eumetazoa	|		|	scientific name	|
+6157	|	flatworm	|		|	common name	|
+6157	|	flatworms	|	flatworms <blast name>	|	blast name	|
+6157	|	flatworms	|	flatworms <genbank common name>	|	genbank common name	|
+6157	|	Neorhabdocoela	|		|	includes	|
+6157	|	Platyhelminthes	|		|	scientific name	|
+6157	|	Proplicastomata	|		|	includes	|
+6157	|	Turbellaria	|		|	includes	|
+6157	|	Turbellarian Platyhelminths	|		|	includes	|
+6178	|	Trematoda	|		|	scientific name	|
+6179	|	Digenea	|	Digenea <flatworms>	|	scientific name	|
+6179	|	flukes	|		|	genbank common name	|
+6199	|	Cestoda	|		|	scientific name	|
+6199	|	tapeworms	|		|	genbank common name	|
+6200	|	Eucestoda	|		|	scientific name	|
+6231	|	Nemata	|		|	synonym	|
+6231	|	Nematoda	|		|	scientific name	|
+6231	|	nematode	|		|	common name	|
+6231	|	nematodes	|	nematodes <blast name>	|	blast name	|
+6231	|	nematodes	|	nematodes <genbank common name>	|	genbank common name	|
+6231	|	roundworm	|		|	common name	|
+6231	|	roundworms	|		|	common name	|
+6236	|	Rhabditida	|		|	scientific name	|
+6236	|	Strongylida	|		|	synonym	|
+6249	|	Ascaridida	|		|	synonym	|
+6249	|	Ascaridomorpha	|		|	scientific name	|
+6250	|	Ascarididae	|		|	scientific name	|
+6254	|	Parascaris	|		|	scientific name	|
+6256	|	Ascaris equorum Goeze, 1782	|		|	authority	|
+6256	|	Ascaris equorum	|		|	synonym	|
+6256	|	Parascaris equorum	|		|	scientific name	|
+6264	|	Toxocara	|		|	scientific name	|
+6265	|	dog roundworm	|		|	genbank common name	|
+6265	|	Toxocara canis	|		|	scientific name	|
+6267	|	Anisakidae	|		|	scientific name	|
+6274	|	Spirurida	|		|	synonym	|
+6274	|	Spirurina	|		|	scientific name	|
+6340	|	Annelida	|		|	scientific name	|
+6340	|	annelid worms	|		|	common name	|
+6340	|	segmented worms	|	segmented worms <blast name>	|	blast name	|
+6340	|	segmented worms	|	segmented worms <genbank common name>	|	genbank common name	|
+6341	|	Polychaeta	|		|	scientific name	|
+6341	|	polychaetes	|		|	genbank common name	|
+6341	|	Psammodrilida	|		|	includes	|
+6348	|	Phyllodocida	|		|	scientific name	|
+6349	|	Glycera	|		|	scientific name	|
+6350	|	Glycera dibranchiata Ehlers, 1868	|		|	authority	|
+6350	|	Glycera dibranchiata	|		|	scientific name	|
+6447	|	Mollusca	|		|	scientific name	|
+6447	|	molluscs	|	molluscs <blast name>	|	blast name	|
+6447	|	molluscs	|	molluscs <genbank common name>	|	genbank common name	|
+6447	|	mollusks	|		|	common name	|
+6448	|	Gastropoda	|		|	scientific name	|
+6448	|	gastropods	|	gastropods <blast name>	|	blast name	|
+6448	|	gastropods	|	gastropods <genbank common name>	|	genbank common name	|
+6656	|	Arthropoda	|		|	scientific name	|
+6656	|	arthropods	|	arthropods <blast name>	|	blast name	|
+6656	|	arthropods	|	arthropods <genbank common name>	|	genbank common name	|
+6658	|	Branchiopoda	|		|	scientific name	|
+6658	|	branchiopods	|		|	genbank common name	|
+6665	|	Cladocera	|		|	scientific name	|
+6665	|	water flea	|		|	common name	|
+6665	|	water fleas	|		|	genbank common name	|
+6668	|	common water fleas	|		|	genbank common name	|
+6668	|	Daphnia	|		|	scientific name	|
+6668	|	Daphniopsis	|		|	synonym	|
+6681	|	Malacostraca	|		|	scientific name	|
+6683	|	Decapoda	|		|	scientific name	|
+6692	|	Pleocyemata	|		|	scientific name	|
+6712	|	Astacidea	|		|	scientific name	|
+6712	|	Astacura	|		|	synonym	|
+6712	|	true lobsters and crayfishes	|		|	genbank common name	|
+6724	|	Astacoidea	|		|	scientific name	|
+6724	|	crayfish	|		|	genbank common name	|
+6725	|	Cambaridae	|		|	scientific name	|
+6738	|	Anomura	|		|	scientific name	|
+6738	|	hermit crabs	|	hermit crabs <Anomura>	|	genbank common name	|
+6744	|	Coenobitoidea	|		|	includes	|
+6744	|	Paguroidea	|		|	scientific name	|
+6843	|	Chelicerata	|		|	scientific name	|
+6843	|	chelicerates	|		|	common name	|
+6854	|	Arachnida	|		|	scientific name	|
+6854	|	arachnids	|	arachnids <blast name>	|	blast name	|
+6854	|	arachnids	|	arachnids <genbank common name>	|	genbank common name	|
+6893	|	Araneae	|		|	scientific name	|
+6893	|	spiders	|	spiders <blast name>	|	blast name	|
+6893	|	spiders	|	spiders <genbank common name>	|	genbank common name	|
+6905	|	Araneomorphae	|		|	scientific name	|
+6960	|	Atelocerata	|	Atelocerata <hexapods>	|	in-part	|
+6960	|	Hexapoda	|		|	scientific name	|
+6960	|	hexapods	|	hexapods <blast name>	|	blast name	|
+6960	|	hexapods	|	hexapods <genbank common name>	|	genbank common name	|
+6960	|	Tracheata	|	Tracheata <hexapods>	|	in-part	|
+6960	|	Uniramia	|	Uniramia <hexapods>	|	in-part	|
+7399	|	hymenopterans	|	hymenopterans <blast name>	|	blast name	|
+7399	|	hymenopterans	|	hymenopterans <genbank common name>	|	genbank common name	|
+7399	|	Hymenoptera	|		|	scientific name	|
+7400	|	Apocrita	|		|	scientific name	|
+7400	|	wasps, ants & bees	|	wasps, ants & bees <blast name>	|	blast name	|
+7400	|	wasps, ants & bees	|	wasps, ants & bees <common name>	|	common name	|
+7422	|	Chalcidoidea	|		|	scientific name	|
+7496	|	Pterygota	|	Pterygota <insects>	|	scientific name	|
+7496	|	winged insects	|		|	genbank common name	|
+7524	|	Hemiptera	|		|	scientific name	|
+7524	|	Homoptera	|		|	includes	|
+7524	|	true bugs	|	true bugs <blast name>	|	blast name	|
+7524	|	true bugs	|	true bugs <genbank common name>	|	genbank common name	|
+7540	|	centipede	|		|	common name	|
+7540	|	centipedes	|	centipedes <blast name>	|	blast name	|
+7540	|	centipedes	|	centipedes <genbank common name>	|	genbank common name	|
+7540	|	Chilopoda	|		|	scientific name	|
+7568	|	Brachiopoda	|		|	scientific name	|
+7568	|	brachiopods	|	brachiopods <blast name>	|	blast name	|
+7568	|	brachiopods	|	brachiopods <genbank common name>	|	genbank common name	|
+7568	|	lampshells	|		|	common name	|
+7568	|	Lophophorata	|		|	in-part	|
+7581	|	Comatulida	|		|	scientific name	|
+7586	|	Echinodermata	|		|	scientific name	|
+7586	|	echinoderms	|	echinoderms <blast name>	|	blast name	|
+7586	|	echinoderms	|	echinoderms <genbank common name>	|	genbank common name	|
+7624	|	Echinozoa	|		|	scientific name	|
+7625	|	Echinoidea	|		|	scientific name	|
+7625	|	sea urchin	|		|	common name	|
+7625	|	sea urchins	|	sea urchins <blast name>	|	blast name	|
+7625	|	sea urchins	|	sea urchins <genbank common name>	|	genbank common name	|
+7638	|	Euechinoidea	|		|	scientific name	|
+7711	|	Chordata	|		|	scientific name	|
+7711	|	chordates	|	chordates <blast name>	|	blast name	|
+7711	|	chordates	|	chordates <genbank common name>	|	genbank common name	|
+7742	|	Vertebrata Cuvier, 1812	|		|	authority	|
+7742	|	Vertebrata	|	Vertebrata <vertebrates>	|	scientific name	|
+7742	|	vertebrates	|	vertebrates <blast name>	|	blast name	|
+7742	|	vertebrates	|	vertebrates <genbank common name>	|	genbank common name	|
+7776	|	Gnathostomata	|	Gnathostomata <vertebrates>	|	scientific name	|
+7776	|	jawed vertebrates	|		|	genbank common name	|
+7898	|	Actinopterygii	|		|	scientific name	|
+7898	|	Actinopterygi	|		|	synonym	|
+7898	|	fishes	|	fishes <ray-finned fishes>	|	common name	|
+7898	|	fish	|	fish <ray-finned fishes>	|	common name	|
+7898	|	Osteichthyes	|	Osteichthyes <ray-finned fishes>	|	in-part	|
+7898	|	ray-finned fishes	|	ray-finned fishes <blast name>	|	blast name	|
+7898	|	ray-finned fishes	|	ray-finned fishes <genbank common name>	|	genbank common name	|
+7921	|	Amiiformes	|		|	scientific name	|
+7922	|	Amiidae	|		|	scientific name	|
+7922	|	bowfins	|		|	genbank common name	|
+7923	|	Amia	|		|	scientific name	|
+7924	|	Amia calva Linnaeus, 1766	|		|	authority	|
+7924	|	Amia calva	|		|	scientific name	|
+7924	|	bowfin	|		|	genbank common name	|
+7933	|	Anguilliformes	|		|	scientific name	|
+7933	|	true eels	|		|	genbank common name	|
+7952	|	carps and others	|		|	genbank common name	|
+7952	|	Cypriniformes	|		|	scientific name	|
+7953	|	Cyprinidae	|		|	scientific name	|
+7954	|	Brachydanio	|		|	synonym	|
+7954	|	Celestichthys	|		|	synonym	|
+7954	|	Danio	|		|	scientific name	|
+7955	|	Brachydanio rerio frankei	|		|	synonym	|
+7955	|	Brachydanio rerio	|		|	synonym	|
+7955	|	Cyprinus rerio Hamilton, 1822	|		|	authority	|
+7955	|	Cyprinus rerio	|		|	synonym	|
+7955	|	Danio frankei	|		|	synonym	|
+7955	|	Danio rerio frankei	|		|	synonym	|
+7955	|	Danio rerio (Hamilton, 1822)	|		|	authority	|
+7955	|	Danio rerio	|		|	scientific name	|
+7955	|	leopard danio	|		|	common name	|
+7955	|	zebra danio	|		|	common name	|
+7955	|	zebrafish	|		|	genbank common name	|
+7955	|	zebra fish	|	zebra fish <Danio rerio>	|	common name	|
+7982	|	Cobitidae	|		|	scientific name	|
+7982	|	loaches	|		|	genbank common name	|
+7983	|	Misgurnus	|		|	scientific name	|
+7991	|	Characiformes	|		|	scientific name	|
+7993	|	Astyanax	|		|	scientific name	|
+7993	|	Bramocharax	|		|	synonym	|
+7993	|	Genycharax	|		|	synonym	|
+7994	|	Astyanax mexicanus (De Filippi, 1853)	|		|	authority	|
+7994	|	Astyanax mexicanus	|		|	scientific name	|
+7994	|	blind cave fish	|		|	common name	|
+7994	|	Mexican tetra	|		|	genbank common name	|
+7994	|	Tetragonopterus mexicanus De Filippi, 1853	|		|	authority	|
+7994	|	Tetragonopterus mexicanus	|		|	synonym	|
+8006	|	Salmoniformes	|		|	scientific name	|
+8006	|	salmons and trouts	|		|	genbank common name	|
+8007	|	Esociformes	|		|	scientific name	|
+8007	|	pikes and mudminnows	|		|	genbank common name	|
+8015	|	Salmonidae	|		|	scientific name	|
+8015	|	salmonids	|		|	genbank common name	|
+8016	|	Oncorhynchus	|		|	scientific name	|
+8016	|	Parasalmo	|		|	synonym	|
+8022	|	Oncorhynchus mykiss	|		|	scientific name	|
+8022	|	Oncorhynchus mykiss (Walbaum, 1792)	|		|	authority	|
+8022	|	Oncorhynchus nerka mykiss	|		|	synonym	|
+8022	|	Parasalmo mykiss	|		|	synonym	|
+8022	|	rainbow trout	|		|	genbank common name	|
+8022	|	Salmo mykiss	|		|	synonym	|
+8022	|	Salmo mykiss Walbaum, 1792	|		|	authority	|
+8028	|	Acantholingua	|		|	synonym	|
+8028	|	Salmo	|		|	scientific name	|
+8028	|	Salmothymus	|		|	synonym	|
+8030	|	Atlantic salmon	|		|	genbank common name	|
+8030	|	Salmo salar Linnaeus, 1758	|		|	authority	|
+8030	|	Salmo salar	|		|	scientific name	|
+8043	|	cods and others	|		|	genbank common name	|
+8043	|	Gadiformes	|		|	scientific name	|
+8045	|	cods	|		|	genbank common name	|
+8045	|	Gadidae	|		|	scientific name	|
+8045	|	Ranicipitidae	|		|	synonym	|
+8045	|	tadpole cod	|		|	common name	|
+8048	|	Gadus	|		|	scientific name	|
+8048	|	Theragra	|		|	synonym	|
+8049	|	Atlantic cod	|		|	genbank common name	|
+8049	|	Gadus morhua Linnaeus, 1758	|		|	authority	|
+8049	|	Gadus morhua	|		|	scientific name	|
+8064	|	Batrachoidiformes	|		|	scientific name	|
+8064	|	toadfishes	|	toadfishes <Batrachoidiformes>	|	genbank common name	|
+8065	|	Batrachoididae	|		|	scientific name	|
+8065	|	toadfishes	|	toadfishes <Batrachoididae>	|	genbank common name	|
+8067	|	Opsanus	|		|	scientific name	|
+8079	|	livebearers	|		|	genbank common name	|
+8079	|	Poeciliidae	|		|	scientific name	|
+8080	|	Poecilia	|		|	scientific name	|
+8087	|	Cyprinodontoidei	|		|	scientific name	|
+8088	|	medakas	|		|	genbank common name	|
+8088	|	Oryziatinae	|		|	synonym	|
+8088	|	Oryziinae	|		|	scientific name	|
+8088	|	ricefishes	|		|	common name	|
+8089	|	Oryzias	|		|	scientific name	|
+8089	|	Xenopoecilus	|		|	synonym	|
+8090	|	Japanese medaka	|		|	genbank common name	|
+8090	|	Japanese rice fish	|		|	common name	|
+8090	|	medaka	|		|	common name	|
+8090	|	Oryzias latipes	|		|	scientific name	|
+8090	|	Oryzias latipes (Temminck & Schlegel, 1846)	|		|	authority	|
+8090	|	Poecilia latipes	|		|	synonym	|
+8090	|	Poecilia latipes Temminck & Schlegel, 1846	|		|	authority	|
+8111	|	perches and others	|		|	genbank common name	|
+8111	|	Perciformes	|		|	scientific name	|
+8111	|	Scorpaeniformes	|		|	synonym	|
+8111	|	Serraniformes	|		|	synonym	|
+8162	|	Percichthyidae	|		|	scientific name	|
+8162	|	Perciliidae	|		|	synonym	|
+8162	|	temperate perches	|		|	genbank common name	|
+8184	|	Centropomidae	|		|	scientific name	|
+8184	|	Latidae	|		|	synonym	|
+8184	|	Latinae	|		|	synonym	|
+8184	|	snooks	|		|	genbank common name	|
+8186	|	Lates	|		|	scientific name	|
+8187	|	Asian seabass	|		|	common name	|
+8187	|	barramundi	|		|	common name	|
+8187	|	barramundi perch	|		|	genbank common name	|
+8187	|	Holocentrus calcarifer Bloch, 1790	|		|	authority	|
+8187	|	Holocentrus calcarifer	|		|	synonym	|
+8187	|	Lates calcarifer (Bloch, 1790)	|		|	authority	|
+8187	|	Lates calcarifer	|		|	scientific name	|
+8205	|	Notothenioidei	|		|	scientific name	|
+8206	|	Antarctic cods	|		|	genbank common name	|
+8206	|	cod icefishes	|		|	common name	|
+8206	|	Nototheniidae	|		|	scientific name	|
+8219	|	Gobioidei	|		|	scientific name	|
+8220	|	burrowing gobies	|		|	common name	|
+8220	|	gobies	|		|	genbank common name	|
+8220	|	Gobiidae	|		|	scientific name	|
+8220	|	Microdesmidae	|		|	synonym	|
+8220	|	Trypauchenidae	|		|	synonym	|
+8220	|	wormfishes	|		|	common name	|
+8247	|	Callyodontidae	|		|	synonym	|
+8247	|	Labridae	|		|	scientific name	|
+8247	|	parrotfishes	|	parrotfishes <Labridae>	|	common name	|
+8247	|	Scaridae	|		|	synonym	|
+8247	|	wrasses	|	wrasses <Labridae>	|	genbank common name	|
+8252	|	flatfishes	|		|	genbank common name	|
+8252	|	Pleuronectiformes	|		|	scientific name	|
+8256	|	Pleuronectidae	|		|	scientific name	|
+8256	|	righteye flounders	|		|	genbank common name	|
+8287	|	Sarcopterygii	|		|	scientific name	|
+8457	|	Sauropsida	|		|	scientific name	|
+8457	|	sauropsids	|		|	genbank common name	|
+8492	|	Archosauria	|		|	scientific name	|
+8782	|	Aves	|		|	scientific name	|
+8782	|	avian	|		|	synonym	|
+8782	|	birds	|	birds <blast name>	|	blast name	|
+8782	|	birds	|	birds <genbank common name>	|	genbank common name	|
+8825	|	Neognathae	|		|	scientific name	|
+8920	|	Ardeiformes	|		|	includes	|
+8920	|	Ciconiiformes	|		|	scientific name	|
+8920	|	storks and others	|		|	genbank common name	|
+8926	|	Ciconiidae	|		|	scientific name	|
+8926	|	storks	|		|	genbank common name	|
+8927	|	Ciconia	|		|	scientific name	|
+10205	|	bryozoans	|	bryozoans <blast name>	|	blast name	|
+10205	|	bryozoans	|	bryozoans <genbank common name>	|	genbank common name	|
+10205	|	Bryozoa	|		|	scientific name	|
+10205	|	Ectoprocta	|		|	synonym	|
+10206	|	Gymnolaemata	|		|	scientific name	|
+10207	|	Cheilostomata	|		|	synonym	|
+10207	|	Cheilostomatida	|		|	scientific name	|
+13488	|	Dicentrarchus	|		|	scientific name	|
+13489	|	Dicentrarchus labrax (Linnaeus, 1758)	|		|	authority	|
+13489	|	Dicentrarchus labrax	|		|	scientific name	|
+13489	|	European sea bass	|		|	common name	|
+13489	|	European seabass	|		|	genbank common name	|
+13489	|	Labrax labrax	|		|	synonym	|
+13489	|	Morone labrax	|		|	synonym	|
+13489	|	Perca labrax Linnaeus, 1758	|		|	authority	|
+13489	|	Perca labrax	|		|	synonym	|
+13489	|	Roccus labrax	|		|	synonym	|
+13489	|	Sciaena labrax	|		|	synonym	|
+23461	|	Mangifera L.	|		|	authority	|
+23461	|	Mangifera	|		|	scientific name	|
+27337	|	CBS 130341	|	CBS 130341 <culture from epitype>	|	type material	|
+27337	|	NRRL 54785	|	NRRL 54785 <culture from epitype>	|	type material	|
+27337	|	PD322	|	PD322 <culture from epitype>	|	type material	|
+27337	|	UC 1953893	|	UC 1953893 <epitype>	|	type material	|
+27337	|	Verticillium dahliae Klebahn, 1913	|		|	authority	|
+27337	|	Verticillium dahliae	|		|	scientific name	|
+27349	|	Puccinia sorghi Schwein., 1832	|		|	authority	|
+27349	|	Puccinia sorghi	|		|	scientific name	|
+27350	|	Puccinia striiformis	|		|	scientific name	|
+27350	|	Puccinia striiformis Westend., 1854	|		|	authority	|
+27401	|	Bosminidae	|		|	scientific name	|
+27402	|	Bosmina	|		|	scientific name	|
+27403	|	Bosmina longirostris (Muller, 1785)	|		|	authority	|
+27403	|	Bosmina longirostris	|		|	scientific name	|
+27403	|	Lynceus longirostris Muller, 1785	|		|	authority	|
+27403	|	Lynceus longirostris	|		|	synonym	|
+27404	|	Daphnia galeata Sars, 1863	|		|	authority	|
+27404	|	Daphnia galeata	|		|	scientific name	|
+27404	|	Daphnia sp. 1 EZ-2008	|		|	includes	|
+27404	|	Daphnia sp. 2 EZ-2008	|		|	includes	|
+27707	|	Puntius	|		|	scientific name	|
+27708	|	Cyprinus conchonius Hamilton, 1822	|		|	authority	|
+27708	|	Cyprinus conchonius	|		|	synonym	|
+27708	|	Pethia conchonius (Hamilton, 1822)	|		|	authority	|
+27708	|	Pethia conchonius	|		|	scientific name	|
+27708	|	Puntius conchonius (Hamilton, 1822)	|		|	authority	|
+27708	|	Puntius conchonius	|		|	synonym	|
+27708	|	rosy barb	|		|	genbank common name	|
+27997	|	Perkinsea	|		|	scientific name	|
+27998	|	Perkinsida	|		|	scientific name	|
+27999	|	Perkinsidae	|		|	scientific name	|
+28000	|	Perkinsus	|		|	scientific name	|
+28009	|	Choanoflagellata Kent, 1880	|		|	authority	|
+28009	|	Choanoflagellata	|		|	scientific name	|
+28009	|	Choanoflagellatea	|		|	synonym	|
+28009	|	choanoflagellates	|	choanoflagellates <blast name>	|	blast name	|
+28009	|	choanoflagellates	|	choanoflagellates <genbank common name>	|	genbank common name	|
+28009	|	Choanoflagellida Lee, Hutner & Bovee 1985	|		|	authority	|
+28009	|	Choanoflagellida	|		|	synonym	|
+28009	|	Choanomonada	|		|	synonym	|
+28009	|	Choanozoa	|		|	synonym	|
+28738	|	Cyprinodontiformes	|		|	scientific name	|
+28738	|	killifishes and others	|		|	genbank common name	|
+28771	|	New World rivulines	|		|	genbank common name	|
+28771	|	Rivulidae	|		|	scientific name	|
+28771	|	Rivulinae	|	Rivulinae <ray-finned fishes>	|	synonym	|
+28781	|	Adrianichthyoidei	|		|	scientific name	|
+28842	|	Pseudophyllidea	|		|	scientific name	|
+28843	|	Diphyllobothriidae	|		|	scientific name	|
+28843	|	Ligulidae	|		|	synonym	|
+29000	|	Pucciniomycotina R. Bauer, Begerow, J.P. Samp., M. Weiss & Oberw., 2006	|		|	authority	|
+29000	|	Pucciniomycotina	|		|	scientific name	|
+29000	|	rust fungi & allies	|	rust fungi & allies <blast name>	|	blast name	|
+29000	|	rust fungi & allies	|	rust fungi & allies <common name>	|	common name	|
+29000	|	Urediniomycetes	|		|	synonym	|
+29780	|	Mangifera indica L., 1753	|		|	authority	|
+29780	|	Mangifera indica	|		|	scientific name	|
+29780	|	mango	|		|	genbank common name	|
+29909	|	Chaunopycnis	|		|	synonym	|
+29909	|	Elaphocordyceps	|		|	synonym	|
+29909	|	Tolypocladium	|		|	scientific name	|
+29909	|	Tolypocladium W. Gams, 1971	|		|	authority	|
+29910	|	Beauveria nivea	|		|	synonym	|
+29910	|	CBS 824.70	|	CBS 824.70 <type material>	|	type material	|
+29910	|	CCT 4479	|	CCT 4479 <type material>	|	type material	|
+29910	|	Cordyceps subsessilis	|		|	synonym	|
+29910	|	DAOM 64352	|	DAOM 64352 <type material>	|	type material	|
+29910	|	Elaphocordyceps subsessilis	|		|	synonym	|
+29910	|	IHEM 4517	|	IHEM 4517 <type material>	|	type material	|
+29910	|	IHEM:4517	|	IHEM:4517 <type material>	|	type material	|
+29910	|	LCP 88.3552	|	LCP 88.3552 <type material>	|	type material	|
+29910	|	MUCL 8086	|	MUCL 8086 <type material>	|	type material	|
+29910	|	Tolypocladium inflatum	|		|	scientific name	|
+29910	|	Tolypocladium inflatum W. Gams, 1971	|		|	authority	|
+29910	|	Tolypocladium niveum	|		|	synonym	|
+29910	|	UAMH 4828	|	UAMH 4828 <type material>	|	type material	|
+29917	|	CBS 112388	|	CBS 112388 <culture from neotype>	|	type material	|
+29917	|	Cladosporium cladosporioides (Fresen.) G.A. de Vries	|		|	authority	|
+29917	|	Cladosporium cladosporioides	|		|	scientific name	|
+29917	|	Hormodendron cladosporioides	|		|	synonym	|
+29917	|	Hormodendrum cladosporioides	|		|	synonym	|
+29917	|	IMI 025324	|	IMI 025324 <type material>	|	type material	|
+29917	|	NCTC 6740	|	NCTC 6740 <type material>	|	type material	|
+29917	|	Penicillium cladosporioides Fresen., 1850	|		|	authority	|
+29917	|	Penicillium cladosporioides	|		|	synonym	|
+29918	|	Byssus herbarum	|		|	synonym	|
+29918	|	CBS 121621	|	CBS 121621 <culture from epitype>	|	type material	|
+29918	|	Cladosporium herbarum (Pers.) Link, 1816	|		|	authority	|
+29918	|	Cladosporium herbarum	|		|	scientific name	|
+29918	|	CPC 12177	|	CPC 12177 <culture from epitype>	|	type material	|
+29918	|	Davidiella sp. CBS 289.49	|		|	includes	|
+29918	|	Davidiella sp. CBS 290.49	|		|	includes	|
+29918	|	Davidiella tassiana (De Not.) Crous & U. Braun, 2003	|		|	authority	|
+29918	|	Davidiella tassiana	|		|	synonym	|
+29918	|	Dematium herbarum Pers., 1794	|		|	authority	|
+29918	|	Dematium herbarum	|		|	synonym	|
+29918	|	Dematium vulgare	|		|	equivalent name	|
+29918	|	Dematium vulgare (nom. illeg.)	|		|	equivalent name	|
+29918	|	Dematium vulgare Pers., 1822	|		|	authority	|
+29918	|	Mycosphaerella tassiana (De Not.) Johanson, 1884	|		|	authority	|
+29918	|	Mycosphaerella tassiana	|		|	synonym	|
+29918	|	Mycosphaerella tulasnei (Jancz.) Lindau, 1903	|		|	authority	|
+29918	|	Mycosphaerella tulasnei	|		|	synonym	|
+29918	|	Sphaerella tassiana De Not., 1865	|		|	authority	|
+29918	|	Sphaerella tassiana	|		|	synonym	|
+29918	|	Sphaerella tulasnei Jancz., 1894	|		|	authority	|
+29918	|	Sphaerella tulasnei	|		|	synonym	|
+30083	|	leaf bugs	|		|	common name	|
+30083	|	Miridae	|		|	scientific name	|
+30083	|	plant bugs	|		|	genbank common name	|
+30725	|	Catostomoidea	|		|	synonym	|
+30725	|	Cobitoidei	|		|	scientific name	|
+30727	|	Cyprinoidea	|		|	synonym	|
+30727	|	Cyprinoidei	|		|	scientific name	|
+30799	|	Labrus	|		|	scientific name	|
+30862	|	angelfishes	|		|	genbank common name	|
+30862	|	Pomacanthidae	|		|	scientific name	|
+30942	|	Pleuronectoidei	|		|	scientific name	|
+30942	|	Soleoidei	|		|	synonym	|
+30943	|	Citharidae	|		|	scientific name	|
+30943	|	citharids	|		|	genbank common name	|
+30950	|	mudminnows	|		|	genbank common name	|
+30950	|	Umbridae	|		|	scientific name	|
+31276	|	Dermocystidium marinum Mackin, H.M.Owen & Collier, 1950	|		|	authority	|
+31276	|	Dermocystidium marinum	|		|	synonym	|
+31276	|	Perkinsus marinus (Mackin, H.M.Owen & Collier) Levine, 1978	|		|	authority	|
+31276	|	Perkinsus marinus	|		|	scientific name	|
+32443	|	Teleostei	|		|	scientific name	|
+32443	|	teleost fishes	|		|	genbank common name	|
+32519	|	Ostariophysi	|		|	scientific name	|
+32521	|	Elopomorpha	|		|	scientific name	|
+32523	|	Tetrapoda	|		|	scientific name	|
+32523	|	tetrapods	|		|	genbank common name	|
+32524	|	Amniota	|		|	scientific name	|
+32524	|	amniotes	|		|	genbank common name	|
+32561	|	Diapsida	|		|	synonym	|
+32561	|	diapsids	|		|	genbank common name	|
+32561	|	Sauria	|		|	scientific name	|
+33090	|	Chlorobionta Jeffrey, 1982	|		|	authority	|
+33090	|	Chlorobionta	|		|	synonym	|
+33090	|	Chlorophyta/Embryophyta group	|		|	equivalent name	|
+33090	|	chlorophyte/embryophyte group	|		|	equivalent name	|
+33090	|	Chloroplastida Adl et al. 2005	|		|	authority	|
+33090	|	Chloroplastida	|		|	synonym	|
+33090	|	green plants	|	green plants <blast name>	|	blast name	|
+33090	|	green plants	|	green plants <genbank common name>	|	genbank common name	|
+33090	|	plants	|		|	common name	|
+33090	|	Viridiplantae Cavalier-Smith, 1981	|		|	authority	|
+33090	|	Viridiplantae	|		|	scientific name	|
+33154	|	Fungi/Metazoa group	|		|	synonym	|
+33154	|	Opisthokonta Cavalier-Smith 1987	|		|	authority	|
+33154	|	Opisthokonta	|		|	scientific name	|
+33154	|	opisthokonts	|		|	synonym	|
+33208	|	Animalia	|		|	synonym	|
+33208	|	animals	|	animals <blast name>	|	blast name	|
+33208	|	animals	|	animals <genbank common name>	|	genbank common name	|
+33208	|	metazoans	|		|	common name	|
+33208	|	Metazoa	|		|	scientific name	|
+33208	|	multicellular animals	|		|	common name	|
+33213	|	Bilateria	|		|	scientific name	|
+33256	|	Ascaridoidea	|		|	scientific name	|
+33259	|	Toxocaridae	|		|	scientific name	|
+33317	|	Protostomia	|		|	scientific name	|
+33340	|	Neoptera	|		|	scientific name	|
+33341	|	Orthopteroidea	|		|	synonym	|
+33341	|	Polyneoptera	|		|	scientific name	|
+33342	|	Acercaria	|		|	synonym	|
+33342	|	hemipteroid assemblage	|		|	includes	|
+33342	|	Hemipteroidea	|		|	synonym	|
+33342	|	Paraneoptera	|		|	scientific name	|
+33343	|	bugs	|		|	genbank common name	|
+33343	|	Heteropterodea	|		|	synonym	|
+33343	|	Prosorrhyncha	|		|	scientific name	|
+33345	|	Heteroptera	|		|	scientific name	|
+33347	|	Euheteroptera	|		|	scientific name	|
+33349	|	Neoheteroptera	|		|	scientific name	|
+33351	|	Panheteroptera	|		|	scientific name	|
+33354	|	Cimicomorpha	|		|	scientific name	|
+33355	|	Cimicoidea	|		|	scientific name	|
+33392	|	Endopterygota	|		|	scientific name	|
+33392	|	Holometabola	|		|	synonym	|
+33511	|	deuterostomes	|		|	common name	|
+33511	|	Deuterostomia	|		|	scientific name	|
+33630	|	Alveolata	|		|	scientific name	|
+33630	|	alveolates	|	alveolates <blast name>	|	blast name	|
+33630	|	alveolates	|	alveolates <genbank common name>	|	genbank common name	|
+35060	|	Gnathostomata	|	Gnathostomata <sea urchins>	|	scientific name	|
+35069	|	Crinoidea	|		|	scientific name	|
+35069	|	crinoids	|	crinoids <blast name>	|	blast name	|
+35069	|	crinoids	|	crinoids <genbank common name>	|	genbank common name	|
+35070	|	Articulata	|	Articulata <crinoids>	|	scientific name	|
+35072	|	Antedonidae	|		|	scientific name	|
+35493	|	Streptophyta Bremer, 1985	|		|	authority	|
+35493	|	Streptophyta	|		|	scientific name	|
+35718	|	Chaetomiaceae G. Winter, 1885	|		|	authority	|
+35718	|	Chaetomiaceae	|		|	scientific name	|
+36660	|	Azygiida	|		|	scientific name	|
+39821	|	bloodworms	|		|	genbank common name	|
+39821	|	Glyceridae	|		|	scientific name	|
+41424	|	Heterocheilidae	|	Heterocheilidae <nematodes>	|	scientific name	|
+41665	|	Neopterygii	|		|	scientific name	|
+41665	|	Neopterygi	|		|	synonym	|
+41705	|	Protacanthopterygii	|		|	scientific name	|
+41937	|	Rutanae	|		|	in-part	|
+41937	|	Sapindales	|		|	scientific name	|
+42148	|	Moronidae	|		|	scientific name	|
+42148	|	temperate basses	|		|	genbank common name	|
+43271	|	daddy longlegs	|		|	common name	|
+43271	|	harvestmen	|	harvestmen <blast name>	|	blast name	|
+43271	|	harvestmen	|	harvestmen <genbank common name>	|	genbank common name	|
+43271	|	Opiliones	|		|	scientific name	|
+43277	|	Cyphophthalmi	|		|	scientific name	|
+43278	|	Palpatores	|		|	scientific name	|
+43282	|	Dicranolasmatidae	|		|	scientific name	|
+43283	|	Dicranolasma	|		|	scientific name	|
+43284	|	Dicranolasma soerenseni	|		|	scientific name	|
+43288	|	Laniatores	|		|	scientific name	|
+43289	|	Triaenonychidae	|		|	scientific name	|
+43289	|	Tryaenonychidae	|		|	synonym	|
+43290	|	Equitius	|		|	scientific name	|
+43291	|	Equitius doriae	|		|	scientific name	|
+43292	|	Phalangodidae	|		|	scientific name	|
+43295	|	Scotolemon Lucas, 1860	|		|	authority	|
+43295	|	Scotolemon	|		|	scientific name	|
+43296	|	Scotolemon lespesi	|		|	scientific name	|
+43296	|	Scotolemon lespessi	|		|	synonym	|
+43297	|	Cosmetidae	|		|	scientific name	|
+43298	|	Gnidia	|	Gnidia <harvestmen>	|	scientific name	|
+43299	|	Cosmetus holmbergii Srensen, 1884	|		|	authority	|
+43299	|	Cosmetus holmbergii	|		|	synonym	|
+43299	|	Gnidia holmbergi	|		|	scientific name	|
+43299	|	Gnidia holmbergi (Sorensen, 1884)	|		|	authority	|
+43697	|	swamp eels and others	|		|	genbank common name	|
+43697	|	Synbranchiformes	|		|	scientific name	|
+43698	|	rice field eels	|		|	common name	|
+43698	|	swamp eels	|		|	genbank common name	|
+43698	|	Synbranchidae	|		|	scientific name	|
+43699	|	Monopterus	|	Monopterus <ray-finned fishes>	|	scientific name	|
+43700	|	Fluta alba	|		|	synonym	|
+43700	|	Monopterus albus	|		|	scientific name	|
+43700	|	Monopterus albus (Zuiew, 1793)	|		|	authority	|
+43700	|	Muraena alba	|		|	synonym	|
+43700	|	Muraena alba Zuiew, 1793	|		|	authority	|
+43700	|	Muraena alba Zulew, 1793	|		|	authority	|
+43700	|	rice-field eel	|		|	common name	|
+43700	|	swamp eel	|	swamp eel <Monopterus albus>	|	genbank common name	|
+45204	|	Gobius	|		|	scientific name	|
+45381	|	Batrachoidinae	|		|	scientific name	|
+45443	|	Aplocheiloidei	|		|	scientific name	|
+46682	|	Heterakoidea	|		|	scientific name	|
+46683	|	Ascaridiidae	|		|	scientific name	|
+46684	|	Ascaridia	|		|	scientific name	|
+46685	|	Ascaridia galli (Schrank, 1788)	|		|	authority	|
+46685	|	Ascaridia galli	|		|	scientific name	|
+46685	|	Ascaris galli Schrank, 1788	|		|	authority	|
+46685	|	Ascaris galli	|		|	synonym	|
+47567	|	Contracaecum	|		|	scientific name	|
+47757	|	Adrianichthyidae	|		|	scientific name	|
+50370	|	Anabantoidei	|		|	scientific name	|
+50557	|	Insecta	|		|	scientific name	|
+50557	|	insects	|	insects <blast name>	|	blast name	|
+50557	|	insects	|	insects <genbank common name>	|	genbank common name	|
+50557	|	true insects	|		|	common name	|
+50622	|	Plecoptera Burmeister, 1839	|		|	authority	|
+50622	|	Plecoptera	|	Plecoptera <stoneflies>	|	scientific name	|
+50622	|	stoneflies	|	stoneflies <blast name>	|	blast name	|
+50622	|	stoneflies	|	stoneflies <genbank common name>	|	genbank common name	|
+50623	|	Perlodidae	|		|	scientific name	|
+50623	|	predatory stoneflies	|		|	genbank common name	|
+51241	|	galaxias and mudfish	|		|	genbank common name	|
+51241	|	Galaxiiformes	|		|	scientific name	|
+51241	|	Galaxioidea	|		|	synonym	|
+51799	|	false scorpions	|	false scorpions <blast name>	|	blast name	|
+51799	|	false scorpions	|	false scorpions <genbank common name>	|	genbank common name	|
+51799	|	Pseudoscorpiones	|		|	scientific name	|
+51799	|	Pseudoscorpionida	|		|	synonym	|
+51799	|	pseudoscorpions	|		|	common name	|
+52669	|	Austrofundulus	|		|	scientific name	|
+52670	|	Austrofundulus limnaeus Schultz, 1949	|		|	authority	|
+52670	|	Austrofundulus limnaeus	|		|	scientific name	|
+52775	|	Ciconia boyciana	|		|	scientific name	|
+52775	|	Ciconia boyciana Swinhoe, 1873	|		|	authority	|
+52775	|	Ciconia ciconia boyciana	|		|	synonym	|
+52775	|	Oriental stork	|		|	genbank common name	|
+54912	|	Ophichthidae	|		|	scientific name	|
+54916	|	Ophichthinae	|		|	scientific name	|
+54916	|	snake eels	|		|	genbank common name	|
+54917	|	Ophichthus	|		|	scientific name	|
+54918	|	king snake eel	|		|	genbank common name	|
+54918	|	Ophichthus rex Bohlke & Caruso, 1980	|		|	authority	|
+54918	|	Ophichthus rex	|		|	scientific name	|
+55016	|	Phenacolepadidae	|		|	scientific name	|
+56201	|	Bothriocephalidae	|		|	scientific name	|
+56201	|	Ptychobothriidae	|		|	synonym	|
+56202	|	Bothriocephalus	|		|	scientific name	|
+56203	|	Bothriocephalus scorpii	|		|	scientific name	|
+56203	|	Taenia scorpii Muller, 1776	|		|	authority	|
+56203	|	Taenia scorpii	|		|	synonym	|
+56556	|	Triaenophorus	|		|	scientific name	|
+56723	|	ballan wrasse	|		|	genbank common name	|
+56723	|	Labrus bergylta Ascanius, 1767	|		|	authority	|
+56723	|	Labrus bergylta	|		|	scientific name	|
+57970	|	Stylocellidae	|		|	scientific name	|
+57993	|	damsel bugs	|		|	genbank common name	|
+57993	|	Nabidae	|		|	scientific name	|
+58007	|	Nabis	|	Nabis <genus>	|	scientific name	|
+58023	|	Tracheophyta	|		|	scientific name	|
+58023	|	Tracheophyta Sinnott ex Cavalier-Smith, 1998	|		|	authority	|
+58023	|	vascular plants	|	vascular plants <blast name>	|	blast name	|
+58023	|	vascular plants	|	vascular plants <common name>	|	common name	|
+58024	|	seed plants	|	seed plants <blast name>	|	blast name	|
+58024	|	seed plants	|	seed plants <common name>	|	common name	|
+58024	|	Spermatophyta	|		|	scientific name	|
+59247	|	Cosmocercoidea	|		|	scientific name	|
+59248	|	Kathlaniidae	|		|	scientific name	|
+59249	|	Raphidascarididae	|		|	scientific name	|
+59250	|	Contracaecum multipapillatum	|		|	scientific name	|
+59251	|	Cruzia	|		|	scientific name	|
+59252	|	Cruzia americana Maplestone, 1930	|		|	authority	|
+59252	|	Cruzia americana	|		|	scientific name	|
+59253	|	Goezia	|		|	scientific name	|
+59254	|	Goezia pelagia Deardorff & Overstreet, 1980	|		|	authority	|
+59254	|	Goezia pelagia	|		|	scientific name	|
+59255	|	Hysterothylacium	|		|	scientific name	|
+59255	|	Maricostula	|		|	synonym	|
+59256	|	Contracaecum fortalezae klein, 1973	|		|	authority	|
+59256	|	Contracaecum fortalezae	|		|	synonym	|
+59256	|	Hysterothylacium fortalezae	|		|	scientific name	|
+59257	|	Hysterothylacium pelagicum Deardorff & Overstreet, 1982	|		|	authority	|
+59257	|	Hysterothylacium pelagicum	|		|	scientific name	|
+59258	|	Hysterothylacium reliquens	|		|	scientific name	|
+59258	|	Thynnascaris reliquens Norris & Overstreet, 1975	|		|	authority	|
+59258	|	Thynnascaris reliquens	|		|	synonym	|
+60154	|	Geophilida	|		|	synonym	|
+60154	|	Geophilomorpha	|		|	scientific name	|
+61985	|	Atelocerata	|	Atelocerata <arthropods>	|	in-part	|
+61985	|	Myriapoda	|		|	scientific name	|
+61985	|	myriapods	|		|	common name	|
+61985	|	Tracheata	|	Tracheata <arthropods>	|	in-part	|
+61985	|	Uniramia	|	Uniramia <arthropods>	|	in-part	|
+62080	|	Ascaris vitulorum Goeze, 1782	|		|	authority	|
+62080	|	Ascaris vitulorum	|		|	synonym	|
+62080	|	Toxocara vitulorum	|		|	scientific name	|
+62081	|	Contracaecum eudyptulae Johnston & Mawson, 1942	|		|	authority	|
+62081	|	Contracaecum eudyptulae	|		|	scientific name	|
+65463	|	Heterakidae	|		|	scientific name	|
+65464	|	Heterakis	|		|	scientific name	|
+65465	|	Ascaris gallinarum Schrank, 1788	|		|	authority	|
+65465	|	Ascaris gallinarum	|		|	synonym	|
+65465	|	Heterakis gallinarum Schrank, 1788	|		|	authority	|
+65465	|	Heterakis gallinarum	|		|	scientific name	|
+69235	|	black molly	|	black molly <Poecilia sphenops>	|	common name	|
+69235	|	Mexican molly	|		|	genbank common name	|
+69235	|	molly	|		|	common name	|
+69235	|	Poecilia sphenops	|		|	scientific name	|
+69235	|	Poecilia sphenops Valenciennes, 1846	|		|	authority	|
+70404	|	Perloidea	|		|	scientific name	|
+70588	|	Abothrium	|		|	scientific name	|
+70589	|	Abothrium gadi	|		|	scientific name	|
+70589	|	Abothrium gadi Van Beneden, 1871	|		|	authority	|
+70636	|	Eubothrium	|		|	scientific name	|
+71240	|	dicots	|		|	in-part	|
+71240	|	Dicotyledoneae	|		|	in-part	|
+71240	|	dicotyledons	|		|	in-part	|
+71240	|	eudicots	|	eudicots <blast name>	|	blast name	|
+71240	|	eudicots	|	eudicots <common name>	|	common name	|
+71240	|	eudicotyledons	|		|	scientific name	|
+71275	|	Rosidae	|		|	in-part	|
+71275	|	rosids	|		|	scientific name	|
+72041	|	Eumalacostraca	|		|	scientific name	|
+72434	|	Cambaroidinae	|		|	scientific name	|
+72435	|	Cambaroides	|		|	scientific name	|
+72446	|	Catla catla (Hamilton, 1822)	|		|	authority	|
+72446	|	Catla catla	|		|	synonym	|
+72446	|	catla	|		|	genbank common name	|
+72446	|	Cyprinus catla Hamilton, 1822	|		|	authority	|
+72446	|	Cyprinus catla	|		|	synonym	|
+72446	|	Gibelion catla (Hamilton, 1822)	|		|	authority	|
+72446	|	Gibelion catla	|		|	synonym	|
+72446	|	Labeo catla (Hamilton, 1822)	|		|	authority	|
+72446	|	Labeo catla	|		|	scientific name	|
+73038	|	Lecithochirium	|		|	scientific name	|
+73042	|	Plerurus	|		|	scientific name	|
+73043	|	Hemiurus digitatus Looss, 1899	|		|	authority	|
+73043	|	Hemiurus digitatus	|		|	synonym	|
+73043	|	Plerurus digitatus	|		|	scientific name	|
+73049	|	Copiatestes	|		|	scientific name	|
+73050	|	Copiatestes filiferus	|		|	scientific name	|
+73050	|	Distomum filiferum Leuckart, 1885	|		|	authority	|
+73050	|	Distomum filiferum	|		|	synonym	|
+73051	|	Derogenes	|		|	scientific name	|
+73052	|	Derogenes varicus	|		|	scientific name	|
+73052	|	Fasciola varica Muller, 1784	|		|	authority	|
+73052	|	Fasciola varica	|		|	synonym	|
+73066	|	Hysterolecithoides	|		|	scientific name	|
+73066	|	Oligolecithoides	|		|	synonym	|
+73076	|	Lecithaster	|		|	scientific name	|
+73077	|	Fasciola gibbosa Rudolphi, 1802	|		|	authority	|
+73077	|	Fasciola gibbosa	|		|	synonym	|
+73077	|	Lecithaster gibbosus	|		|	scientific name	|
+73078	|	Lecithophyllum	|		|	scientific name	|
+73079	|	Distoma botryophoron Olsson, 1868	|		|	authority	|
+73079	|	Distoma botryophoron	|		|	synonym	|
+73079	|	Lecithophyllum botryophorum (Olsson, 1868)	|		|	authority	|
+73079	|	Lecithophyllum botryophorum	|		|	scientific name	|
+73084	|	Otodistomum	|		|	scientific name	|
+73088	|	Paucivitellosus	|		|	scientific name	|
+73089	|	Paucivitellosus fragilis Coil, Reid & Kuntz, 1965	|		|	authority	|
+73089	|	Paucivitellosus fragilis	|		|	scientific name	|
+73090	|	Prosogonotrema	|		|	scientific name	|
+73091	|	Prosogonotrema bilabiatum	|		|	scientific name	|
+73091	|	Prosogonotrema bilabiatum Vigueras, 1940	|		|	authority	|
+73099	|	Aponurus	|		|	scientific name	|
+73168	|	Puccinia suzutake Kakish. & S. Sato, 1981	|		|	authority	|
+73168	|	Puccinia suzutake	|		|	scientific name	|
+74485	|	Lecithocladium	|		|	scientific name	|
+74970	|	Haplogynae	|		|	scientific name	|
+74971	|	eight-eyed spiders	|		|	common name	|
+74971	|	Entelegynae	|		|	scientific name	|
+75054	|	Dysderoidea	|		|	scientific name	|
+75329	|	Cobitis anguillicaudata Cantor, 1842	|		|	authority	|
+75329	|	Cobitis anguillicaudata	|		|	synonym	|
+75329	|	dojo loach	|		|	common name	|
+75329	|	golden dojo loach	|		|	common name	|
+75329	|	Japanese weatherfish	|		|	common name	|
+75329	|	Misgurnus anguillicaudatus (Cantor, 1842)	|		|	authority	|
+75329	|	Misgurnus anguillicaudatus	|		|	scientific name	|
+75329	|	oriental weatherfish	|		|	genbank common name	|
+75329	|	oriental weatherloach	|		|	common name	|
+75329	|	weather loach	|		|	common name	|
+75365	|	Sinocyclocheilus	|		|	scientific name	|
+75932	|	Umbra	|		|	scientific name	|
+75934	|	eastern mudminnow	|		|	genbank common name	|
+75934	|	Leuciscus pygmaeus DeKay, 1842	|		|	authority	|
+75934	|	Leuciscus pygmaeus	|		|	synonym	|
+75934	|	Umbra pygmaea (DeKay, 1842)	|		|	authority	|
+75934	|	Umbra pygmaea	|		|	scientific name	|
+76071	|	Beloniformes	|		|	scientific name	|
+76071	|	medakas, needlefish and others	|		|	genbank common name	|
+77658	|	Daphniidae	|		|	scientific name	|
+78060	|	Alectoriaceae	|		|	synonym	|
+78060	|	Anziaceae	|		|	synonym	|
+78060	|	Parmeliaceae	|		|	scientific name	|
+78516	|	Didymozoidae	|		|	scientific name	|
+78536	|	Euphyllophyta	|		|	scientific name	|
+78536	|	euphyllophytes	|		|	equivalent name	|
+83204	|	Patagonotothen	|		|	scientific name	|
+84337	|	Diplostraca	|		|	scientific name	|
+84644	|	Catla	|		|	synonym	|
+84644	|	Labeo	|		|	scientific name	|
+84644	|	Morulius	|		|	synonym	|
+85418	|	Gobius paganellus Linnaeus, 1758	|		|	authority	|
+85418	|	Gobius paganellus	|		|	scientific name	|
+85418	|	rock goby	|		|	genbank common name	|
+85512	|	Dicondylia	|		|	scientific name	|
+88770	|	Panarthropoda	|		|	scientific name	|
+89443	|	unclassified Fungi	|		|	scientific name	|
+89564	|	Galaxiella	|		|	scientific name	|
+89575	|	Galaxias pusillus Mack, 1936	|		|	authority	|
+89575	|	Galaxias pusillus	|		|	synonym	|
+89575	|	Galaxiella pusilla (Mack, 1936)	|		|	authority	|
+89575	|	Galaxiella pusilla	|		|	scientific name	|
+89575	|	Galaxiella pusillus Mack, 1936	|		|	authority	|
+89575	|	Galaxiella pusillus	|		|	synonym	|
+89593	|	Craniata	|	Craniata <chordates>	|	scientific name	|
+91827	|	core eudicots	|		|	equivalent name	|
+91827	|	core eudicotyledons	|		|	equivalent name	|
+91827	|	Gunneridae D.E.Soltis, P.S.Soltis & W.S.Judd, 2007	|		|	authority	|
+91827	|	Gunneridae	|		|	scientific name	|
+91836	|	eurosids II	|		|	includes	|
+91836	|	malvids	|		|	scientific name	|
+92425	|	Chalcididae	|		|	scientific name	|
+95145	|	Batrachus tau beta Goode & Bean, 1880	|		|	authority	|
+95145	|	Batrachus tau beta	|		|	synonym	|
+95145	|	Gulf toadfish	|		|	genbank common name	|
+95145	|	Opsanus beta (Goode & Bean, 1880)	|		|	authority	|
+95145	|	Opsanus beta	|		|	scientific name	|
+95749	|	Perkinsus qugwadi Blackbourn, Bower & Meyer, 1998	|		|	authority	|
+95749	|	Perkinsus qugwadii Blackbourn, Bower & Meyer, 1998	|		|	authority	|
+95749	|	Perkinsus qugwadii	|		|	scientific name	|
+95749	|	Perkinsus qugwadi	|		|	synonym	|
+96672	|	Heterakis sp. 14690	|		|	scientific name	|
+96674	|	Aspidoderidae	|		|	scientific name	|
+96675	|	Paraspidodera	|		|	scientific name	|
+96676	|	Paraspidodera sp. 21303	|		|	scientific name	|
+101147	|	Ogoveoidea	|		|	scientific name	|
+101148	|	Stylocelloidea	|		|	scientific name	|
+101149	|	Travunioidea	|		|	scientific name	|
+101153	|	Epedanoidea	|		|	scientific name	|
+101155	|	Gonyleptoidea	|		|	scientific name	|
+101155	|	Phalangodoidea	|		|	includes	|
+101158	|	Troguloidea	|		|	scientific name	|
+101165	|	Phalangida	|		|	scientific name	|
+105390	|	Aciculata	|		|	synonym	|
+105390	|	Errantia	|		|	scientific name	|
+109299	|	Triaenophoridae	|		|	scientific name	|
+109716	|	Apolemichthys	|		|	scientific name	|
+115365	|	Craniiformea	|		|	scientific name	|
+115365	|	Inarticulata	|	Inarticulata <Craniiformea>	|	in-part	|
+115366	|	Craniata	|	Craniata <brachiopods>	|	scientific name	|
+115405	|	Pleurostigmophora	|		|	scientific name	|
+115407	|	Epimorpha	|		|	scientific name	|
+115407	|	Epimorpha sensu stricta	|		|	synonym	|
+116557	|	Phyllopoda	|		|	scientific name	|
+116561	|	Anomopoda	|		|	scientific name	|
+116722	|	Accacoeliidae	|		|	scientific name	|
+116723	|	Accacoelium	|		|	scientific name	|
+116724	|	Accacoelium contortum	|		|	scientific name	|
+116724	|	Distoma contortum Rudolphi, 1819	|		|	authority	|
+116724	|	Distoma contortum	|		|	synonym	|
+116755	|	Anchistrocephalus	|		|	scientific name	|
+116756	|	Anchistrocephalus microcephalus	|		|	scientific name	|
+116756	|	Bothriocephalus microcephalus Rudolphi, 1819	|		|	authority	|
+116756	|	Bothriocephalus microcephalus	|		|	synonym	|
+116766	|	Bivesicula	|		|	scientific name	|
+116767	|	Bivesicula claviformis	|		|	scientific name	|
+116767	|	Bivesicula claviformis Yamaguti, 1934	|		|	authority	|
+116775	|	Syncoeliidae	|		|	scientific name	|
+116778	|	Transversotrematidae	|		|	scientific name	|
+116779	|	Crusziella	|		|	scientific name	|
+116780	|	Crusziella formosa Cribb, Bray & Barker, 1992	|		|	authority	|
+116780	|	Crusziella formosa	|		|	scientific name	|
+116838	|	Hemiuridae	|		|	scientific name	|
+116839	|	Dinurus	|		|	scientific name	|
+116840	|	Dinurus longisinus Looss, 1907	|		|	authority	|
+116840	|	Dinurus longisinus	|		|	scientific name	|
+116852	|	Derogenidae	|		|	scientific name	|
+116875	|	Lecithasteridae	|		|	scientific name	|
+116876	|	Lecithochirium caesionis	|		|	scientific name	|
+116876	|	Lecithochirium caesionis Yamaguti, 1942	|		|	authority	|
+116877	|	Distoma excisum Rudolphi, 1819	|		|	authority	|
+116877	|	Distoma excisum	|		|	synonym	|
+116877	|	Lecithocladium excisum	|		|	scientific name	|
+116884	|	Merlucciotrema	|		|	scientific name	|
+116885	|	Merlucciotrema praeclarum	|		|	scientific name	|
+116885	|	Sterrhurus praeclarus Manter, 1934	|		|	authority	|
+116885	|	Sterrhurus praeclarus	|		|	synonym	|
+116909	|	Bunocotylidae	|		|	scientific name	|
+116910	|	Opisthadena	|		|	scientific name	|
+116920	|	Azygiidae	|		|	scientific name	|
+116921	|	Distoma cestoides	|		|	synonym	|
+116921	|	Distoma cestoides Van Beneden, 1870	|		|	authority	|
+116921	|	Otodistomum cestoides	|		|	scientific name	|
+116930	|	Sclerodistomidae	|		|	scientific name	|
+116958	|	Transversotrema	|		|	scientific name	|
+116959	|	Transversotrema haasi	|		|	scientific name	|
+116959	|	Transversotrema haasi Witenberg, 1944	|		|	authority	|
+117240	|	Opisthadena sp. DTJL-2000	|		|	scientific name	|
+117570	|	Teleostomi	|		|	scientific name	|
+117571	|	bony vertebrates	|		|	genbank common name	|
+117571	|	Euteleostomi	|		|	scientific name	|
+118021	|	Hemiuroidea	|		|	scientific name	|
+118146	|	Chlopsidae	|		|	scientific name	|
+118146	|	false morays	|		|	genbank common name	|
+118146	|	Xenocongridae	|		|	equivalent name	|
+118589	|	Epedanidae	|		|	scientific name	|
+118591	|	Cranaidae	|		|	scientific name	|
+118630	|	Neogoveidae	|		|	scientific name	|
+119070	|	Astacus japonicus De Haan, 1841	|		|	authority	|
+119070	|	Astacus japonicus	|		|	synonym	|
+119070	|	Cambaroides japonicus	|		|	scientific name	|
+119089	|	Adenophorea	|		|	synonym	|
+119089	|	Chromadorea	|		|	scientific name	|
+119397	|	Neritimorpha	|		|	scientific name	|
+119397	|	Neritopsina	|		|	synonym	|
+121199	|	Bishopella	|		|	scientific name	|
+121200	|	Bishopella laciniosa	|		|	scientific name	|
+123365	|	Neoteleostei	|		|	scientific name	|
+123366	|	Eurypterygia	|		|	scientific name	|
+123366	|	Eurypterygii	|		|	synonym	|
+123367	|	Ctenosquamata	|		|	scientific name	|
+123368	|	Acanthomorpha	|		|	synonym	|
+123368	|	Acanthomorphata	|		|	scientific name	|
+123369	|	Euacanthomorphacea	|		|	scientific name	|
+123369	|	Euacanthomorpha	|		|	synonym	|
+125895	|	Eubothrium salvelini	|		|	scientific name	|
+125895	|	Taenia salvelini Schrank, 1790	|		|	authority	|
+125895	|	Taenia salvelini	|		|	synonym	|
+125901	|	Probothriocephalus	|		|	scientific name	|
+125903	|	Bothriocephalus sp. KBD1	|		|	scientific name	|
+125907	|	Probothriocephalus sp. KBD1	|		|	scientific name	|
+126955	|	Linotaeniidae	|		|	scientific name	|
+126956	|	Strigamia	|		|	scientific name	|
+129918	|	Synbranchoidei	|		|	scientific name	|
+130264	|	Galaxiidae	|		|	scientific name	|
+130264	|	galaxiids	|		|	genbank common name	|
+130269	|	Galaxiinae	|		|	scientific name	|
+131221	|	Charophyta/Embryophyta group	|		|	synonym	|
+131221	|	charophyte/embryophyte group	|		|	equivalent name	|
+131221	|	Streptophytina	|		|	scientific name	|
+131567	|	biota	|		|	synonym	|
+131567	|	cellular organisms	|		|	scientific name	|
+133550	|	Crinozoa	|		|	includes	|
+133550	|	Pelmatozoa	|		|	scientific name	|
+133551	|	Eleutherozoa	|		|	scientific name	|
+134362	|	Capnodiales	|		|	scientific name	|
+134362	|	Capnodiales Woron., 1925	|		|	authority	|
+135513	|	Bothriocephalus acheilognathi	|		|	synonym	|
+135513	|	Bothriocephalus acheilognathi Yamaguti, 1934	|		|	authority	|
+135513	|	Bothriocephalus opsariichthydis	|		|	synonym	|
+135513	|	Bothriocephalus phoxini	|		|	synonym	|
+135513	|	Schyzocotyle acheilognathi	|		|	scientific name	|
+135513	|	Schyzocotyle acheilognathi (Yamaguti, 1934)	|		|	authority	|
+135769	|	Nannoperca	|		|	scientific name	|
+135771	|	Nannoperca obscura	|		|	scientific name	|
+135771	|	Paradules obscurus Klunzinger, 1872	|		|	authority	|
+135771	|	Paradules obscurus	|		|	synonym	|
+135771	|	Yarra pygmy perch	|		|	common name	|
+135772	|	Nannoperca oxleyana	|		|	scientific name	|
+135772	|	Nannoperca oxleyana Whitley, 1940	|		|	authority	|
+135772	|	Oxleyan pygmy perch	|		|	common name	|
+137562	|	Anantrum	|		|	scientific name	|
+137564	|	Anantrum tortum	|		|	scientific name	|
+137564	|	Dibothrium tortum Linton, 1905	|		|	authority	|
+137564	|	Dibothrium tortum	|		|	synonym	|
+139720	|	Kaupichthys	|		|	scientific name	|
+139721	|	false moray	|		|	genbank common name	|
+139721	|	Kaupichthys hyoproroides	|		|	scientific name	|
+139721	|	Leptocephalus hyoproroides Stromman, 1896	|		|	authority	|
+139721	|	Leptocephalus hyoproroides	|		|	synonym	|
+147100	|	Lecithoepitheliata	|		|	includes	|
+147100	|	Rhabditophora	|		|	scientific name	|
+147100	|	Seriata	|		|	includes	|
+147100	|	unclassified Lecithoepitheliata	|		|	includes	|
+147538	|	Euascomycota	|		|	synonym	|
+147538	|	filamentous ascomycetes	|		|	common name	|
+147538	|	Pezizomycotina O.E. Erikss. & Winka, 1997	|		|	authority	|
+147538	|	Pezizomycotina	|		|	scientific name	|
+147541	|	bitunicate ascomycetes	|	bitunicate ascomycetes <Dothideomycetes>	|	in-part	|
+147541	|	Dothideomycetes	|		|	scientific name	|
+147541	|	Loculoascomycetes	|	Loculoascomycetes <Dothideomycetes>	|	in-part	|
+147547	|	common lichens	|		|	common name	|
+147547	|	Lecanoromycetes O.E. Erikss. & Winka, 1997	|		|	authority	|
+147547	|	Lecanoromycetes	|		|	scientific name	|
+147550	|	Pyrenomycetes	|	Pyrenomycetes <Sordariomycetes>	|	in-part	|
+147550	|	Sordariomycetes O.E. Erikss. & Winka, 1997	|		|	authority	|
+147550	|	Sordariomycetes	|		|	scientific name	|
+157822	|	Lecanorineae	|		|	scientific name	|
+158449	|	Macropodinae	|		|	scientific name	|
+158449	|	paradisefishes	|		|	common name	|
+158449	|	Siamese fighting fishes	|		|	genbank common name	|
+158455	|	Betta	|		|	scientific name	|
+159715	|	Notothenia brevicauda Lonnberg, 1905	|		|	authority	|
+159715	|	Notothenia brevicauda	|		|	synonym	|
+159715	|	Patagonian rockcod	|		|	genbank common name	|
+159715	|	Patagonotothen brevicauda (Lonnberg, 1905)	|		|	authority	|
+159715	|	Patagonotothen brevicauda	|		|	scientific name	|
+161657	|	CBS 138.40	|	CBS 138.40 <culture from epitype>	|	type material	|
+161657	|	Cladosporium iridis (Fautrey & Roum.) G.A. de Vries, 1952	|		|	authority	|
+161657	|	Cladosporium iridis	|		|	scientific name	|
+161657	|	Davidiella macrospora	|		|	synonym	|
+161657	|	Heterosporium iridis	|		|	synonym	|
+161657	|	Mycosphaerella macrospora	|		|	synonym	|
+161657	|	Scolicotrichum iridis Fautrey & Roum., 1891	|		|	authority	|
+161657	|	Scolicotrichum iridis	|		|	synonym	|
+162484	|	Pucciniomycetes R. Bauer, Begerow, J.P. Samp., M. Weiss & Oberw., 2006	|		|	authority	|
+162484	|	Pucciniomycetes	|		|	scientific name	|
+162484	|	Urediniomycetidae	|		|	synonym	|
+164588	|	unclassified Bothriocephalidae	|		|	scientific name	|
+164595	|	Polyonchobothrium	|		|	scientific name	|
+164596	|	Polyonchobothrium polypteri	|		|	scientific name	|
+164596	|	Tetrabothrius polypteri Leydig, 1853	|		|	authority	|
+164596	|	Tetrabothrius polypteri	|		|	synonym	|
+168172	|	Puccinia striiformis f. sp. tritici	|		|	scientific name	|
+172634	|	Canomaculina Elix & Hale, 1987	|		|	authority	|
+172634	|	Canomaculina	|		|	synonym	|
+172634	|	Parmotrema A. Massal., 1860	|		|	authority	|
+172634	|	Parmotrema	|		|	scientific name	|
+172634	|	Rimelia Hale & A. Fletcher, 1990	|		|	authority	|
+172634	|	Rimelia	|		|	synonym	|
+172918	|	Tor	|		|	scientific name	|
+173680	|	Mirinae	|		|	scientific name	|
+177219	|	Coenobitidae	|		|	scientific name	|
+177282	|	Birgus	|		|	scientific name	|
+177283	|	Birgus latro	|		|	scientific name	|
+177283	|	Cancer latro Linnaeus, 1767	|		|	authority	|
+177283	|	Cancer latro	|		|	synonym	|
+182229	|	Galaxiini	|		|	scientific name	|
+186623	|	Actinopteri	|		|	scientific name	|
+186624	|	Elopocephala	|		|	scientific name	|
+186625	|	Clupeocephala	|		|	scientific name	|
+186626	|	Otophysa	|		|	synonym	|
+186626	|	Otophysi	|		|	scientific name	|
+186627	|	Cypriniphysae	|		|	scientific name	|
+186627	|	Cypriniphysi	|		|	synonym	|
+186628	|	Characiphysae	|		|	scientific name	|
+186628	|	Characiphysi	|		|	synonym	|
+186628	|	Siluriphysi	|		|	synonym	|
+186634	|	Ostarioclupeomorpha	|		|	synonym	|
+186634	|	Otocephala	|		|	synonym	|
+186634	|	Otomorpha	|		|	scientific name	|
+191323	|	Deraeocoris Kirschbaum, 1856	|		|	authority	|
+191323	|	Deraeocoris	|		|	scientific name	|
+193246	|	Schizoporelloidea	|		|	scientific name	|
+195601	|	Citharoides	|		|	scientific name	|
+195602	|	Arnoglossus macrolepis Gilchrist, 1904	|		|	authority	|
+195602	|	Arnoglossus macrolepis	|		|	synonym	|
+195602	|	Citharoides macrolepis (Gilchrist, 1904)	|		|	authority	|
+195602	|	Citharoides macrolepis	|		|	scientific name	|
+195602	|	Paracitharus macrolepis	|		|	synonym	|
+195602	|	twospot largescale flounder	|		|	genbank common name	|
+195633	|	Pleuronichthys	|		|	scientific name	|
+197562	|	Crustacea	|		|	includes	|
+197562	|	crustaceans and hexapods	|		|	genbank common name	|
+197562	|	crustaceans	|		|	blast name	|
+197562	|	Pancrustacea	|		|	scientific name	|
+197563	|	Mandibulata	|		|	scientific name	|
+197563	|	mandibulates	|		|	common name	|
+197616	|	Garypoidea	|		|	scientific name	|
+198675	|	Puccinia menthae Pers., 1801	|		|	authority	|
+198675	|	Puccinia menthae	|		|	scientific name	|
+198676	|	Puccinia pelargonii-zonalis Doidge, 1926	|		|	authority	|
+198676	|	Puccinia pelargonii-zonalis	|		|	scientific name	|
+205134	|	Cyprinus sophore Hamilton, 1822	|		|	authority	|
+205134	|	Cyprinus sophore	|		|	synonym	|
+205134	|	pool barb	|		|	genbank common name	|
+205134	|	Puntius sophore (Hamilton, 1822)	|		|	authority	|
+205134	|	Puntius sophore	|		|	scientific name	|
+205134	|	ZRC:35064	|	ZRC:35064 <neotype>	|	type material	|
+209221	|	Betta pi	|		|	scientific name	|
+209221	|	Betta pi Tan, 1998	|		|	authority	|
+216272	|	Neritoidea	|		|	scientific name	|
+222543	|	Hypocreomycetidae	|		|	scientific name	|
+222543	|	mitosporic Hypocreomycetidae	|		|	includes	|
+222544	|	Sordariomycetidae	|		|	scientific name	|
+232607	|	Bivesicula unexpecta Cribb, Bray & Barker, 1994	|		|	authority	|
+232607	|	Bivesicula unexpecta	|		|	scientific name	|
+232608	|	Bivesicula fusiformis	|		|	scientific name	|
+232609	|	Prototransversotrema	|		|	scientific name	|
+232610	|	Prototransversotrema steeri Angel, 1969	|		|	authority	|
+232610	|	Prototransversotrema steeri	|		|	scientific name	|
+232611	|	unclassified Didymozoidae	|		|	scientific name	|
+232612	|	Didymozoid sp. 2-PO-2003	|		|	scientific name	|
+232622	|	Machidatrema	|		|	scientific name	|
+232623	|	Genolinea chilostoma Machida, 1980	|		|	authority	|
+232623	|	Genolinea chilostoma	|		|	synonym	|
+232623	|	Machidatrema chilostoma	|		|	scientific name	|
+236348	|	Deraeocorinae	|		|	scientific name	|
+236436	|	Orthotylinae	|		|	scientific name	|
+236454	|	Lyctocoridae	|		|	scientific name	|
+236634	|	Isometopinae	|		|	scientific name	|
+236635	|	Phylinae	|		|	scientific name	|
+236639	|	Orthotylini	|		|	scientific name	|
+236640	|	Phylini	|		|	scientific name	|
+236659	|	Mirini	|		|	scientific name	|
+236907	|	Deraeocorini	|		|	scientific name	|
+236912	|	Isometopini	|		|	scientific name	|
+236934	|	Plagiognathus Fieber, 1858	|		|	authority	|
+236934	|	Plagiognathus	|		|	scientific name	|
+237167	|	Plagiognathus politus	|		|	scientific name	|
+237245	|	Tuxedo Schuh, 2001	|		|	authority	|
+237245	|	Tuxedo	|		|	scientific name	|
+237246	|	Tuxedo sp. WCW-2003a	|		|	scientific name	|
+237365	|	Myiomma Puton, 1872	|		|	authority	|
+237365	|	Myiomma	|		|	scientific name	|
+244455	|	Platessa cornuta	|		|	synonym	|
+244455	|	Platessa cornuta Temminck & Schlegel, 1846	|		|	authority	|
+244455	|	Pleuronichthys cornutus	|		|	scientific name	|
+244455	|	Pleuronichthys cornutus (Temminck & Schlegel, 1846)	|		|	authority	|
+244455	|	ridged-eye flounder	|		|	genbank common name	|
+244455	|	RMNH:1336	|	RMNH:1336 <lectotype>	|	type material	|
+244455	|	RMNH:3496	|	RMNH:3496 <paralectotype>	|	type material	|
+244455	|	RMNH:3501	|	RMNH:3501 <paralectotype>	|	type material	|
+244455	|	RMNH:D1334-1335	|	RMNH:D1334-1335 <paralectotype>	|	type material	|
+248453	|	Apolygus China, 1941	|		|	authority	|
+248453	|	Apolygus	|		|	scientific name	|
+251507	|	Clestobothrium	|		|	scientific name	|
+251508	|	Bothriocephalus crassiceps Rudolphi, 1819	|		|	authority	|
+251508	|	Bothriocephalus crassiceps	|		|	synonym	|
+251508	|	Clestobothrium crassiceps	|		|	scientific name	|
+254666	|	Puccinia convolvuli	|		|	scientific name	|
+256429	|	Digenea Agardh 1822	|		|	authority	|
+256429	|	Digenea	|	Digenea <red algae>	|	scientific name	|
+259652	|	Perkinsus mediterraneus Casas, Grau, Apakupaku, Azevedo & Villalba, 2004	|		|	authority	|
+259652	|	Perkinsus mediterraneus	|		|	scientific name	|
+270602	|	Osphronemidae	|		|	scientific name	|
+272231	|	Chalcidinae	|		|	scientific name	|
+272814	|	Marsipometra	|		|	scientific name	|
+272815	|	Dibothrium hastatum Linton, 1897	|		|	authority	|
+272815	|	Dibothrium hastatum	|		|	synonym	|
+272815	|	Marsipometra hastata	|		|	scientific name	|
+278169	|	Cobitinae	|		|	scientific name	|
+290551	|	Raphidascaris	|		|	scientific name	|
+297725	|	Fangensis	|		|	scientific name	|
+303001	|	Cyprinus chola Hamilton, 1822	|		|	authority	|
+303001	|	Cyprinus chola	|		|	synonym	|
+303001	|	Puntius chola (Hamilton, 1822)	|		|	authority	|
+303001	|	Puntius chola	|		|	scientific name	|
+303001	|	swamp barb	|		|	genbank common name	|
+307025	|	Olpiidae	|		|	scientific name	|
+307955	|	eyeless golden-line fish	|		|	genbank common name	|
+307955	|	Sinocyclocheilus anophthalmus Chen, Chu, Luo & Wu, 1988	|		|	authority	|
+307955	|	Sinocyclocheilus anophthalmus	|		|	scientific name	|
+315768	|	Crepidula osculans Adams, 1852	|		|	authority	|
+315768	|	Crepidula osculans	|		|	synonym	|
+315768	|	Phenacolepas osculans (Adams, 1852)	|		|	authority	|
+315768	|	Phenacolepas osculans	|		|	synonym	|
+315768	|	Plesiothyreus osculans	|		|	scientific name	|
+330153	|	ATCC PRA-65	|	ATCC PRA-65 <hapantotype>	|	type material	|
+330153	|	ATCC-PRA-65	|	ATCC-PRA-65 <hapantotype>	|	type material	|
+330153	|	ATCC:PRA-65	|	ATCC:PRA-65 <hapantotype>	|	type material	|
+330153	|	ATCCPRA-65	|	ATCCPRA-65 <hapantotype>	|	type material	|
+330153	|	Perkinsus andrewsi	|		|	synonym	|
+330153	|	Perkinsus chesapeaki McLaughlin, Tall, Shaheen, El Sayed & Faisal, 2000	|		|	authority	|
+330153	|	Perkinsus chesapeaki	|		|	scientific name	|
+330153	|	Perkinsus sp. ATCC 50807	|		|	synonym	|
+331382	|	Puccinia horiana Henn., 1901	|		|	authority	|
+331382	|	Puccinia horiana	|		|	scientific name	|
+333523	|	Puccinia arachidis	|		|	scientific name	|
+333523	|	Puccinia arachidis Speg.	|		|	authority	|
+336668	|	Palpimanoidea	|		|	scientific name	|
+336669	|	Mimetidae	|		|	scientific name	|
+336681	|	Mimetus	|		|	scientific name	|
+337026	|	Fangensis spelaeus Schwendinger & Giribet, 2005	|		|	authority	|
+337026	|	Fangensis spelaeus	|		|	scientific name	|
+347963	|	Nabis	|	Nabis <subgenus>	|	scientific name	|
+347965	|	Cimex ferus Linnaeus, 1758	|		|	authority	|
+347965	|	Cimex ferus	|		|	synonym	|
+347965	|	Nabis ferus (Linnaeus, 1758)	|		|	authority	|
+347965	|	Nabis ferus	|		|	scientific name	|
+347965	|	Nabis (Nabis) ferus	|		|	synonym	|
+367879	|	Aecidium violae Schumach., 1803	|		|	authority	|
+367879	|	Aecidium violae	|		|	synonym	|
+367879	|	Puccinia violae	|		|	scientific name	|
+367882	|	Puccinia physalidis Peck, 1879	|		|	authority	|
+367882	|	Puccinia physalidis	|		|	scientific name	|
+367884	|	Puccinia smilacis Schwein., 1822	|		|	authority	|
+367884	|	Puccinia smilacis	|		|	scientific name	|
+368072	|	Bunocotyle	|		|	scientific name	|
+368073	|	Bunocotyle progenetica Chabaud & Buttner, 1959	|		|	authority	|
+368073	|	Bunocotyle progenetica	|		|	scientific name	|
+368074	|	Saturnius	|		|	scientific name	|
+368075	|	Saturnius sp. DTJL-2006	|		|	scientific name	|
+368076	|	Robinia Pankov, Webster, Blasco-Costa, Gibson, Littlewood & Kostadinova, 2006	|		|	authority	|
+368076	|	Robinia	|	Robinia <flatworms>	|	scientific name	|
+368077	|	BMNH 2006.2.14.10	|	BMNH 2006.2.14.10 <paratype>	|	type material	|
+368077	|	BMNH 2006.2.14.11	|	BMNH 2006.2.14.11 <paratype>	|	type material	|
+368077	|	BMNH 2006.2.14.12	|	BMNH 2006.2.14.12 <paratype>	|	type material	|
+368077	|	BMNH 2006.2.14.13	|	BMNH 2006.2.14.13 <paratype>	|	type material	|
+368077	|	BMNH 2006.2.14.14	|	BMNH 2006.2.14.14 <paratype>	|	type material	|
+368077	|	BMNH 2006.2.14.15	|	BMNH 2006.2.14.15 <paratype>	|	type material	|
+368077	|	BMNH 2006.2.14.16	|	BMNH 2006.2.14.16 <paratype>	|	type material	|
+368077	|	BMNH 2006.2.14.17	|	BMNH 2006.2.14.17 <paratype>	|	type material	|
+368077	|	BMNH 2006.2.14.1	|	BMNH 2006.2.14.1 <holotype>	|	type material	|
+368077	|	BMNH 2006.2.14.2	|	BMNH 2006.2.14.2 <paratype>	|	type material	|
+368077	|	BMNH 2006.2.14.3	|	BMNH 2006.2.14.3 <paratype>	|	type material	|
+368077	|	BMNH 2006.2.14.4	|	BMNH 2006.2.14.4 <paratype>	|	type material	|
+368077	|	BMNH 2006.2.14.5	|	BMNH 2006.2.14.5 <paratype>	|	type material	|
+368077	|	BMNH 2006.2.14.6	|	BMNH 2006.2.14.6 <paratype>	|	type material	|
+368077	|	BMNH 2006.2.14.7	|	BMNH 2006.2.14.7 <paratype>	|	type material	|
+368077	|	BMNH 2006.2.14.8	|	BMNH 2006.2.14.8 <paratype>	|	type material	|
+368077	|	BMNH 2006.2.14.9	|	BMNH 2006.2.14.9 <paratype>	|	type material	|
+368077	|	Robinia aurata Pankov, Webster, Blasco-Costa, Gibson, Littlewood & Kostadinova, 2006	|		|	authority	|
+368077	|	Robinia aurata	|		|	scientific name	|
+368081	|	Aponurus sp. DTJL-2006	|		|	scientific name	|
+383926	|	Huitaca	|		|	scientific name	|
+383927	|	Huitaca sp. MCZDNA101407	|		|	scientific name	|
+383981	|	Neogovea	|		|	scientific name	|
+388435	|	Lecanoromycetidae	|		|	scientific name	|
+397503	|	Quimperiidae	|		|	scientific name	|
+406050	|	Amphicotyle	|		|	scientific name	|
+406051	|	Amphicotyle heteropleura	|		|	scientific name	|
+406051	|	Dibothrium heteropleurum Diesing, 1850	|		|	authority	|
+406051	|	Dibothrium heteropleurum	|		|	synonym	|
+406052	|	Anonchocephalus	|		|	scientific name	|
+406052	|	Anoncocephalus	|		|	synonym	|
+406053	|	Anonchocephalus chilensis	|		|	scientific name	|
+406053	|	Anoncocephalus chilensis (Riggenbach, 1896)	|		|	authority	|
+406053	|	Anoncocephalus chilensis	|		|	synonym	|
+406053	|	Bothriotaenia chilensis Riggenbach, 1896	|		|	authority	|
+406053	|	Bothriotaenia chilensis	|		|	synonym	|
+406054	|	Bathybothrium	|		|	scientific name	|
+406055	|	Bathybothrium rectangulum	|		|	scientific name	|
+406055	|	Taenia rectangulum Bloch, 1782	|		|	authority	|
+406055	|	Taenia rectangulum	|		|	synonym	|
+406056	|	Bathycestus	|		|	scientific name	|
+406057	|	Bathycestus brayi Kuchta & Scholz, 2004	|		|	authority	|
+406057	|	Bathycestus brayi	|		|	scientific name	|
+406061	|	Echinophallus	|		|	scientific name	|
+406062	|	Bothriocephalus wageneri Monticelli, 1890	|		|	authority	|
+406062	|	Bothriocephalus wageneri	|		|	synonym	|
+406062	|	Echinophallus wageneri	|		|	scientific name	|
+406063	|	Parabothriocephalidae	|		|	scientific name	|
+406064	|	Parabothriocephalus	|		|	scientific name	|
+406065	|	Parabothriocephalus segmentatus	|		|	scientific name	|
+406066	|	Paraechinophallus	|		|	scientific name	|
+406067	|	Echinophallus japonicus	|		|	synonym	|
+406067	|	Echinophallus japonicus Yamaguti, 1934	|		|	authority	|
+406067	|	Paraechinophallus japonicus	|		|	scientific name	|
+406068	|	Philobythoides	|		|	scientific name	|
+406069	|	Philobythoides stunkardi Campbell, 1979	|		|	authority	|
+406069	|	Philobythoides stunkardi	|		|	scientific name	|
+406070	|	Ptychobothrium	|		|	scientific name	|
+406071	|	Bothriocephalus belones Dujardin, 1845	|		|	authority	|
+406071	|	Bothriocephalus belones	|		|	synonym	|
+406071	|	Ptychobothrium belones	|		|	scientific name	|
+406072	|	Triaenophorus crassus Forel, 1868	|		|	authority	|
+406072	|	Triaenophorus crassus	|		|	scientific name	|
+435718	|	Seuratoidea	|		|	scientific name	|
+435719	|	Cucullanidae	|		|	scientific name	|
+435720	|	Truttaedacnitis	|		|	scientific name	|
+435732	|	Aspidodera	|		|	scientific name	|
+435733	|	Aspidodera sp. SAN-2007	|		|	scientific name	|
+435745	|	Sulcascaris	|		|	scientific name	|
+435746	|	Ascaris sulcata Rudolphi, 1819	|		|	authority	|
+435746	|	Ascaris sulcata	|		|	synonym	|
+435746	|	Sulcascaris sulcata	|		|	scientific name	|
+435747	|	Dujardinascaris	|		|	scientific name	|
+435748	|	Dujardinascaris waltoni	|		|	scientific name	|
+436486	|	Dinosauria	|		|	scientific name	|
+436486	|	dinosaurs	|	dinosaurs <blast name>	|	blast name	|
+436486	|	dinosaurs	|	dinosaurs <genbank common name>	|	genbank common name	|
+436489	|	Saurischia	|		|	scientific name	|
+436491	|	Theropoda	|		|	scientific name	|
+436492	|	Coelurosauria	|		|	scientific name	|
+451864	|	Dikarya	|		|	scientific name	|
+451867	|	Dothideomycetidae P.M. Kirk, P.F. Cannon, J.C. David & Stalpers ex C.L. Schoch, Spatafora, Crous & Shoemaker, 2007	|		|	authority	|
+451867	|	Dothideomycetidae	|		|	scientific name	|
+452563	|	Cladosporiaceae Chalm. & R.G. Archibald, 1915	|		|	authority	|
+452563	|	Cladosporiaceae (Sacc.) Nann., 1934	|		|	authority	|
+452563	|	Cladosporiaceae	|		|	scientific name	|
+452563	|	Davidiellaceae	|		|	synonym	|
+452563	|	mitosporic Davidiellaceae	|		|	includes	|
+466799	|	Salmoperla	|		|	scientific name	|
+466800	|	Salmoperla sylvanica Baumann & D.R. Lauck, 1987	|		|	authority	|
+466800	|	Salmoperla sylvanica	|		|	scientific name	|
+466865	|	Perlodinae	|		|	scientific name	|
+474942	|	mitosporic Ophiocordycipitaceae	|		|	includes	|
+474942	|	Ophiocordycipitaceae G.H. Sung, J.M. Sung, Hywel-Jones & Spatafora, 2007	|		|	authority	|
+474942	|	Ophiocordycipitaceae	|		|	scientific name	|
+476020	|	Fumontana	|		|	scientific name	|
+476021	|	Fumontana deprehendor	|		|	scientific name	|
+476021	|	Fumontana deprehendor Shear, 1977	|		|	authority	|
+476021	|	Fumontana deprehensor Shear, 1977	|		|	authority	|
+476021	|	Fumontana deprehensor	|		|	synonym	|
+487634	|	Cladosporium sp. CBS 280.49	|		|	scientific name	|
+487641	|	Cladosporium sp. CBS 266.53	|		|	scientific name	|
+497223	|	Gobiinae	|		|	scientific name	|
+498257	|	Verticillium dahliae VdLs.17	|		|	scientific name	|
+504568	|	Salmoninae	|		|	scientific name	|
+504568	|	trouts, salmons & chars	|		|	genbank common name	|
+526221	|	Verticillium alfalfae VaMs.102	|		|	scientific name	|
+528086	|	Nabinae	|		|	scientific name	|
+534804	|	Progarypus	|		|	scientific name	|
+535058	|	Progarypus sp. JM-2008	|		|	scientific name	|
+536342	|	Chaetomium sp. 15004	|		|	scientific name	|
+553538	|	Senga	|		|	scientific name	|
+558182	|	Arcynopterygini	|		|	scientific name	|
+558754	|	Cryptosula	|		|	scientific name	|
+558755	|	Cryptosula pallasiana (Moll, 1803)	|		|	authority	|
+558755	|	Cryptosula pallasiana	|		|	scientific name	|
+558755	|	Eschara pallasiana Moll, 1803	|		|	authority	|
+558755	|	Eschara pallasiana	|		|	synonym	|
+558762	|	Cryptosulidae	|		|	scientific name	|
+558764	|	Acanthostegomorpha	|		|	synonym	|
+558764	|	Anasca	|		|	synonym	|
+558764	|	Ascophora	|	Ascophora <bryozoans>	|	synonym	|
+558764	|	Cellulariomorpha	|		|	synonym	|
+558764	|	Cribriomorpha	|		|	synonym	|
+558764	|	Cryptocystomorpha	|		|	synonym	|
+558764	|	Flustrina	|		|	scientific name	|
+558764	|	Hippothoomorpha	|		|	synonym	|
+558764	|	Lepraliomorpha	|		|	synonym	|
+558764	|	Neocheilostomatina	|		|	synonym	|
+558764	|	Umbonulomorpha	|		|	synonym	|
+564059	|	Barbus progeneius McClelland, 1839	|		|	authority	|
+564059	|	Barbus progeneius	|		|	synonym	|
+564059	|	Jungha mahseer	|		|	genbank common name	|
+564059	|	Tor progeneius (McClelland, 1839)	|		|	authority	|
+564059	|	Tor progeneius	|		|	scientific name	|
+567286	|	Eurystylus	|		|	scientific name	|
+567286	|	Eurystylus Stal, 1871	|		|	authority	|
+567610	|	Dryophilocoris Reuter, 1875	|		|	authority	|
+567610	|	Dryophilocoris	|		|	scientific name	|
+586240	|	Poeciliinae	|		|	scientific name	|
+634895	|	Cladosporium sp. 6008	|		|	scientific name	|
+657292	|	Bulbodacnitis	|		|	synonym	|
+657292	|	Cucullanus Mueller, 1777	|		|	authority	|
+657292	|	Cucullanus	|		|	scientific name	|
+657293	|	Cucullanus robustus	|		|	scientific name	|
+657293	|	Cucullanus robustus Yamaguti, 1935	|		|	authority	|
+684838	|	Puccinia purpurea Cooke, 1876	|		|	authority	|
+684838	|	Puccinia purpurea	|		|	scientific name	|
+715962	|	dothideomyceta	|		|	scientific name	|
+715989	|	sordariomyceta	|		|	scientific name	|
+716545	|	saccharomyceta	|		|	scientific name	|
+716546	|	leotiomyceta	|		|	scientific name	|
+742188	|	Krefftascaris	|		|	scientific name	|
+742190	|	Krefftascaris sharpiloi	|		|	scientific name	|
+742190	|	Krefftascaris sharpiloi Tkach, Kuzmin & Snyder, 2010	|		|	authority	|
+742190	|	Krefftascaris sp. VT-2010	|		|	includes	|
+757223	|	Digenea incertae sedis	|		|	scientific name	|
+763194	|	Apolygus hilaris (Horvath, 1905)	|		|	authority	|
+763194	|	Apolygus hilaris	|		|	scientific name	|
+763209	|	Deraeocoris pulchellus (Reuter, 1906)	|		|	authority	|
+763209	|	Deraeocoris pulchellus	|		|	scientific name	|
+763212	|	Eurystylus luteus Hsiao, 1941	|		|	authority	|
+763212	|	Eurystylus luteus	|		|	scientific name	|
+863808	|	Deraeocoris claspericapilatus Kulik, 1965	|		|	authority	|
+863808	|	Deraeocoris claspericapilatus	|		|	scientific name	|
+863811	|	Dryophilocoris miyamotoi	|		|	scientific name	|
+863811	|	Dryophilocoris miyamotoi Yasunaga, 1999	|		|	authority	|
+863816	|	Myiomma kukai	|		|	scientific name	|
+863816	|	Myiomma kukai Yasunaga & Hayashi, 2002	|		|	authority	|
+863843	|	unclassified Lyctocoridae	|		|	scientific name	|
+863844	|	Lyctocoridae sp. SJ-2010	|		|	scientific name	|
+864013	|	Heterocranaus	|		|	scientific name	|
+864014	|	Heterocranaus sp. DNA101443	|		|	scientific name	|
+864014	|	Heterocranaus sp. GG-2010	|		|	equivalent name	|
+909768	|	Acinetobacter calcoaceticus/baumannii complex	|		|	scientific name	|
+911672	|	Hysterolecithoides guangdongensis	|		|	scientific name	|
+911672	|	Hysterolecithoides guangdongensis (Wu, 2000)	|		|	authority	|
+911672	|	Oligolecithoides guangdongensis	|		|	synonym	|
+911672	|	Oligolecithoides guangdongensis Wu, 2000	|		|	authority	|
+977767	|	Cycloneritida	|		|	scientific name	|
+1006698	|	Euepedanus	|		|	scientific name	|
+1006699	|	Euepedanus sp. DNA104861	|		|	scientific name	|
+1006705	|	Zalmoxida	|		|	scientific name	|
+1006706	|	Zalmoxida sp. DNA102677	|		|	scientific name	|
+1028384	|	Glomerellales Chadef. ex Reblova, W. Gams & Seifert, 2011	|		|	authority	|
+1028384	|	Glomerellales	|		|	scientific name	|
+1033978	|	mitosporic Plectosphaerellaceae	|		|	includes	|
+1033978	|	Plectosphaerellaceae	|		|	scientific name	|
+1033978	|	Plectosphaerellaceae W.Gams, Summerbell & Zare 2007	|		|	authority	|
+1036719	|	Verticillium Nees, 1816	|		|	authority	|
+1036719	|	Verticillium	|		|	scientific name	|
+1038896	|	Neogovea virginie Jocque & Jocque, 2011	|		|	authority	|
+1038896	|	Neogovea virginie	|		|	scientific name	|
+1049326	|	Paraquimperia	|		|	scientific name	|
+1049327	|	Paraquimperia africana Moravec, Boomker & Taraschewski, 2000	|		|	authority	|
+1049327	|	Paraquimperia africana	|		|	scientific name	|
+1051613	|	CBS 130603	|	CBS 130603 <culture from holotype>	|	type material	|
+1051613	|	L-715	|	L-715 <type material>	|	type material	|
+1051613	|	NRRL 54790	|	NRRL 54790 <type material>	|	type material	|
+1051613	|	PD489	|	PD489 <type material>	|	type material	|
+1051613	|	Verticillium alfalfae Inderb., H.W. Platt, Bostock, R.M. Davis & Subbarao, 2011	|		|	authority	|
+1051613	|	Verticillium alfalfae	|		|	scientific name	|
+1051613	|	Verticillium sp. PI-2011a	|		|	includes	|
+1076220	|	Pseudanisakis	|		|	scientific name	|
+1076221	|	Metanisakis rajae	|		|	synonym	|
+1076221	|	Pseudanisakis rajae	|		|	scientific name	|
+1076221	|	Pseudanisakis rajae Yamaguti, 1941	|		|	authority	|
+1076403	|	Cucullanus dodsworthi Barreto, 1922	|		|	authority	|
+1076403	|	Cucullanus dodsworthi	|		|	scientific name	|
+1076404	|	Dichelyne	|		|	scientific name	|
+1085071	|	fungal sp. K11 KJO-2011	|		|	scientific name	|
+1086729	|	Tolypocladium inflatum NRRL8044	|		|	scientific name	|
+1097598	|	Strongyluris	|		|	scientific name	|
+1119489	|	Stypiura	|		|	scientific name	|
+1119490	|	Stypiura sp. D2688	|		|	scientific name	|
+1161365	|	Hysterothylacium deardorffoverstreetorum Knoff, Felizardo, Iniguez, Maldonado, Torres, Pinto & Gomes, 2012	|		|	authority	|
+1161365	|	Hysterothylacium deardorffoverstreetorum	|		|	scientific name	|
+1165715	|	unclassified Derogenidae	|		|	scientific name	|
+1165861	|	Puccinia striiformis 2K041-Yr9	|		|	synonym	|
+1165861	|	Puccinia striiformis f. sp. tritici 2K41-Yr9, race PST-78	|		|	equivalent name	|
+1165861	|	Puccinia striiformis f. sp. tritici PST-78	|		|	scientific name	|
+1169766	|	Hysterothylacium longilabrum Li, Liu & Zhang, 2012	|		|	authority	|
+1169766	|	Hysterothylacium longilabrum	|		|	scientific name	|
+1201065	|	Ichthybothrium	|		|	scientific name	|
+1201066	|	Ichthybothrium ichthybori Khalil, 1971	|		|	authority	|
+1201066	|	Ichthybothrium ichthybori	|		|	scientific name	|
+1201068	|	Kirstenella gordoni	|		|	scientific name	|
+1201068	|	Kirstenella gordoni (Woodland, 1937)	|		|	authority	|
+1201068	|	Polyonchobothrium gordoni	|		|	synonym	|
+1201068	|	Polyonchobothrium gordoni Woodland, 1937	|		|	authority	|
+1201070	|	Tetracampos	|		|	scientific name	|
+1201071	|	Polyonchobothrium ciliotheca	|		|	synonym	|
+1201071	|	Polyonchobothrium clarias	|		|	synonym	|
+1201071	|	Tetracampos ciliotheca	|		|	scientific name	|
+1201071	|	Tetracampos ciliotheca Wedl, 1861	|		|	authority	|
+1202531	|	Verticillium dahliae JR2	|		|	scientific name	|
+1206076	|	Kirstenella	|		|	scientific name	|
+1206794	|	Ecdysozoa	|		|	scientific name	|
+1206795	|	Lophotrochozoa	|		|	scientific name	|
+1224679	|	Diphyllobothriidea	|		|	scientific name	|
+1261581	|	Ctenosiphonia Falkenberg	|		|	authority	|
+1261581	|	Ctenosiphonia	|		|	synonym	|
+1261581	|	Vertebrata S.F.Gray, 1821	|		|	authority	|
+1261581	|	Vertebrata	|	Vertebrata <red algae>	|	scientific name	|
+1262393	|	Puccinia striiformis f. sp. tritici PST43	|		|	scientific name	|
+1274508	|	Hemipera	|		|	scientific name	|
+1277271	|	Petrobunidae	|		|	scientific name	|
+1278288	|	Pethia	|		|	scientific name	|
+1320711	|	Hathrometra	|		|	scientific name	|
+1320712	|	Asterias tenella Retzius, 1783	|		|	authority	|
+1320712	|	Asterias tenella	|		|	synonym	|
+1320712	|	Hathrometra tenella (Retzius, 1783)	|		|	authority	|
+1320712	|	Hathrometra tenella	|		|	scientific name	|
+1329799	|	Archelosauria Crawfort et al. 2014	|		|	authority	|
+1329799	|	Archelosauria	|		|	scientific name	|
+1329799	|	Archosauria-Testudines	|		|	synonym	|
+1329799	|	Testudines + Archosauria group	|		|	synonym	|
+1338369	|	Dipnotetrapodomorpha	|		|	scientific name	|
+1338630	|	CBS 121624	|	CBS 121624 <culture from neotype>	|	type material	|
+1338630	|	Cladosporium allicinum (Fr.) Bensch, U. Braun & Crous, 2012	|		|	authority	|
+1338630	|	Cladosporium allicinum	|		|	scientific name	|
+1338630	|	Davidiella allicina (Fr.) Aptroot, 2006	|		|	authority	|
+1338630	|	Davidiella allicina	|		|	synonym	|
+1338630	|	Mycosphaerella allicina (Fr.) Vestergr., 1896	|		|	authority	|
+1338630	|	Mycosphaerella allicina	|		|	synonym	|
+1338630	|	Sphaeria allicina Fr., 1817	|		|	authority	|
+1338630	|	Sphaeria allicina	|		|	synonym	|
+1365975	|	Bothriocephalidea	|		|	scientific name	|
+1365976	|	Echinophallidae	|		|	scientific name	|
+1365978	|	Neobothriocephalus aspinosus Mateo & Bullock, 1966	|		|	authority	|
+1365978	|	Neobothriocephalus aspinosus	|		|	scientific name	|
+1437183	|	Mesangiospermae M.J.Donoghue, J.A.Doyle & P.D.Cantino, 2007	|		|	authority	|
+1437183	|	Mesangiospermae	|		|	scientific name	|
+1437201	|	Pentapetalae D.E.Soltis, P.S.Soltis & W.S.Judd, 2007	|		|	authority	|
+1437201	|	Pentapetalae	|		|	scientific name	|
+1489100	|	bowfins and gars	|		|	genbank common name	|
+1489100	|	Holostei	|		|	scientific name	|
+1489340	|	Elopocephalai	|		|	scientific name	|
+1489341	|	Osteoglossocephalai	|		|	scientific name	|
+1489388	|	Euteleosteomorpha	|		|	scientific name	|
+1489739	|	Characoidei	|		|	scientific name	|
+1489838	|	Paracanthomorphacea	|		|	synonym	|
+1489838	|	Paracanthopterygii	|		|	scientific name	|
+1489841	|	Zeiogadaria	|		|	scientific name	|
+1489841	|	Zeiogadiformes	|		|	synonym	|
+1489843	|	Gadariae	|		|	scientific name	|
+1489845	|	Gadoidei	|		|	scientific name	|
+1489872	|	Percomorphaceae	|		|	scientific name	|
+1489872	|	Percomorpha	|		|	includes	|
+1489874	|	Batrachoidaria	|		|	scientific name	|
+1489875	|	Gobiaria	|		|	scientific name	|
+1489875	|	Gobiomorpharia	|		|	synonym	|
+1489878	|	gobies and sleepers	|		|	genbank common name	|
+1489878	|	Gobiiformes	|		|	scientific name	|
+1489892	|	Anabantaria	|		|	scientific name	|
+1489892	|	Anabantomorpharia	|		|	synonym	|
+1489900	|	Anabantiformes	|		|	scientific name	|
+1489900	|	gouramies and others	|		|	genbank common name	|
+1489904	|	Carangaria	|		|	scientific name	|
+1489904	|	Carangimorphariae	|		|	synonym	|
+1489904	|	Carangimorpha	|		|	synonym	|
+1489905	|	Carangaria incertae sedis	|		|	scientific name	|
+1489905	|	Carangimorphariae incertae sedis	|		|	synonym	|
+1489908	|	Ovalentaria	|		|	scientific name	|
+1489908	|	Stiassnyiformes	|		|	synonym	|
+1489913	|	Atherinomorphae	|		|	scientific name	|
+1489913	|	Atherinomorpha	|		|	synonym	|
+1489922	|	Eupercaria	|		|	scientific name	|
+1489922	|	Percomorpharia	|		|	synonym	|
+1489923	|	Eupercaria incertae sedis	|		|	scientific name	|
+1489923	|	Percomorpharia incertae sedis	|		|	synonym	|
+1489928	|	Labriformes	|		|	scientific name	|
+1489928	|	Labroidei	|		|	synonym	|
+1489928	|	wrasses	|	wrasses <Labriformes>	|	genbank common name	|
+1489940	|	Centrarchiformes	|		|	scientific name	|
+1489940	|	sunfishes and others	|		|	genbank common name	|
+1498348	|	Opopaea	|		|	scientific name	|
+1498386	|	Oonopidae	|		|	scientific name	|
+1520512	|	Dujardinascaris gigantea Li, Guo & Zhang, 2014	|		|	authority	|
+1520512	|	Dujardinascaris gigantea	|		|	scientific name	|
+1520881	|	OSLEUM clade	|		|	scientific name	|
+1539455	|	unclassified Hemiuridae	|		|	scientific name	|
+1539456	|	Hemiuridae sp. TrM1	|		|	scientific name	|
+1539458	|	Hemiuridae sp. TrM4	|		|	scientific name	|
+1539459	|	Hemiuridae sp. TrM5	|		|	scientific name	|
+1545901	|	Percichthyoidei	|		|	scientific name	|
+1619336	|	unclassified Cucullanidae	|		|	scientific name	|
+1619337	|	Cucullaninae gen. sp. ASM-2015	|		|	scientific name	|
+1642924	|	Dichelyne (Cucullanellus) romani	|		|	synonym	|
+1642924	|	Dichelyne romani Isbert, Montero, Carrasson & Gonzalez-Solis, 2015	|		|	authority	|
+1642924	|	Dichelyne romani	|		|	scientific name	|
+1642951	|	Raphidascaroides	|		|	scientific name	|
+1642953	|	KP726278	|	KP726278 <paratype>	|	type material	|
+1642953	|	KP726279	|	KP726279 <paratype>	|	type material	|
+1642953	|	Raphidascaroides moraveci Pereira Tavares, Scholz & Luque, 2015	|		|	authority	|
+1642953	|	Raphidascaroides moraveci	|		|	scientific name	|
+1649074	|	Spectatus	|		|	scientific name	|
+1649075	|	Spectatus spectatus	|		|	scientific name	|
+1649075	|	Spectatus spectatus Travassos, 1923	|		|	authority	|
+1660386	|	Ascaridia nymphii Abe, Matsuo & Makino, 2015	|		|	authority	|
+1660386	|	Ascaridia nymphii	|		|	scientific name	|
+1660386	|	Ascaridia sp. 0396-01	|		|	includes	|
+1666953	|	Lecithaster mugilis	|		|	scientific name	|
+1666953	|	Lecithaster mugilis Yamaguti, 1970	|		|	authority	|
+1671731	|	Mimetus sp. GH1079	|		|	scientific name	|
+1671751	|	Mimetus sp. GH1416	|		|	scientific name	|
+1671758	|	Mimetus sp. GH1615	|		|	scientific name	|
+1680563	|	Apolemichthys griffisi (Carlson & Taylor, 1981)	|		|	authority	|
+1680563	|	Apolemichthys griffisi	|		|	scientific name	|
+1680563	|	Griffis angelfish	|		|	genbank common name	|
+1680563	|	Holacanthus griffisi Carlson & Taylor, 1981	|		|	authority	|
+1680563	|	Holacanthus griffisi	|		|	synonym	|
+1684386	|	Bothriocephalus celineae Kuchta, Scholz & Justine, 2009	|		|	authority	|
+1684386	|	Bothriocephalus celineae	|		|	scientific name	|
+1684388	|	Bothriocephalus australis Kuchta, Scholz & Justine, 2009	|		|	authority	|
+1684388	|	Bothriocephalus australis	|		|	scientific name	|
+1684392	|	Bothriocephalus timii Gil de Pertierra, Arredondo & Incorvaia, 2015	|		|	authority	|
+1684392	|	Bothriocephalus timii	|		|	scientific name	|
+1684393	|	Bothriocephalus travassosi	|		|	scientific name	|
+1684393	|	Bothriocephalus travassosi Tubangui, 1938	|		|	authority	|
+1684396	|	Eubothrium fragile (Rudolphi, 1802)	|		|	authority	|
+1684396	|	Eubothrium fragile	|		|	scientific name	|
+1684396	|	Taenia fragilis Rudolphi, 1802	|		|	authority	|
+1684396	|	Taenia fragilis	|		|	synonym	|
+1684397	|	Eubothrium tulipai Ching & Andersen, 1983	|		|	authority	|
+1684397	|	Eubothrium tulipai	|		|	scientific name	|
+1684398	|	Marsipometra parva	|		|	scientific name	|
+1684398	|	Marsipometra parva Simer, 1930	|		|	authority	|
+1684398	|	Marsipometra parva Simer, 1931	|		|	authority	|
+1684399	|	Parabothriocephalus gracilis	|		|	scientific name	|
+1684399	|	Parabothriocephalus gracilis Yamaguti, 1934	|		|	authority	|
+1684401	|	Senga lucknowensis Johri, 1956	|		|	authority	|
+1684401	|	Senga lucknowensis	|		|	scientific name	|
+1684402	|	Triaenophorus stizostedionis Miller, 1945	|		|	authority	|
+1684402	|	Triaenophorus stizostedionis	|		|	scientific name	|
+1684415	|	Glossobothrium	|		|	scientific name	|
+1684416	|	Glossobothrium nipponicum	|		|	scientific name	|
+1684416	|	Glossobothrium nipponicum Yamaguti, 1952	|		|	authority	|
+1684421	|	Parabothrium	|		|	scientific name	|
+1684422	|	Parabothrium bulbiferum Nybelin, 1922	|		|	authority	|
+1684422	|	Parabothrium bulbiferum	|		|	scientific name	|
+1684423	|	Penetrocephalus	|		|	scientific name	|
+1684424	|	Bothriocephalus ganapattii Rao, 1954	|		|	authority	|
+1684424	|	Bothriocephalus ganapattii	|		|	synonym	|
+1684424	|	Penetrocephalus ganapattii (Rao, 1954)	|		|	authority	|
+1684424	|	Penetrocephalus ganapattii	|		|	scientific name	|
+1685787	|	Anantrum sp. n. PBI_609	|		|	scientific name	|
+1685789	|	Bothriocephalus cf. carangis PBI_020	|		|	scientific name	|
+1685793	|	Ichthybothrium sp. n. PBI_427	|		|	scientific name	|
+1685795	|	Bothriocephalidae gen. n. sp. n. PBI_033	|		|	scientific name	|
+1685796	|	Triaenophoridae gen. n. sp. n. PBI_541	|		|	scientific name	|
+1685797	|	unclassified Triaenophoridae	|		|	scientific name	|
+1697565	|	Polyonchobothrium magnum	|		|	synonym	|
+1697565	|	Senga magna	|		|	scientific name	|
+1697565	|	Senga magna (Zmijev, 1936)	|		|	authority	|
+1697565	|	Tetracampos magnum	|		|	synonym	|
+1697565	|	Tetracampos magnum Zmeev, 1936	|		|	authority	|
+1697566	|	Schyzocotyle	|		|	scientific name	|
+1697567	|	Ptychobothrium nayarensis Malhotra, 1983	|		|	authority	|
+1697567	|	Ptychobothrium nayarensis	|		|	synonym	|
+1697567	|	Schyzocotyle nayarensis (Malhotra, 1983)	|		|	authority	|
+1697567	|	Schyzocotyle nayarensis	|		|	scientific name	|
+1709941	|	Fungal endophyte sp.	|		|	equivalent name	|
+1709941	|	fungal sp.	|		|	scientific name	|
+1709941	|	Fungi sp.	|		|	equivalent name	|
+1709941	|	Incertae sedis sp.	|		|	equivalent name	|
+1709941	|	Unidentified fungi	|		|	equivalent name	|
+1709941	|	unknown fungus	|		|	equivalent name	|
+1715297	|	Dichelyne cotylophora	|		|	scientific name	|
+1715297	|	Dichelyne cotylophora Ward & Magath, 1917	|		|	authority	|
+1715298	|	Dacnitoides robusta	|		|	synonym	|
+1715298	|	Dacnitoides robusta Van Cleave & Mueller, 1932	|		|	authority	|
+1715298	|	Dichelyne robusta	|		|	scientific name	|
+1715298	|	Dichelyne robusta (Van Cleave & Mueller, 1932)	|		|	authority	|
+1715299	|	Cucullanus clitellarius	|		|	synonym	|
+1715299	|	Truttaedacnitis clitellarius	|		|	scientific name	|
+1715299	|	Truttaedacnitis clitellarius (Ward & Magath, 1917)	|		|	authority	|
+1715301	|	Cucullanus sp. AC-2015	|		|	scientific name	|
+1715302	|	Paraseuratum	|		|	scientific name	|
+1715303	|	Paraseuratum sp. AC-2015	|		|	scientific name	|
+1766097	|	Hendea	|		|	scientific name	|
+1766106	|	Chilenuncia	|		|	synonym	|
+1766106	|	Nuncia	|		|	scientific name	|
+1766109	|	Nuncia roeweri Forster, 1954	|		|	authority	|
+1766109	|	Nuncia roeweri	|		|	scientific name	|
+1766110	|	Nuncia roeweri seditiosa Forster, 1954	|		|	authority	|
+1766110	|	Nuncia roeweri seditiosa	|		|	scientific name	|
+1766212	|	Hendea sp. MCZ IZ 136005	|		|	scientific name	|
+1814254	|	Strongyluris calotis Baylis & Daubney, 1923	|		|	authority	|
+1814254	|	Strongyluris calotis	|		|	scientific name	|
+1881014	|	Lecithaster sudzuhensis Besprozvannykh, Atopkin, Ngo, Ermolenko, Van Ha, Van Tang & Beloded, 2016	|		|	authority	|
+1881014	|	Lecithaster sudzuhensis Besprozvannykh, Atopkin, Ngo, Ermolenko, Van Ha, V	|		|	authority	|
+1881014	|	Lecithaster sudzuhensis	|		|	scientific name	|
+1891225	|	Aphanurus mugilus	|		|	scientific name	|
+1891225	|	Aphanurus mugilus Tang, 1981	|		|	authority	|
+1891225	|	Aphanurus mugilus Tang Zhongzhang, 1981	|		|	authority	|
+1891226	|	Aphanurus	|		|	scientific name	|
+1903129	|	accession KX752091	|	accession KX752091 <paratype>	|	type material	|
+1903129	|	accession KX752092	|	accession KX752092 <paratype>	|	type material	|
+1903129	|	accession KX752095	|	accession KX752095 <paratype>	|	type material	|
+1903129	|	accession KX752096	|	accession KX752096 <paratype>	|	type material	|
+1903129	|	Cucullanus opisthoporus Pereira & Luque, 2016	|		|	authority	|
+1903129	|	Cucullanus opisthoporus	|		|	scientific name	|
+1903129	|	Cucullanus sp. FBP-2016	|		|	includes	|
+1903130	|	Bacudacnitis grandistomis Ferraz & Thatcher, 1988	|		|	authority	|
+1903130	|	Bacudacnitis grandistomis	|		|	synonym	|
+1903130	|	Cucullanus grandistomis (Ferrez & Thatcher, 1988)	|		|	authority	|
+1903130	|	Cucullanus grandistomis	|		|	scientific name	|
+1905337	|	Raphidascaris lanfrediae Carvalho de Melo, Nascimento dos Santos, Guerreiro Giese, Nunes dos Santos & Portes Santos, 2011	|		|	authority	|
+1905337	|	Raphidascaris lanfrediae	|		|	scientific name	|
+1905337	|	Raphidascaris (Sprentascaris) lanfrediae	|		|	synonym	|
+1933046	|	Strigamia tenuiungulata	|		|	scientific name	|
+1933046	|	Strigamia tenuiungulata (Takakuwa, 1938)	|		|	authority	|
+1955251	|	Proctotrupomorpha	|		|	scientific name	|
+1983760	|	Opopaea sp. LFY01	|		|	scientific name	|
+2008651	|	Polysiphonioideae	|		|	scientific name	|
+2028122	|	Derogenidae sp. chameleon	|		|	scientific name	|
+2045261	|	Rhodymeniophycidae	|		|	scientific name	|
+2052886	|	Acanthocheilidae	|		|	scientific name	|
+2052887	|	Acanthocheilinae	|		|	scientific name	|
+2052888	|	Mawsonascaris	|		|	scientific name	|
+2069633	|	Puccinia tulipae J. Schrot., 1875	|		|	authority	|
+2069633	|	Puccinia tulipae	|		|	scientific name	|
+2082677	|	Nematobothrium	|		|	scientific name	|
+2082678	|	Didymozoon scombri	|		|	synonym	|
+2082678	|	Didymozoon scombri Taschenberg, 1879	|		|	authority	|
+2082678	|	Nematobothrium scombri	|		|	scientific name	|
+2082678	|	Nematobothrium scombri (Taschenberg, 1879)	|		|	authority	|
+2083204	|	unclassified Heterakoidea	|		|	scientific name	|
+2083205	|	Heterakoidea sp. TW-2018	|		|	scientific name	|
+2094712	|	Parmelia diffractaica Essl., 1972	|		|	authority	|
+2094712	|	Parmelia diffractaica	|		|	synonym	|
+2094712	|	Parmotrema diffractaicum (Essl.) Hale, 1974	|		|	authority	|
+2094712	|	Parmotrema diffractaicum	|		|	scientific name	|
+2094712	|	Rimelia diffractaica	|		|	synonym	|
+2161848	|	Mawsonascaris zhoui Li, Xu & Zhang, 2012	|		|	authority	|
+2161848	|	Mawsonascaris zhoui	|		|	scientific name	|
+2230673	|	Plesiothyreus	|		|	scientific name	|
+2259642	|	Polyonchobothrium sp. DJ-2018	|		|	scientific name	|
+2497438	|	Perkinsozoa Noren & Moestrup, 1999	|		|	authority	|
+2497438	|	Perkinsozoa	|		|	scientific name	|
+2562292	|	Neobothriocephalus	|		|	scientific name	|
+2614628	|	unclassified Cladosporium	|		|	scientific name	|
+2621519	|	unclassified Aspidodera	|		|	scientific name	|
+2621977	|	unclassified Cucullanus	|		|	scientific name	|
+2622001	|	unclassified Paraspidodera	|		|	scientific name	|
+2622076	|	unclassified Hendea	|		|	scientific name	|
+2622546	|	unclassified Polyonchobothrium	|		|	scientific name	|
+2623519	|	unclassified Stypiura	|		|	scientific name	|
+2625533	|	unclassified Anantrum	|		|	scientific name	|
+2626476	|	unclassified Opisthadena	|		|	scientific name	|
+2627577	|	unclassified Probothriocephalus	|		|	scientific name	|
+2631449	|	unclassified Heterocranaus	|		|	scientific name	|
+2631993	|	unclassified Tuxedo	|		|	scientific name	|
+2635787	|	unclassified Chaetomium	|		|	scientific name	|
+2636371	|	unclassified Huitaca	|		|	scientific name	|
+2637261	|	unclassified Euepedanus	|		|	scientific name	|
+2637918	|	unclassified Mimetus	|		|	scientific name	|
+2639372	|	unclassified Heterakis	|		|	scientific name	|
+2641999	|	unclassified Saturnius	|		|	scientific name	|
+2644016	|	unclassified Ichthybothrium	|		|	scientific name	|
+2644338	|	unclassified Opopaea	|		|	scientific name	|
+2647421	|	unclassified Bothriocephalus	|		|	scientific name	|
+2648946	|	unclassified Paraseuratum	|		|	scientific name	|
+2649877	|	unclassified Progarypus	|		|	scientific name	|
+2676992	|	unclassified Aponurus	|		|	scientific name	|
+2685587	|	unclassified Zalmoxida	|		|	scientific name	|
+2697495	|	Spiralia	|		|	scientific name	|
+2698737	|	Sar Burki et al. 2008	|		|	authority	|
+2698737	|	Sar	|		|	scientific name	|
+2698737	|	SAR supergroup	|		|	genbank common name	|
+2726946	|	Cladosporiales Abdollahz. & Crous, 2020	|		|	authority	|
+2726946	|	Cladosporiales	|		|	scientific name	|
+2743694	|	Cyprininae	|		|	scientific name	|
+2743695	|	Labeoninae	|		|	scientific name	|
+2743697	|	Labeonini	|		|	scientific name	|
+2743705	|	Smiliogastrinae	|		|	scientific name	|
+2743707	|	Torinae	|		|	scientific name	|
+2743709	|	Danionidae	|		|	scientific name	|
+2743711	|	Danioninae	|		|	scientific name	|
+2759735	|	Xcellidae Freeman et al., 2017	|		|	authority	|
+2759735	|	Xcellidae	|		|	scientific name	|
+2759735	|	Xcelliidae	|		|	synonym	|
+2759743	|	Gadixcellia Freeman et al., 2017	|		|	authority	|
+2759743	|	Gadixcellia	|		|	scientific name	|
+2759754	|	Gadixcellia gadi Freeman et al., 2017	|		|	authority	|
+2759754	|	Gadixcellia gadi	|		|	scientific name	|
+2759754	|	Gadus morhua X-cell parasite	|		|	synonym	|
+2887326	|	"Moraxellales" Liao et al. 2020	|		|	authority	|
+2887326	|	Moraxellales Liao et al. 2021	|		|	authority	|
+2887326	|	Moraxellales	|		|	scientific name	|
+2979306	|	Neoterranova	|		|	scientific name	|
+3053344	|	Grassatores	|		|	scientific name	|
+3053345	|	Insidiatores	|		|	scientific name	|
+3073812	|	Aequornithes Mayr, 2011	|		|	authority	|
+3073812	|	Aequornithes	|		|	scientific name	|
+3073812	|	core waterbirds	|		|	genbank common name	|
+3078114	|	Neoaves	|		|	scientific name	|
+3306957	|	Neoterranova caballeroi (Barus & Coy Otero, 1966)	|		|	authority	|
+3306957	|	Neoterranova caballeroi	|		|	scientific name	|
+3306957	|	Terranova caballeroi Barus & Coy Otero, 1966	|		|	authority	|
+3306957	|	Terranova caballeroi	|		|	synonym	|
+3317798	|	Hemipera manteri (Crowcroft, 1947)	|		|	authority	|
+3317798	|	Hemipera manteri	|		|	scientific name	|
+3317798	|	Hemiperina manteri Crowcroft, 1947	|		|	authority	|
+3317798	|	Hemiperina manteri	|		|	synonym	|
+3332784	|	Bothriocestus	|		|	scientific name	|
+3334681	|	Bothriocephalus claviceps	|		|	synonym	|
+3334681	|	Bothriocestus claviceps (Goeze, 1782)	|		|	authority	|
+3334681	|	Bothriocestus claviceps	|		|	scientific name	|
+3334681	|	Taenia claviceps Goeze, 1782	|		|	authority	|
+3334681	|	Taenia claviceps	|		|	synonym	|
+3379134	|	Pseudomonadati (Gibbons and Murray 1978) Oren and Goker 2024	|		|	authority	|
+3379134	|	Pseudomonadati	|		|	scientific name	|
+3391093	|	Acestrorhamphidae	|		|	scientific name	|
+3391113	|	Acestrorhamphinae	|		|	scientific name	|
+3695485	|	Neodermata	|		|	scientific name	|
+3701028	|	Altocrustacea	|		|	scientific name	|
+3701028	|	Hexanauplia	|		|	includes	|
+3701028	|	Multicrustacea	|		|	includes	|
+3701029	|	Communostraca	|		|	scientific name	|
+3701030	|	Allotriocarida	|		|	scientific name	|
+3701045	|	Eucarida	|		|	includes	|
+3701045	|	Stomatocarida	|		|	scientific name	|
+3701045	|	Syncarida	|		|	includes	|
+3701061	|	Eumetabola	|		|	scientific name	|

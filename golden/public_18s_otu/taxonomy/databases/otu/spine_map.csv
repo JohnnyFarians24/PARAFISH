@@ -1,0 +1,9 @@
+source,rank,taxon,spine_taxid,spine_taxon,spine_rank,spine_match
+PR2,genus,Hysterothylacium,59255,Hysterothylacium,genus,exact
+PR2,kingdom,Eukaryota,2759,Eukaryota,kingdom,exact
+PR2,species,Gadus_morhua,8049,Gadus morhua,species,exact
+PR2,species,Hysterothylacium_reliquens,59258,Hysterothylacium reliquens,species,exact
+SILVA,order,Ascaridida,6249,Ascaridomorpha,infraorder,synonym
+SILVA,order,Azygiida,36660,Azygiida,order,exact
+SILVA,species,Gadus_morhua,8049,Gadus morhua,species,exact
+SILVA,species,Hysterothylacium_reliquens,59258,Hysterothylacium reliquens,species,exact

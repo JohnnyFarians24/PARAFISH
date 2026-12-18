@@ -204,6 +204,7 @@ Copy `.env.example` to `.env` and edit it. Every variable is read by `core/confi
 |---|---|
 | `DB_SILVA_PATH` | SILVA FASTA (`.fasta` or `.fasta.gz`) |
 | `DB_SILVA_RANKS_PATH` | Optional SILVA rank file (`tax_slv_ssu_<release>.txt[.gz]`) |
+| `DB_TAXDUMP_PATH` | Optional NCBI taxdump (folder with `names.dmp`/`nodes.dmp`, from https://ftp.ncbi.nlm.nih.gov/pub/taxonomy/taxdump.tar.gz). Every source's names are translated to NCBI Taxonomy (`spine_map.csv`, `spine_*` columns of `source_assignments.csv`) and conflicts are judged on that common lineage. Converted once to an SQLite file beside it (about 0.5 GB, 30 s) |
 | `DB_PR2_PATH`, `DB_PR2_TAX_PATH` | PR2 mothur FASTA and taxonomy |
 | `DB_BOLD_PATH` | BOLD working directory |
 | `DB_BLAST_PATH` | Local BLAST database prefix |

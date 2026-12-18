@@ -67,6 +67,10 @@ class DBPaths:
 	# SILVA's rank file (tax_slv_ssu_<release>.txt[.gz]). Opt-in: when unset, SILVA
 	# contributes only domain and organism name, exactly as before.
 	silva_ranks: Optional[Path] = None
+	# NCBI's taxdump (folder with names.dmp/nodes.dmp, or taxdump.tar.gz), for the common
+	# taxonomic spine (databases.taxonomy_spine, plan 1.3). Opt-in: unset, names from
+	# different references are compared as written, exactly as before.
+	taxdump: Optional[Path] = None
 
 
 @dataclass(frozen=True)
@@ -202,6 +206,7 @@ def get_db_paths() -> DBPaths:
 		blast=_path_or_none(os.getenv("DB_BLAST_PATH", os.getenv("NCBI_BLAST_DB", ""))),
 		pr2_tax=_resolve_pr2_tax(pr2),
 		silva_ranks=_path_or_none(os.getenv("DB_SILVA_RANKS_PATH", "")),
+		taxdump=_path_or_none(os.getenv("DB_TAXDUMP_PATH", "")),
 	)
 
 
