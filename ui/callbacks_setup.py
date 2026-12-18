@@ -346,6 +346,8 @@ def register_callbacks(app: Any) -> None:
         State("store-custom-db", "data"),
         State("setup-genus-threshold", "value"),
         State("setup-family-threshold", "value"),
+        State("setup-detection-min-reads", "value"),
+        State("setup-detection-min-relative", "value"),
         prevent_initial_call=True,
     )
     def _run_pipeline(n_clicks,
@@ -392,6 +394,8 @@ def register_callbacks(app: Any) -> None:
                       custom_db_store,
                       genus_threshold=None,
                       family_threshold=None,
+                      detection_min_reads=None,
+                      detection_min_relative=None,
     ):
         import sys
         import traceback
@@ -442,6 +446,8 @@ def register_callbacks(app: Any) -> None:
                 custom_db_store,
                 genus_threshold,
                 family_threshold,
+                detection_min_reads,
+                detection_min_relative,
             )
         except PreventUpdate:
             raise
@@ -494,6 +500,8 @@ def register_callbacks(app: Any) -> None:
                             custom_db_store=None,
                             genus_threshold=None,
                             family_threshold=None,
+                            detection_min_reads=None,
+                            detection_min_relative=None,
     ):
         if not n_clicks:
             raise PreventUpdate
@@ -601,6 +609,12 @@ def register_callbacks(app: Any) -> None:
         run_config.vsearch_params["identity_floor"] = identity_floor_from_setup(
             run_config.vsearch_params.get("identity_floor"), species_threshold, genus_threshold, family_threshold
         )
+        # Plan 1.7: what counts as a detection (databases/<set>/metrics/detections.csv).
+        if detection_min_reads not in (None, ""):
+            run_config.vsearch_params["detection_min_reads"] = int(detection_min_reads)
+        if detection_min_relative not in (None, ""):
+            # Entered as a percentage of the sample's reads.
+            run_config.vsearch_params["detection_min_relative_abundance"] = float(detection_min_relative) / 100.0
         run_config.analysis_method = analysis_method or run_config.analysis_method
         run_config.vsearch_params["workers"] = int(workers) if workers else None
 

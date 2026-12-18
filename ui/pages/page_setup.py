@@ -411,6 +411,25 @@ def _databases_card():
                                             ),
                                         ],
                                     ),
+                                    # Plan 1.7: the detections table counts a taxon in a sample only above
+                                    # these; the abundance table itself is never filtered.
+                                    html.Div(
+                                        [
+                                            _param_label(
+                                                "Detection: minimum reads per sample / minimum % of the sample's reads",
+                                                "A feature counts as detected in a sample only with at least this many reads and this "
+                                                "share of the sample's reads (detections.csv). The abundance table is not changed. "
+                                                "Defaults: 3 reads, 0%.",
+                                            ),
+                                            html.Div(
+                                                [
+                                                    dcc.Input(id="setup-detection-min-reads", type="number", value=3, min=0, step=1, className="dash-input", style={"width": "80px"}),
+                                                    dcc.Input(id="setup-detection-min-relative", type="number", value=0, min=0, max=100, step=0.001, className="dash-input", style={"width": "100px"}),
+                                                ],
+                                                style={"display": "flex", "gap": "8px"},
+                                            ),
+                                        ],
+                                    ),
                                 ],
                                 style={"display": "grid", "gap": "8px"},
                             )

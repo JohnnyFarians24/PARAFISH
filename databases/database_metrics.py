@@ -495,6 +495,93 @@ def write_phyloseq_bundle(
     return written
 
 
+# ── Detections (plan task 1.7) ───────────────────────────────────────────
+#
+# The abundance table records every read; a detection is a claim that a taxon is in a
+# sample, and one or two reads do not support that claim. In the thesis 58 of the 167
+# parasite detections of the 141 survey samples rested on 1 or 2 reads, and impossible
+# names (Trichinella, Halocercus, a Neogobius in the Guadiana) were among them (5.2.3,
+# 5.4.4). The detections table applies a minimum number of reads per sample and a minimum
+# relative abundance, configurable and recorded with the run; the abundance table is never
+# altered, and every feature x sample with reads is listed with the reason it was or was
+# not counted.
+#
+# Default: 3 reads, which removes the 1-2 read detections. The relative-abundance floor is
+# off by default (0): at 0.01%, the thesis positive control detected a nematode spiked at
+# 0.01% of the reads with 8 reads out of about 100,000, and a 0.01% floor would have
+# removed exactly that detection.
+
+DEFAULT_DETECTION_MIN_READS = 3
+DEFAULT_DETECTION_MIN_RELATIVE_ABUNDANCE = 0.0
+
+DETECTION_COLUMNS = [
+    "feature",
+    "sample",
+    "is_control",
+    "reads",
+    "sample_reads",
+    "relative_abundance",
+    "consensus_rank",
+    "consensus_taxon",
+    "detected",
+    "reason",
+]
+
+
+def detection_thresholds(min_reads=None, min_relative_abundance=None) -> tuple[int, float]:
+    """The thresholds to apply; ``None`` or an empty value means the default."""
+    reads = DEFAULT_DETECTION_MIN_READS if min_reads in (None, "") else int(min_reads)
+    relative = DEFAULT_DETECTION_MIN_RELATIVE_ABUNDANCE if min_relative_abundance in (None, "") else float(min_relative_abundance)
+    return max(0, reads), max(0.0, relative)
+
+
+def _deepest_consensus(row: dict) -> tuple[str, str]:
+    for rank in reversed(TAXONOMY_RANKS):
+        value = (row or {}).get(_CONSENSUS_COLUMN[rank], "")
+        if not _blank(value):
+            return rank, str(value).strip()
+    return "unassigned", "Unassigned"
+
+
+def detection_table(matrix_path, consensus_csv, min_reads=None, min_relative_abundance=None, control_samples=None) -> list[dict]:
+    """One row per feature x sample with reads, and whether it counts as a detection."""
+    if not (matrix_path and Path(matrix_path).exists()):
+        return []
+    min_reads, min_relative = detection_thresholds(min_reads, min_relative_abundance)
+    consensus = _read_consensus(consensus_csv) if consensus_csv and Path(consensus_csv).exists() else {}
+    features, samples, counts = load_matrix(matrix_path)
+    controls = set(control_samples or [])
+    rows = []
+    for sample_index, sample in enumerate(samples):
+        total = float(counts[sample_index].sum())
+        for feature_index, feature in enumerate(features):
+            reads = int(counts[sample_index, feature_index])
+            if reads <= 0:
+                continue
+            relative = reads / total if total else 0.0
+            reasons = []
+            if reads < min_reads:
+                reasons.append(f"fewer than {min_reads} reads")
+            if relative < min_relative:
+                reasons.append(f"under {min_relative:g} of the sample's reads")
+            rank, taxon = _deepest_consensus(consensus.get(feature))
+            rows.append(
+                {
+                    "feature": feature,
+                    "sample": sample,
+                    "is_control": "yes" if sample in controls else "no",
+                    "reads": reads,
+                    "sample_reads": int(total),
+                    "relative_abundance": f"{relative:.6f}",
+                    "consensus_rank": rank,
+                    "consensus_taxon": taxon,
+                    "detected": "no" if reasons else "yes",
+                    "reason": "; ".join(reasons),
+                }
+            )
+    return rows
+
+
 # ── Persistence ──────────────────────────────────────────────────────────
 
 
@@ -506,6 +593,8 @@ def build_database_metrics(
     control_samples: Optional[list[str]] = None,
     groups: Optional[dict[str, str]] = None,
     rank: str = "genus",
+    detection_min_reads=None,
+    detection_min_relative_abundance=None,
 ) -> dict[str, Path]:
     """Compute and persist the taxonomy-stage tables. Returns name -> path."""
     databases_dir = Path(databases_dir)
@@ -524,6 +613,12 @@ def build_database_metrics(
         )
 
     control_samples = control_samples or []
+    detections = detection_table(
+        matrix_path, consensus_csv, detection_min_reads, detection_min_relative_abundance, control_samples
+    )
+    if detections:
+        written["detections_csv"] = _write_csv(metrics_dir / "detections.csv", DETECTION_COLUMNS, detections)
+
     contaminants = decontam_prevalence(matrix_path, control_samples)
     if contaminants:
         written["contaminants_csv"] = _write_csv(
@@ -589,6 +684,7 @@ def database_metrics_paths(databases_dir, feature_set: str = "otu") -> dict[str,
     """
     names = {
         "resolution_csv": "taxonomic_resolution.csv",
+        "detections_csv": "detections.csv",
         "contaminants_csv": "contaminants.csv",
         "taxon_prevalence_csv": "taxon_prevalence.csv",
         "permanova_csv": "permanova.csv",

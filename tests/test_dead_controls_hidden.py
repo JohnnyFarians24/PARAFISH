@@ -28,6 +28,9 @@ SHOWN_IN_SETUP = (
     "setup-species-threshold",
     "setup-genus-threshold",
     "setup-family-threshold",
+    # Plan 1.7: the detection thresholds.
+    "setup-detection-min-reads",
+    "setup-detection-min-relative",
 )
 
 

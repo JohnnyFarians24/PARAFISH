@@ -1,0 +1,5 @@
+feature,sample,is_control,reads,sample_reads,relative_abundance,consensus_rank,consensus_taxon,detected,reason
+ASV1,syn18s_blank_01,no,1948,1948,1.000000,species,Gadus_morhua,yes,
+ASV1,syn18s_spiked_02,no,1544,1935,0.797933,species,Gadus_morhua,yes,
+ASV2,syn18s_spiked_02,no,197,1935,0.101809,genus,Hysterothylacium,yes,
+ASV3,syn18s_spiked_02,no,194,1935,0.100258,species,Hysterothylacium_reliquens,yes,

@@ -978,6 +978,8 @@ def _run_pipeline_thread(run_config, run_config_data, progress_path):
                                 abundance_matrix_path,
                                 control_samples=[sample.internal_id for sample in run_config.samples if sample.is_control],
                                 groups={sample.internal_id: sample.group for sample in run_config.samples if sample.group},
+                                detection_min_reads=run_config.vsearch_params.get("detection_min_reads"),
+                                detection_min_relative_abundance=run_config.vsearch_params.get("detection_min_relative_abundance"),
                             ).items()
                         }
                     except Exception as exc:
