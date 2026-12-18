@@ -1,0 +1,67 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install ruff
+      - run: ruff check .
+
+  unit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt lxml_html_clean -r requirements-dev.txt
+      - name: Unit tests (no external tools, no network)
+        run: python -m pytest -m "not tools and not network" --disable-socket --allow-unix-socket --allow-hosts=127.0.0.1,localhost -q
+
+  tools:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-file: environment.yml
+          cache-environment: true
+      - run: pip install -r requirements.txt lxml_html_clean -r requirements-dev.txt
+      # core/config.py defaults to /opt/Trimmomatic (the Docker layout); bioconda puts the
+      # JAR and its adapters under $CONDA_PREFIX/share/trimmomatic-<version>-<build>/.
+      - name: Locate the Trimmomatic JAR
+        run: |
+          jar=$(ls $CONDA_PREFIX/share/trimmomatic*/trimmomatic*.jar | head -1)
+          adapters=$(dirname "$jar")/adapters
+          echo "TRIMMOMATIC_JAR_PATH=$jar" >> "$GITHUB_ENV"
+          echo "TRIMMOMATIC_ADAPTERS=$adapters/TruSeq3-SE.fa" >> "$GITHUB_ENV"
+          echo "TRIMMOMATIC_ADAPTERS_PE=$adapters/TruSeq3-PE.fa" >> "$GITHUB_ENV"
+          ls -l "$jar" "$adapters"
+      - name: Full suite with tools required
+        env:
+          PARAFISH_REQUIRE_TOOLS: "1"
+        run: python -m pytest -m "not network" --disable-socket --allow-unix-socket --allow-hosts=127.0.0.1,localhost --cov=. --cov-report=term --cov-report=xml -q
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage
+          path: coverage.xml
