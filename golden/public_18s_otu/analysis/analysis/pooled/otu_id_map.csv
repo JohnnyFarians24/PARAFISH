@@ -1,0 +1,5 @@
+otu_id,size,cluster_size,representative_read
+OTU1,3316,3316,SYN18S_BLANK:1:host;sample=syn18s_blank_01;size=3316
+OTU2,187,187,SYN18S_SPIKED:16:Hysterothylacium_reliquens;sample=syn18s_spiked_02;size=187
+OTU3,179,179,SYN18S_SPIKED:9:H_reliquens_divergent;sample=syn18s_spiked_02;size=179
+OTU4,1,1,SYN18S_SPIKED:2128:Derogenes_varicus;sample=syn18s_spiked_02;size=1

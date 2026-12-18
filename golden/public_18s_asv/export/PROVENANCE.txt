@@ -1,0 +1,3 @@
+stage: export
+dataset: public_18s_asv
+source: scripts/refreeze.py --only 18s_asv

@@ -1,0 +1,3 @@
+sample,mode,input_reads,reads_with_primer,pct_primer,primer_trimmed_reads,trimmed_reads,forward_only,reverse_only,dropped_reads,assembled_reads,discarded_reads,not_assembled_reads,filtered_reads,filter_discarded_reads,mapped_reads,unmapped_reads,surviving_reads,pct_trimmed,pct_assembled,pct_filtered,pct_mapped,pct_surviving
+syn18s_blank_01,PE,1999,2000,100.0,1999,1948,36,10,5,,,,,,,,1948,97.45,,,,97.45
+syn18s_spiked_02,PE,2396,2400,100.0,2396,2325,50,13,8,,,,,,,,2325,97.04,,,,97.04

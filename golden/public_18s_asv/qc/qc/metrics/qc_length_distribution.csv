@@ -1,0 +1,5 @@
+sample,read,length,count
+syn18s_blank_01,R1,256.0,2000
+syn18s_blank_01,R2,256.0,2000
+syn18s_spiked_02,R1,256.0,2400
+syn18s_spiked_02,R2,256.0,2400

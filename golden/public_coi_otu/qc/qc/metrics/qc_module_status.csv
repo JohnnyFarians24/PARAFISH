@@ -1,0 +1,45 @@
+sample,read,module,status
+srr35620912_01,R1,Basic Statistics,pass
+srr35620912_01,R1,Per base sequence quality,pass
+srr35620912_01,R1,Per tile sequence quality,warn
+srr35620912_01,R1,Per sequence quality scores,pass
+srr35620912_01,R1,Per base sequence content,fail
+srr35620912_01,R1,Per sequence GC content,fail
+srr35620912_01,R1,Per base N content,pass
+srr35620912_01,R1,Sequence Length Distribution,warn
+srr35620912_01,R1,Sequence Duplication Levels,warn
+srr35620912_01,R1,Overrepresented sequences,fail
+srr35620912_01,R1,Adapter Content,pass
+srr35620912_01,R2,Basic Statistics,pass
+srr35620912_01,R2,Per base sequence quality,fail
+srr35620912_01,R2,Per tile sequence quality,fail
+srr35620912_01,R2,Per sequence quality scores,pass
+srr35620912_01,R2,Per base sequence content,fail
+srr35620912_01,R2,Per sequence GC content,fail
+srr35620912_01,R2,Per base N content,pass
+srr35620912_01,R2,Sequence Length Distribution,warn
+srr35620912_01,R2,Sequence Duplication Levels,warn
+srr35620912_01,R2,Overrepresented sequences,warn
+srr35620912_01,R2,Adapter Content,pass
+srr35620923_02,R1,Basic Statistics,pass
+srr35620923_02,R1,Per base sequence quality,warn
+srr35620923_02,R1,Per tile sequence quality,pass
+srr35620923_02,R1,Per sequence quality scores,pass
+srr35620923_02,R1,Per base sequence content,fail
+srr35620923_02,R1,Per sequence GC content,fail
+srr35620923_02,R1,Per base N content,pass
+srr35620923_02,R1,Sequence Length Distribution,warn
+srr35620923_02,R1,Sequence Duplication Levels,pass
+srr35620923_02,R1,Overrepresented sequences,warn
+srr35620923_02,R1,Adapter Content,pass
+srr35620923_02,R2,Basic Statistics,pass
+srr35620923_02,R2,Per base sequence quality,pass
+srr35620923_02,R2,Per tile sequence quality,warn
+srr35620923_02,R2,Per sequence quality scores,pass
+srr35620923_02,R2,Per base sequence content,fail
+srr35620923_02,R2,Per sequence GC content,fail
+srr35620923_02,R2,Per base N content,pass
+srr35620923_02,R2,Sequence Length Distribution,warn
+srr35620923_02,R2,Sequence Duplication Levels,pass
+srr35620923_02,R2,Overrepresented sequences,warn
+srr35620923_02,R2,Adapter Content,pass

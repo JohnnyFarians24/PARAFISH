@@ -50,7 +50,59 @@ REAL_INPUTS = {
 }
 
 
-def build_stores(inputs: dict, out_dir: Path, stages: list, db_sources: list, run_id: str, vsearch_params: dict | None = None) -> tuple:
+# The public test set of tests/data/public (plan task 0.4): every file in the repository,
+# so a run on it can be repeated by anyone, in CI included. Built by
+# scripts/build_test_data.py; MANIFEST.json there lists sources, seeds and checksums.
+PUBLIC = ROOT / "tests" / "data" / "public"
+PUBLIC_READS = PUBLIC / "reads"
+PUBLIC_REFS = PUBLIC / "references"
+PUBLIC_INPUTS = {
+    "18s": {
+        "marker": "18S",
+        "primer_preset": "18S_V4_TAReuk",
+        "db_sources": ["silva", "pr2"],
+        "samples": {
+            "syn18s_blank_01": ("SYN18S_BLANK", PUBLIC_READS / "SYN18S_BLANK_R1.fastq.gz", PUBLIC_READS / "SYN18S_BLANK_R2.fastq.gz"),
+            "syn18s_spiked_02": ("SYN18S_SPIKED", PUBLIC_READS / "SYN18S_SPIKED_R1.fastq.gz", PUBLIC_READS / "SYN18S_SPIKED_R2.fastq.gz"),
+        },
+    },
+    "coi": {
+        "marker": "COI",
+        "primer_preset": "COI_Leray_LoboR1",
+        "db_sources": [],
+        "samples": {},  # filled from MANIFEST.json, see _public_coi_samples()
+    },
+}
+# Where the public references sit, in the variables core.config reads. Set before the
+# pipeline modules are imported, and only for a public run.
+PUBLIC_ENV = {
+    "DB_SILVA_PATH": PUBLIC_REFS / "silva_mini.fasta.gz",
+    "DB_SILVA_RANKS_PATH": PUBLIC_REFS / "tax_slv_ssu_mini.txt.gz",
+    "DB_PR2_PATH": PUBLIC_REFS / "pr2_mini_mothur.fasta.gz",
+    "DB_PR2_TAX_PATH": PUBLIC_REFS / "pr2_mini_mothur.tax.gz",
+}
+
+
+def _public_coi_samples() -> dict:
+    manifest = json.loads((PUBLIC / "MANIFEST.json").read_text(encoding="utf-8"))
+    samples = {}
+    for index, entry in enumerate(sorted(manifest["parts"]["coi"]["samples"], key=lambda e: e["sample"]), start=1):
+        name = entry["sample"]
+        samples[f"{name.lower()}_{index:02d}"] = (name, PUBLIC_READS / f"{name}_R1.fastq.gz", PUBLIC_READS / f"{name}_R2.fastq.gz")
+    return samples
+
+
+def build_stores(
+    inputs: dict,
+    out_dir: Path,
+    stages: list,
+    db_sources: list,
+    run_id: str,
+    vsearch_params: dict | None = None,
+    marker: str = "18S",
+    analysis_method: str = "vsearch",
+    phylo_mode: str | None = None,
+) -> tuple:
     samples_data = {
         "samples": [
             {
@@ -59,7 +111,7 @@ def build_stores(inputs: dict, out_dir: Path, stages: list, db_sources: list, ru
                 "r1_path": str(r1),
                 "r2_path": str(r2),
                 "mode": "PE",
-                "marker": "18S",
+                "marker": marker,
                 "selected": True,
                 "is_control": False,
                 "group": None,
@@ -67,24 +119,29 @@ def build_stores(inputs: dict, out_dir: Path, stages: list, db_sources: list, ru
             for internal_id, (label, r1, r2) in inputs.items()
         ]
     }
-    project_data = {"project_name": "projeto_1", "analysis_method": "vsearch"}
+    project_data = {"project_name": "projeto_1", "analysis_method": analysis_method}
     run_config_data = {
         "run_id": run_id,
         "output_dir": str(out_dir),
         "enabled_stages": {stage: (stage in stages) for stage in ALL_STAGES},
-        "analysis_method": "vsearch",
+        "analysis_method": analysis_method,
         "db_sources": db_sources,
         # primer_preset is deliberately left unset so the run exercises the real
         # default ("auto" -> resolved from the 18S marker). Pinning it here would
         # hide exactly the bug that made the reference run keep its primers.
         "vsearch_params": dict(vsearch_params or {"threads": 4}),
     }
+    if phylo_mode:
+        run_config_data["phylo_mode"] = phylo_mode
     return project_data, samples_data, run_config_data
 
 
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--real", action="store_true", help="use the full-depth inputs instead of fixtures/")
+    parser.add_argument("--public", choices=sorted(PUBLIC_INPUTS), help="use the public test set of tests/data/public")
+    parser.add_argument("--method", choices=["vsearch", "dada2"], default="vsearch", help="OTU (vsearch) or ASV (dada2) branch")
+    parser.add_argument("--phylo-mode", choices=["fasttree", "raxml", "hybrid"], default=None, help="default: the app's (hybrid)")
     parser.add_argument("--out", type=Path, default=None)
     parser.add_argument("--stages", default="qc,preprocess,analysis,databases")
     parser.add_argument("--db-sources", default="silva,pr2,bold,ncbi,custom")
@@ -99,9 +156,24 @@ def main() -> int:
 
     stages = [s.strip() for s in args.stages.split(",") if s.strip()]
     db_sources = [s.strip() for s in args.db_sources.split(",") if s.strip()]
-    inputs = REAL_INPUTS if args.real else FIXTURE_INPUTS
-    out_dir = args.out or (ROOT / ("runs/_real/current" if args.real else "runs/_fixture/current"))
-    out_dir = Path(out_dir)
+    marker, primer_preset = "18S", None
+    if args.public:
+        import os
+
+        spec = PUBLIC_INPUTS[args.public]
+        inputs = spec["samples"] or _public_coi_samples()
+        marker, primer_preset = spec["marker"], spec["primer_preset"]
+        # Only the public references, whatever .env says: the run must not depend on
+        # files outside the repository.
+        db_sources = [source for source in db_sources if source in spec["db_sources"]]
+        label = f"PUBLIC {args.public}"
+        feature_set = "otu" if args.method == "vsearch" else "asv"
+        default_out = ROOT / f"runs/_public_{args.public}_{feature_set}/current"
+    else:
+        inputs = REAL_INPUTS if args.real else FIXTURE_INPUTS
+        label = "REAL" if args.real else "FIXTURE"
+        default_out = ROOT / ("runs/_real/current" if args.real else "runs/_fixture/current")
+    out_dir = Path(args.out or default_out)
 
     for internal_id, (_, r1, r2) in inputs.items():
         for path in (r1, r2):
@@ -114,6 +186,21 @@ def main() -> int:
         shutil.rmtree(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
 
+    if args.public:
+        import os
+
+        # The Databases stage writes its caches beside the reference (the decompressed
+        # FASTA, the SINTAX conversion, the amplicon-reduced copy, the sha256). On the
+        # public set that would write into tests/data, and every later run would reuse
+        # those caches instead of exercising the code that builds them. Each public run
+        # therefore works on its own copy of the references, inside its run folder.
+        references = out_dir / "_references"
+        references.mkdir(exist_ok=True)
+        for variable, path in PUBLIC_ENV.items():
+            copy = references / path.name
+            shutil.copy2(path, copy)
+            os.environ[variable] = str(copy)
+
     # A FIXED run_id, not a timestamp: the output path must be stable so that
     # diffing this run against golden/ is a plain directory diff.
     run_id = out_dir.name
@@ -124,14 +211,19 @@ def main() -> int:
     vsearch_params = {"threads": 4}
     if args.min_unique_size is not None:
         vsearch_params["min_unique_size"] = args.min_unique_size
+    if primer_preset:
+        vsearch_params["primer_preset"] = primer_preset
 
-    project_data, samples_data, run_config_data = build_stores(inputs, out_dir, stages, db_sources, run_id, vsearch_params)
+    project_data, samples_data, run_config_data = build_stores(
+        inputs, out_dir, stages, db_sources, run_id, vsearch_params, marker=marker, analysis_method=args.method,
+        phylo_mode=args.phylo_mode,
+    )
     run_config = run_config_from_store(project_data, samples_data, run_config_data)
     run_config.run_id = run_id
     run_config.output_dir = out_dir
 
     print(f"run_id     : {run_id}")
-    print(f"inputs     : {'REAL' if args.real else 'FIXTURE'}")
+    print(f"inputs     : {label}")
     print(f"out_dir    : {out_dir}")
     print(f"stages     : {','.join(stages)}")
     print(f"db_sources : {','.join(db_sources)}")
