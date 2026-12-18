@@ -10,6 +10,29 @@ from pathlib import Path
 from typing import Optional
 
 
+# Every external tool runs under the C numeric conventions. A Java or C program formats
+# numbers in the machine's locale, and on the Portuguese-locale evaluation server
+# Trimmomatic wrote "(92,92%)", which left the read-tracking table empty (thesis 6.4).
+# The parser now accepts both separators, but the next tool's output would meet the same
+# trap, so the locale is fixed where every child process inherits it: this module is
+# imported by every stage runner before any of them starts a tool. C.UTF-8 rather than
+# plain C keeps file names with accents (e.g. a folder called "Bioinformática") readable
+# by tools that decode them; its number, date and collation rules are those of C.
+TOOL_LOCALE = "C.UTF-8"
+
+
+def pin_tool_locale(environ=None) -> None:
+	"""Make every process started from here on format numbers as C does."""
+	environ = os.environ if environ is None else environ
+	environ["LC_ALL"] = TOOL_LOCALE
+	# LC_ALL wins over these, but a tool that reads one of them directly gets the same answer.
+	environ["LC_NUMERIC"] = TOOL_LOCALE
+	environ["LANG"] = TOOL_LOCALE
+
+
+pin_tool_locale()
+
+
 PIPELINE_STAGES = (
 	"sample_selection",
 	"qc",

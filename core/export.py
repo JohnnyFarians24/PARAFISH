@@ -6,6 +6,7 @@ import hashlib
 import io
 import json
 import os
+import re
 import subprocess
 import zipfile
 from datetime import datetime, timezone
@@ -139,6 +140,34 @@ def git_commit(repo_root=None) -> str:
     return commit or fallback
 
 
+# How many changed paths the run record lists; the count is always complete.
+_TREE_STATE_MAX_PATHS = 20
+
+
+def git_tree_state(repo_root=None) -> dict:
+    """Whether the running code differs from its commit: ``clean``, ``modified`` or ``unknown``.
+
+    A commit alone does not identify the code if the working tree had uncommitted edits
+    (thesis 4.7.1). ``git status --porcelain`` counts modified, staged and untracked files
+    alike, since an untracked module is code the commit does not contain; runs, references
+    and caches are in .gitignore and do not count. Without git (a Docker image has no
+    .git folder) the state cannot be known and is recorded as ``unknown``, never ``clean``.
+    """
+    root = Path(repo_root) if repo_root else Path(__file__).resolve().parent.parent
+    try:
+        completed = subprocess.run(
+            ["git", "status", "--porcelain=v1"], cwd=str(root), capture_output=True, text=True, timeout=10, check=True
+        )
+    except Exception:
+        return {"state": "unknown", "n_changed": None, "changed": []}
+    changed = [line[3:].strip() for line in (completed.stdout or "").splitlines() if line.strip()]
+    return {
+        "state": "modified" if changed else "clean",
+        "n_changed": len(changed),
+        "changed": changed[:_TREE_STATE_MAX_PATHS],
+    }
+
+
 def _fingerprint_cache_path(path: Path) -> Path:
     return path.parent / f"{path.name}.sha256.json"
 
@@ -199,6 +228,22 @@ def reference_fingerprint(path) -> dict:
     return result
 
 
+# BOLD publishes its public data as dated snapshots, and BOLDcurator keeps the name
+# (e.g. "BOLD_Public.03-Jul-2026.parquet"). The sha256 identifies the file exactly; the
+# snapshot name says which BOLD release it came from, which the hash alone cannot.
+_BOLD_SNAPSHOT = re.compile(r"BOLD_Public\.\d{1,2}-[A-Za-z]{3}-\d{4}")
+
+
+def bold_snapshot_name(path) -> str | None:
+    """The BOLD snapshot named in a reference's file name or folder, or ``None``."""
+    path = Path(path)
+    for part in (path.name, path.parent.name):
+        match = _BOLD_SNAPSHOT.search(part or "")
+        if match:
+            return match.group(0)
+    return None
+
+
 def _flatten_parameters(value, prefix: str = "") -> list:
     """``{"tree": {"seed": 42}}`` -> ``[("tree.seed", 42)]`` — one line per setting."""
     if isinstance(value, dict):
@@ -216,6 +261,13 @@ def _recorded_provenance_lines(config: dict) -> list:
     commit = config.get("parafish_commit")
     if commit:
         lines += ["", "PARAFISH commit", "-" * 46, f"  {commit}"]
+        tree = config.get("parafish_tree")
+        if isinstance(tree, dict) and tree.get("state"):
+            if tree["state"] == "modified":
+                lines.append(f"  working tree: modified ({tree.get('n_changed')} uncommitted files)")
+                lines += [f"    {path}" for path in tree.get("changed") or []]
+            else:
+                lines.append(f"  working tree: {tree['state']}")
 
     references = config.get("references")
     if isinstance(references, list) and references:
@@ -227,6 +279,8 @@ def _recorded_provenance_lines(config: dict) -> list:
             lines.append(f"           size   : {entry.get('size_bytes', '—')} bytes")
             lines.append(f"           mtime  : {entry.get('mtime', '—')}")
             lines.append(f"           sha256 : {entry.get('sha256', '—')}")
+            if entry.get("snapshot"):
+                lines.append(f"           snapshot: {entry['snapshot']}")
 
     parameters = config.get("parameters")
     if isinstance(parameters, dict) and parameters:

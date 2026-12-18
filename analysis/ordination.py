@@ -68,6 +68,11 @@ DISTANCES = {
 
 NEEDS_TREE = frozenset({"weighted_unifrac", "unweighted_unifrac"})
 
+# Seed for the PERMANOVA permutations. Without one, the p-value of the same table changed
+# from one page load to the next in its last digits; any fixed integer would do, and it is
+# reported with the result.
+PERMANOVA_SEED = 42
+
 
 class OrdinationError(Exception):
     """Raised when an ordination cannot be computed honestly."""
@@ -202,6 +207,14 @@ def ordinate(
         coordinates, ratio, vt = pca(matrix)
         coordinates = coordinates[:, :2]
         loadings = vt[:2]
+        # The Aitchison distance is the Euclidean distance between the FULL CLR vectors.
+        # PERMANOVA and the distance export used to recompute it from the two plotted
+        # components, which keep only the variance those two axes explain; with the
+        # whole matrix they test and export the distance the method is named after.
+        from scipy.spatial.distance import pdist, squareform
+        from skbio.stats.distance import DistanceMatrix
+
+        distance_matrix = DistanceMatrix(squareform(pdist(matrix)), ids=samples)
     else:
         coordinates, ratio, distance_matrix, features = _pcoa(counts, samples, metric, tree_path, features)
 
@@ -252,7 +265,7 @@ def top_loadings(result: dict, taxonomy: Optional[dict] = None, top_n: int = 10)
     ]
 
 
-def permanova(result: dict, groups: dict[str, str], permutations: int = 999) -> Optional[dict]:
+def permanova(result: dict, groups: dict[str, str], permutations: int = 999, seed: int = PERMANOVA_SEED) -> Optional[dict]:
     """PERMANOVA on the ordination's distances, when the design can support it.
 
     Needs at least two groups with >= 3 replicates each; below that the p-value is not
@@ -272,13 +285,14 @@ def permanova(result: dict, groups: dict[str, str], permutations: int = 999) -> 
 
     matrix = result.get("distance_matrix")
     if matrix is None:
-        # Aitchison: the Euclidean distance between CLR coordinates IS the Aitchison
-        # distance, which is the whole point of the transform.
-        from scipy.spatial.distance import pdist, squareform
+        # Every metric now carries its full distance matrix (Aitchison included). The
+        # two plotted coordinates are not a substitute: testing on them is testing a
+        # different, smaller distance, so there is nothing honest to fall back to.
+        return None
+    if not isinstance(matrix, DistanceMatrix):
+        matrix = DistanceMatrix(np.asarray(matrix), ids=result["samples"])
 
-        matrix = DistanceMatrix(squareform(pdist(result["coordinates"])), ids=result["samples"])
-
-    outcome = skbio_permanova(matrix, labels, permutations=permutations)
+    outcome = skbio_permanova(matrix, labels, permutations=permutations, seed=seed)
     # R^2 is not reported by skbio; derive it from pseudo-F and the degrees of freedom.
     f_stat = float(outcome["test statistic"])
     n, k = len(labels), len(counts)
@@ -302,6 +316,7 @@ def permanova(result: dict, groups: dict[str, str], permutations: int = 999) -> 
         "p_value": float(outcome["p-value"]),
         "r_squared": r_squared,
         "permutations": permutations,
+        "seed": seed,
         "groups": dict(counts),
         "p_floor": p_floor,
     }
@@ -328,11 +343,8 @@ def write_distance_matrix(result: dict, path: Path) -> Optional[Path]:
     matrix = result.get("distance_matrix")
     samples = result["samples"]
     if matrix is None:
-        from scipy.spatial.distance import pdist, squareform
-
-        data = squareform(pdist(result["coordinates"]))
-    else:
-        data = np.asarray(matrix.data)
+        return None
+    data = np.asarray(matrix.data)
 
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", newline="", encoding="utf-8") as handle:

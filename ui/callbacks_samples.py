@@ -83,9 +83,15 @@ def parse_sample_names(filenames: list[str]):
 
     samples = []
     idx = 0
-    for (base, marker), group in groups.items():
-        parsed_list = group["parsed"]
-        files_list = group["files"]
+    # The _01, _02 ... suffix is one counter across all groups, so it must not depend on
+    # the order the browser hands the files over: uploading B before A used to swap their
+    # numbers (aptl64b_02 in one run, aptl64b_01 in the next), and two runs of the same
+    # files could not be joined by sample id. Groups are numbered in the alphabetical order
+    # of their first file, and the files within a group alphabetically.
+    for (base, marker), group in sorted(groups.items(), key=lambda item: (min(item[1]["files"]), item[0])):
+        ordered = sorted(zip(group["files"], group["parsed"]), key=lambda pair: pair[0])
+        files_list = [f for f, _ in ordered]
+        parsed_list = [p for _, p in ordered]
 
         # Separa SE (extendedFrags/assembled) de PE
         se_files = [(f, p) for f, p in zip(files_list, parsed_list) if p.mode == "SE"]

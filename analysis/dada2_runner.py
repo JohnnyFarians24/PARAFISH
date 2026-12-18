@@ -39,6 +39,10 @@ ASSIGN_TAXONOMY_MEMORY_MULTIPLIER = 6.0
 # DADA2's own default for learnErrors(). The error model converges long before it
 # needs this much data, so on a small machine it is mostly wasted resident memory.
 DEFAULT_ERR_NBASES = 100_000_000
+
+# Seed for learnErrors(randomize = TRUE). The same value the Phylo stage uses for
+# RAxML-NG; any fixed integer would do, what matters is that it is fixed and recorded.
+DEFAULT_DADA2_SEED = 42
 MIN_ERR_NBASES = 10_000_000
 
 # Roughly how much of the R heap a base of error-model training data costs.
@@ -46,6 +50,15 @@ _ERR_BYTES_PER_BASE = 12
 # Never hand the error model more than this share of free RAM: denoising still has to
 # happen afterwards, in the same process.
 _ERR_MEMORY_SHARE = 0.25
+
+
+def dada2_seed(config: RunConfig) -> int:
+    """The seed this run's error models are fitted with (``dada2_params["seed"]``)."""
+    value = (config.dada2_params or {}).get("seed")
+    try:
+        return int(value) if value is not None and str(value).strip() != "" else DEFAULT_DADA2_SEED
+    except (TypeError, ValueError):
+        return DEFAULT_DADA2_SEED
 
 
 def learn_errors_nbases() -> int:
@@ -129,6 +142,12 @@ maxEE_R <- as.numeric(args[8])
 truncQ <- as.integer(args[9])
 multithread <- as.logical(args[10])
 err_nbases <- as.numeric(args[11])
+# learnErrors(randomize = TRUE) samples the reads it trains on with R's RNG. Without a
+# seed, two runs on the same inputs fit slightly different error models, and the thesis
+# measured the consequence: the same ASVs, with total read counts 0.5% apart. The seed
+# is set immediately before each learnErrors() call, so nothing run earlier in the
+# script can shift the stream it draws from.
+dada2_seed <- as.integer(args[12])
 
 if (!dir.exists(input_dir)) {
     stop("Input directory not found: ", input_dir)
@@ -290,7 +309,9 @@ if (mode == "PE") {
 
     # nbases caps how much data the error model reads. The default (1e8) is far more
     # than it needs to converge and is a large slice of the peak memory on a small box.
+    set.seed(dada2_seed)
     errF <- learnErrors(filtFs, nbases = err_nbases, multithread = FALSE, randomize = TRUE)
+    set.seed(dada2_seed)
     errR <- learnErrors(filtRs, nbases = err_nbases, multithread = FALSE, randomize = TRUE)
 
     # Sample-by-sample, DADA2's own "big data" workflow. Dereplicating every sample at
@@ -363,6 +384,7 @@ if (mode == "PE") {
     sample_names <- sample_names[exists_filt]
 
     names(filtFs) <- sample_names
+    set.seed(dada2_seed)
     errF <- learnErrors(filtFs, nbases = err_nbases, multithread = FALSE, randomize = TRUE)
 
     # Same one-sample-at-a-time loop as the PE branch, for the same reason.
@@ -495,6 +517,7 @@ def run_dada2(samples: List[Sample], config: RunConfig, output_dir: Optional[Pat
         str(config.dada2_params.get("truncQ", 2)),
         "false",
         str(int(err_nbases)),
+        str(dada2_seed(config)),
     ]
 
     preamble = ("\n".join(warnings) + "\n\n") if warnings else ""

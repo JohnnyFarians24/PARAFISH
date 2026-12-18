@@ -418,7 +418,11 @@ _TOOL_VERSIONS = [
     ("blastn", "BLASTN_PATH", "-version", r"blastn:\s*([\d.+]+)"),
     ("fastqc", "FASTQC_PATH", "--version", r"FastQC\s+v?([\d.]+)"),
     ("mafft", "MAFFT_PATH", "--version", r"v([\d.]+)"),
-    ("FastTree", "FASTTREE_PATH", "", r"(?:FastTree|Detected)\s+(?:version\s+)?([\d.]+)"),
+    # FastTree has no version flag. Its banner says "FastTree Version 2.2.0" with a capital
+    # V, which the old case-sensitive pattern never matched, so every run record said
+    # "unresolved" (thesis 4.7.1). -expert prints "Detailed usage for FastTree 2.2.0 ..."
+    # and exits without reading stdin; the pattern accepts both forms.
+    ("FastTree", "FASTTREE_PATH", "-expert", r"(?i)FastTree\s+(?:version\s+)?(\d+(?:\.\d+)+)"),
     ("RAxML-NG", "RAXML_PATH", "--version", r"RAxML-NG v\.\s*([\d.]+)"),
     ("Rscript", "RSCRIPT_PATH", "--version", r"version\s+([\d.]+)"),
     ("PEAR", "PEAR_PATH", "--version", r"PEAR\s+v?([\d.]+)"),
@@ -448,7 +452,6 @@ def _resolve_tool_versions() -> list[tuple[str, str, Optional[str]]]:
             resolved_versions.append((tool, "not installed", None))
             continue
         try:
-            # FastTree has no version flag: it prints it in its banner on a bare call.
             argv = [resolved, flag] if flag else [resolved]
             out = subprocess.run(argv, capture_output=True, text=True, timeout=15, input="")
             stream = f"{out.stdout or ''}\n{out.stderr or ''}"

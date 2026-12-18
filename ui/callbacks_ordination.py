@@ -265,7 +265,7 @@ def register(app: Any, prefix: str = "ord-analysis", *, compact: bool = False) -
                         className="chip-list",
                     ),
                     html.Div(
-                        f"{stats['permutations']} permutations; groups: "
+                        f"{stats['permutations']} permutations (seed {stats['seed']}); groups: "
                         + ", ".join(f"{name} (n={n})" for name, n in stats["groups"].items())
                         + note,
                         className="mini-note",

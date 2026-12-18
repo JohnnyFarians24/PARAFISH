@@ -241,7 +241,7 @@ def taxon_prevalence(matrix_path, consensus_csv, rank: str = "genus", exclude_sa
 # ── Grouped beta diversity ───────────────────────────────────────────────
 
 
-def permanova_by_group(matrix_path, groups: dict[str, str], permutations: int = 999) -> dict:
+def permanova_by_group(matrix_path, groups: dict[str, str], permutations: int = 999, seed: int | None = None) -> dict:
     """PERMANOVA on Bray-Curtis distances between the labelled sample groups.
 
     Returns ``{}`` when there are not at least two groups with two samples each —
@@ -263,9 +263,12 @@ def permanova_by_group(matrix_path, groups: dict[str, str], permutations: int = 
     from skbio.stats.distance import permanova
     from skbio.diversity import beta_diversity
 
+    from analysis.ordination import PERMANOVA_SEED
+
+    seed = PERMANOVA_SEED if seed is None else int(seed)
     ids = [samples[index] for index in keep]
     distances = beta_diversity("braycurtis", counts[keep].astype(int), ids)
-    result = permanova(distances, labels, permutations=permutations)
+    result = permanova(distances, labels, permutations=permutations, seed=seed)
     return {
         "test": "PERMANOVA (Bray-Curtis)",
         "n_samples": len(ids),
@@ -273,6 +276,7 @@ def permanova_by_group(matrix_path, groups: dict[str, str], permutations: int = 
         "pseudo_f": round(float(result["test statistic"]), 4),
         "p_value": float(result["p-value"]),
         "permutations": permutations,
+        "seed": seed,
     }
 
 
