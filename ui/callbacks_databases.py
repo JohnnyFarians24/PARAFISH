@@ -1448,6 +1448,7 @@ def register_callbacks(app: Any) -> None:
         log_lines.append({"ts": utc_now_iso(), "level": "OK" if taxonomy_result.success else "ERR", "msg": taxonomy_result.error_message or "Taxonomy pipeline completed"})
         try:
             from databases.database_metrics import build_database_metrics
+            from databases.host import declared_hosts
 
             metrics_files = {
                 key: str(path)
@@ -1459,6 +1460,11 @@ def register_callbacks(app: Any) -> None:
                     groups={sample.internal_id: sample.group for sample in run_config.samples if sample.group},
                     detection_min_reads=run_config.vsearch_params.get("detection_min_reads"),
                     detection_min_relative_abundance=run_config.vsearch_params.get("detection_min_relative_abundance"),
+                    hosts=declared_hosts(run_config.samples),
+                    host_fasta=run_config.vsearch_params.get("host_sequences"),
+                    features_fasta=fasta_path,
+                    taxdump_path=getattr(get_db_paths(), "taxdump", None),
+                    threads=int(run_config.vsearch_params.get("threads", 8)),
                 ).items()
             }
         except Exception as exc:

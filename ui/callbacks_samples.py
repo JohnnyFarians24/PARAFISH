@@ -459,3 +459,13 @@ def register_callbacks(app: Any) -> None:
 	)
 	def _update_sample_group(group_values, samples_data):
 		return _apply_per_sample_edit(group_values, samples_data, "group", lambda value: (str(value).strip() or None) if value else None)
+
+	@app.callback(
+		Output("store-samples", "data", allow_duplicate=True),
+		Input({"type": "sample-host", "index": ALL}, "value"),
+		State("store-samples", "data"),
+		prevent_initial_call=True,
+	)
+	def _update_sample_host(host_values, samples_data):
+		# Plan 1.6: the declared host species, written like a binomial.
+		return _apply_per_sample_edit(host_values, samples_data, "host", lambda value: (" ".join(str(value).replace("_", " ").split()) or None) if value else None)

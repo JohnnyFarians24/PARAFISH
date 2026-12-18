@@ -585,6 +585,43 @@ def detection_table(matrix_path, consensus_csv, min_reads=None, min_relative_abu
 # ── Persistence ──────────────────────────────────────────────────────────
 
 
+def _host_tables(metrics_dir, consensus_csv, matrix_path, hosts, host_fasta, features_fasta, taxdump_path, threads) -> dict[str, Path]:
+    """Plan 1.6: host_features.csv and host_check.csv, when a host was declared or host sequences given."""
+    from databases.host import (
+        HOST_CHECK_COLUMNS,
+        HOST_FEATURE_COLUMNS,
+        host_check,
+        host_sequence_hits,
+        mark_host_features,
+    )
+
+    hosts = dict(hosts or {})
+    host_fasta = Path(host_fasta) if host_fasta and Path(host_fasta).is_file() else None
+    if not hosts and not host_fasta:
+        return {}
+    with Path(consensus_csv).open(encoding="utf-8", newline="") as handle:
+        rows = list(csv.DictReader(handle))
+
+    spine = None
+    if taxdump_path and Path(taxdump_path).is_dir():
+        from databases.taxonomy_spine import Spine, spine_db_for
+
+        spine = Spine(spine_db_for(taxdump_path))
+    try:
+        hits = {}
+        if host_fasta and features_fasta and Path(features_fasta).exists():
+            hits = host_sequence_hits(features_fasta, host_fasta, threads=threads)
+        marked = mark_host_features(rows, hosts, spine, hits)
+        written = {"host_features_csv": _write_csv(metrics_dir / "host_features.csv", HOST_FEATURE_COLUMNS, marked)}
+        if hosts and matrix_path and Path(matrix_path).exists():
+            checks = host_check(matrix_path, rows, hosts, {row["feature_id"] for row in marked}, spine)
+            written["host_check_csv"] = _write_csv(metrics_dir / "host_check.csv", HOST_CHECK_COLUMNS, checks)
+        return written
+    finally:
+        if spine is not None:
+            spine.close()
+
+
 def build_database_metrics(
     databases_dir,
     consensus_csv,
@@ -595,6 +632,11 @@ def build_database_metrics(
     rank: str = "genus",
     detection_min_reads=None,
     detection_min_relative_abundance=None,
+    hosts: Optional[dict[str, str]] = None,
+    host_fasta=None,
+    features_fasta=None,
+    taxdump_path=None,
+    threads: int = 1,
 ) -> dict[str, Path]:
     """Compute and persist the taxonomy-stage tables. Returns name -> path."""
     databases_dir = Path(databases_dir)
@@ -611,6 +653,8 @@ def build_database_metrics(
             ["rank", "n_features", "pct_features", "n_reads", "pct_reads"],
             resolution,
         )
+
+    written.update(_host_tables(metrics_dir, consensus_csv, matrix_path, hosts, host_fasta, features_fasta, taxdump_path, threads))
 
     control_samples = control_samples or []
     detections = detection_table(

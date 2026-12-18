@@ -24,6 +24,7 @@ from core.progress_writer import append_log, read_progress, write_progress
 from core.storage import _apply_cleanup_post_run
 from databases.bold_db import BOLDConfig
 from databases.database_metrics import build_database_metrics
+from databases.host import declared_hosts
 from databases.ncbi_db import NCBIConfig
 from databases.pr2_db import PR2Config
 from databases.reference_filter import marker_filter_applies, resolve_run_marker
@@ -505,6 +506,7 @@ def _run_pipeline_thread(run_config, run_config_data, progress_path):
                     "marker": sample.marker.value,
                     "is_control": sample.is_control,
                     "group": sample.group,
+                    "host": sample.host,
                     "r1_path": str(trim_res.files.get("r1_trimmed", sample.paths.r1)),
                     "r2_path": str(trim_res.files.get("r2_trimmed")) if trim_res.files.get("r2_trimmed") else None,
                 }
@@ -574,6 +576,7 @@ def _run_pipeline_thread(run_config, run_config_data, progress_path):
                     "marker": sample.marker.value,
                     "is_control": sample.is_control,
                     "group": sample.group,
+                    "host": sample.host,
                     "r1_path": str(sample.paths.r1),
                     "r2_path": str(sample.paths.r2) if sample.paths.r2 else None,
                 }
@@ -986,6 +989,11 @@ def _run_pipeline_thread(run_config, run_config_data, progress_path):
                                 groups={sample.internal_id: sample.group for sample in run_config.samples if sample.group},
                                 detection_min_reads=run_config.vsearch_params.get("detection_min_reads"),
                                 detection_min_relative_abundance=run_config.vsearch_params.get("detection_min_relative_abundance"),
+                                hosts=declared_hosts(run_config.samples),
+                                host_fasta=run_config.vsearch_params.get("host_sequences"),
+                                features_fasta=fasta_path,
+                                taxdump_path=getattr(get_db_paths(), "taxdump", None),
+                                threads=int(run_config.vsearch_params.get("threads", 8)),
                             ).items()
                         }
                     except Exception as exc:

@@ -348,6 +348,7 @@ def register_callbacks(app: Any) -> None:
         State("setup-family-threshold", "value"),
         State("setup-detection-min-reads", "value"),
         State("setup-detection-min-relative", "value"),
+        State("setup-host-sequences", "value"),
         prevent_initial_call=True,
     )
     def _run_pipeline(n_clicks,
@@ -396,6 +397,7 @@ def register_callbacks(app: Any) -> None:
                       family_threshold=None,
                       detection_min_reads=None,
                       detection_min_relative=None,
+                      host_sequences=None,
     ):
         import sys
         import traceback
@@ -448,6 +450,7 @@ def register_callbacks(app: Any) -> None:
                 family_threshold,
                 detection_min_reads,
                 detection_min_relative,
+                host_sequences,
             )
         except PreventUpdate:
             raise
@@ -502,6 +505,7 @@ def register_callbacks(app: Any) -> None:
                             family_threshold=None,
                             detection_min_reads=None,
                             detection_min_relative=None,
+                      host_sequences=None,
     ):
         if not n_clicks:
             raise PreventUpdate
@@ -615,6 +619,8 @@ def register_callbacks(app: Any) -> None:
         if detection_min_relative not in (None, ""):
             # Entered as a percentage of the sample's reads.
             run_config.vsearch_params["detection_min_relative_abundance"] = float(detection_min_relative) / 100.0
+        # Plan 1.6: features that align to these sequences (97%) are marked as host.
+        run_config.vsearch_params["host_sequences"] = str(host_sequences).strip() or None if host_sequences else None
         run_config.analysis_method = analysis_method or run_config.analysis_method
         run_config.vsearch_params["workers"] = int(workers) if workers else None
 

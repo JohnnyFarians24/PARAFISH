@@ -39,7 +39,7 @@ def render_sample_table(samples: list[dict] | None, selectable: bool = False, ru
 	base_headers = ["ID", "Label", "Mode", "Marker", "Status"]
 	# Negative controls and experimental groups are only editable in the selectable
 	# view (where the run is configured); the read-only view just lists the samples.
-	headers = ["", *base_headers, "Control", "Group"] if selectable else base_headers
+	headers = ["", *base_headers, "Control", "Group", "Host"] if selectable else base_headers
 	head = html.Thead(html.Tr([html.Th(col) for col in headers]))
 	body_rows = []
 	for idx, sample in enumerate(rows):
@@ -91,6 +91,18 @@ def render_sample_table(samples: list[dict] | None, selectable: bool = False, ru
 						style={"width": "110px"},
 					),
 					title="Experimental group (site, host, treatment) used for grouped comparisons",
+				)
+			)
+			cells.append(
+				html.Td(
+					dcc.Input(
+						id={"type": "sample-host", "index": sample_id},
+						value=sample.get("host") or "",
+						placeholder="e.g. Gadus morhua",
+						debounce=True,
+						style={"width": "140px"},
+					),
+					title="Host species of the sample: its features are marked as host and left out of the parasite reports",
 				)
 			)
 		body_rows.append(html.Tr(cells))

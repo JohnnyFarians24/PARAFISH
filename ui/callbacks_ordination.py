@@ -91,6 +91,12 @@ def _host_features(run_dir: Path, feature_set: str = "otu") -> set[str]:
     if not path.exists():
         return set()
 
+    # Plan 1.6: with a declared host, the features marked as host (plus the unclassified);
+    # otherwise the old name list.
+    from databases.host import read_host_features
+
+    declared = read_host_features(path.parent)
+
     excluded: set[str] = set()
     with path.open("r", encoding="utf-8", errors="replace", newline="") as handle:
         for row in csv.DictReader(handle):
@@ -101,7 +107,8 @@ def _host_features(run_dir: Path, feature_set: str = "otu") -> set[str]:
                 (row.get(column) or "") for column in ("Consensus_Phylum", "Consensus_Class", "Consensus_Order")
             ).lower()
             classified = any((row.get(column) or "").strip() for column in ("Consensus_Genus", "Consensus_Family"))
-            if any(marker in lineage for marker in _HOST_MARKERS) or not classified:
+            is_host = feature in declared if declared is not None else any(marker in lineage for marker in _HOST_MARKERS)
+            if is_host or not classified:
                 excluded.add(feature)
     return excluded
 

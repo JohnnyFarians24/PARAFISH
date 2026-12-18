@@ -55,6 +55,13 @@ species, 95% genus, 90% family). The consensus is the deepest rank on which the 
 sources agree, walking down from the top, and its whole lineage is NCBI's lineage of that
 taxon, never a mix of names from different sources.
 
+**The host, declared.** Each sample can name its host species (Samples table). Features
+whose consensus falls in the host's lineage, down to its class at least, or that match host
+sequences given in Setup (97% identity), are marked as host (`host_features.csv`) and left
+out of the composition and the ordination by default. When the most abundant feature of a
+sample belongs to another family than the declared host's, the results page says so
+(`host_check.csv`). Without a declared host, a fixed list of vertebrate names is used.
+
 ---
 
 ## Requirements
@@ -291,6 +298,7 @@ packages it as a ZIP with a plain-text `PROVENANCE.txt`.
 | All hits, with identity, coverage and confidence | `databases/<set>/taxonomy_hits.csv` |
 | Per-source assignments, conflicts, source status | `databases/<set>/source_assignments.csv`, `conflict_report.csv`, `source_status.csv` |
 | Taxa tables per rank, BIOM, phyloseq bundle | `databases/<set>/taxa_tables/`, `table.biom`, `phyloseq/` |
+| Detections, host features, host check per sample | `databases/<set>/metrics/detections.csv`, `host_features.csv`, `host_check.csv` |
 | Alignment and trees | `phylo/<set>/mafft/`, `phylo/<set>/fasttree/`, `phylo/<set>/raxml/` |
 | Reads kept per sample and step | `preprocess/metrics/read_tracking.csv` |
 

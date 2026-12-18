@@ -74,6 +74,9 @@ class Sample:
 	# Free-form experimental group (site, host species, treatment...). Drives the
 	# grouped comparisons (PERMANOVA, ordination ellipses). None = ungrouped.
 	group: Optional[str] = None
+	# Plan 1.6: the host species the sample was taken from (e.g. "Gadus morhua"). Features
+	# whose consensus falls in it are marked as host and set apart from parasite reports.
+	host: Optional[str] = None
 
 
 @dataclass

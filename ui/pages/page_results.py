@@ -115,7 +115,8 @@ def layout():
                                 dcc.Checklist(
                                     id="results-composition-exclude",
                                     options=[{"label": " Exclude host and unclassified", "value": "exclude"}],
-                                    value=[],
+                                    # Plan 1.6: the parasite composition leaves the host out by default.
+                                    value=["exclude"],
                                     className="checkbox-group",
                                 ),
                                 style={"flex": "1", "minWidth": "260px", "alignSelf": "end"},
