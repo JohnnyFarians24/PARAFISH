@@ -146,6 +146,10 @@ class RunConfig:
 		# Plan 1.2: the identity a SINTAX call needs, per rank, against the reference it
 		# was classified with (databases.identity_floor). Recorded with the run.
 		"identity_floor": {"species": 97.0, "genus": 95.0, "family": 90.0},
+		# Plan 1.7: what counts as a detection in databases/<set>/metrics/detections.csv
+		# (databases.database_metrics). The abundance table is never filtered.
+		"detection_min_reads": 3,
+		"detection_min_relative_abundance": 0.0,
 	})
 	dada2_params: Dict = field(default_factory=lambda: {
 		"truncLen_F": 0,
