@@ -12,6 +12,9 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+import pytest
+
+from conftest import require_tools
 from core.preflight import preflight_notes
 from databases.reference_filter import (
     FILTER_FORMAT_VERSION,
@@ -87,7 +90,9 @@ class BuildMarkerReferenceTests(unittest.TestCase):
         path.write_text("".join(records), encoding="utf-8")
         return path
 
+    @pytest.mark.tools
     def test_filter_keeps_eukaryotes_cuts_amplicon_and_preserves_taxonomy(self):
+        require_tools("cutadapt")
         with tempfile.TemporaryDirectory() as temp_dir:
             source = self._silva_like(Path(temp_dir) / "ref.sintax.fasta")
             reference = build_marker_reference(source, "18S", (FORWARD, REVERSE))
@@ -110,7 +115,9 @@ class BuildMarkerReferenceTests(unittest.TestCase):
             self.assertEqual(reference.records, 2)
             self.assertEqual(reference.source_records, 4)
 
+    @pytest.mark.tools
     def test_reference_is_cached_and_carries_the_format_version(self):
+        require_tools("cutadapt")
         with tempfile.TemporaryDirectory() as temp_dir:
             source = self._silva_like(Path(temp_dir) / "ref.sintax.fasta")
             first = build_marker_reference(source, "18S", (FORWARD, REVERSE))
@@ -123,7 +130,9 @@ class BuildMarkerReferenceTests(unittest.TestCase):
             self.assertEqual(second.path, first.path)
             self.assertEqual(second.records, first.records)
 
+    @pytest.mark.tools
     def test_a_different_primer_pair_gets_a_different_cache(self):
+        require_tools("cutadapt")
         # A reference cut for V4 is not the reference a V9 run needs; sharing one cache
         # entry between them would hand a run the wrong region without a word.
         with tempfile.TemporaryDirectory() as temp_dir:
@@ -132,7 +141,9 @@ class BuildMarkerReferenceTests(unittest.TestCase):
             v9 = build_marker_reference(source, "18S", ("GTACACACCGCCCGTC", "TGATCCTTCTGCAGGTTCACCTAC"))
             self.assertNotEqual(v4.path, v9.path)
 
+    @pytest.mark.tools
     def test_stale_cache_is_rebuilt_when_the_source_changes(self):
+        require_tools("cutadapt")
         with tempfile.TemporaryDirectory() as temp_dir:
             source = self._silva_like(Path(temp_dir) / "ref.sintax.fasta")
             first = build_marker_reference(source, "18S", (FORWARD, REVERSE))
@@ -146,7 +157,9 @@ class BuildMarkerReferenceTests(unittest.TestCase):
             rebuilt = build_marker_reference(source, "18S", (FORWARD, REVERSE))
             self.assertEqual(rebuilt.records, 3)
 
+    @pytest.mark.tools
     def test_primers_that_match_nothing_fall_back_to_the_lineage_filter(self):
+        require_tools("cutadapt")
         # A primer pair from another marker would otherwise produce a correctly-sized
         # reference that classifies nothing at all.
         with tempfile.TemporaryDirectory() as temp_dir:

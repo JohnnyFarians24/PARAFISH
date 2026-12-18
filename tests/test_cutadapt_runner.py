@@ -8,6 +8,9 @@ import subprocess
 import unittest
 from pathlib import Path
 
+import pytest
+
+from conftest import require_tools
 from core.models import AnalysisMode, Marker, Sample, SamplePaths
 from preprocess import cutadapt_runner as cr
 
@@ -76,8 +79,11 @@ class PassthroughTests(unittest.TestCase):
             cr.cutadapt_available = original
 
 
-@unittest.skipIf(not cr.cutadapt_available(), "cutadapt not installed")
+@pytest.mark.tools
 class RemovalTests(unittest.TestCase):
+    def setUp(self):
+        require_tools("cutadapt")
+
     def test_degenerate_primer_is_removed_from_every_read(self):
         with tempfile.TemporaryDirectory() as d:
             r1 = Path(d) / "r1.fastq.gz"
