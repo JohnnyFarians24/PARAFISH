@@ -1,5 +1,5 @@
 feature_id,feature_type,reads,sample_pct,hit_rank,source,rank,taxon,species,genus,family,identity,coverage,confidence,reliability,subject,evalue,bitscore
-OTU1,OTU,3316,90.04,1,SILVA,species,Gadus_morhua_(Atlantic_cod),Gadus_morhua_(Atlantic_cod),,,,,1.00,high,,,
+OTU1,OTU,3316,90.04,1,SILVA,species,Gadus_morhua,Gadus_morhua,,,,,1.00,high,,,
 OTU1,OTU,3316,90.04,2,PR2,species,Gadus_morhua,Gadus_morhua,Gadus,,,,1.00,high,,,
 OTU2,OTU,187,5.08,1,SILVA,species,Hysterothylacium_reliquens,Hysterothylacium_reliquens,,,,,0.90,moderate,,,
 OTU2,OTU,187,5.08,2,PR2,species,Hysterothylacium_reliquens,Hysterothylacium_reliquens,Hysterothylacium,,,,0.84,low,,,
