@@ -492,6 +492,15 @@ def cmd_taxdump(args) -> int:
     for name in sorted(names):
         for taxid, _ in spine.candidates(name):
             keep.update(node for node, _ in spine.full_path(taxid))
+    # The minimal NCBI SSU package joins the spine by taxid (plan 1.5).
+    ssu_taxonomy = REFS / "ncbi_ssu_mini" / "taxonomy.tsv.gz"
+    if ssu_taxonomy.exists():
+        with _gzip.open(ssu_taxonomy, "rt", encoding="utf-8") as handle:
+            next(handle)
+            for line in handle:
+                taxid = line.rstrip("\n").split("\t")[-1]
+                if taxid.isdigit():
+                    keep.update(node for node, _ in spine.full_path(int(taxid)))
     spine.close()
 
     out = REFS / "taxdump_mini"
@@ -509,13 +518,61 @@ def cmd_taxdump(args) -> int:
     manifest["parts"]["taxdump"] = {
         "source": f"NCBI Taxonomy taxdump ({source.name}), downloaded from https://ftp.ncbi.nlm.nih.gov/pub/taxonomy/",
         "licence": "Public domain (information created by or for the US government; NLM acknowledgment requested): https://www.ncbi.nlm.nih.gov/home/about/policies/",
-        "selection": "every taxon named in a lineage of the minimal SILVA and PR2 references (homonyms included), plus " + ", ".join(TAXDUMP_EXTRA_NAMES) + " for the consensus tests, and all their ancestors",
+        "selection": "every taxon named in a lineage of the minimal SILVA and PR2 references (homonyms included), plus " + ", ".join(TAXDUMP_EXTRA_NAMES) + " for the consensus tests, the taxa of the minimal NCBI SSU package, and all their ancestors",
         "names_looked_up": len(names),
         "taxa": len(keep),
         "outputs": _outputs(written),
     }
     save_manifest(manifest)
     print(f"taxdump: {len(keep)} taxa from {len(names)} names")
+    return 0
+
+
+# Families of the minimal NCBI SSU package (plan 1.5): the digenean and cestode families of
+# the synthetic 18S set and their neighbours. No nematode or fish family: the full NCBI SSU
+# database has neither Hysterothylacium nor Gadus, and the near miss to Anisakis would
+# only make the public run test the absence of a genus.
+PUBLIC_SSU_FAMILIES = ("Derogenidae", "Hemiuridae", "Azygiidae", "Lecithasteridae", "Bothriocephalidae", "Triaenophoridae")
+
+
+def cmd_ssu(args) -> int:
+    """A minimal reference package cut from an NCBI SSU package (scripts/build_reference_package.py)."""
+    import csv as _csv
+    import gzip as _gzip
+
+    sys.path.insert(0, str(ROOT / "scripts"))
+    from build_reference_package import Writer
+
+    from databases.reference_package import load_package, write_manifest
+
+    full = load_package(args.package)
+    with _gzip.open(full.taxonomy, "rt", encoding="utf-8") as handle:
+        rows = {row["id"]: row for row in _csv.DictReader(handle, delimiter="\t") if row["family"] in PUBLIC_SSU_FAMILIES}
+    out = REFS / "ncbi_ssu_mini"
+    writer = Writer(out)
+    for header, sequence in read_fasta(full.sequences):
+        row = rows.get(header.split()[0])
+        if row:
+            writer.add(row["id"], sequence, {rank: row[rank] for rank in ("kingdom", "phylum", "class", "order", "family", "genus", "species")}, row["taxid"])
+    writer.close()
+    write_manifest(
+        out,
+        name="NCBI-SSU-MINI",
+        version=full.version,
+        source=f"{writer.count} sequences of {', '.join(PUBLIC_SSU_FAMILIES)} from {full.source}",
+        licence=full.licence,
+        markers=full.markers,
+        date=full.date,
+    )
+    manifest = load_manifest()
+    manifest["parts"]["ncbi_ssu_mini"] = {
+        "source": full.source,
+        "licence": full.licence,
+        "selection": "every sequence of the families " + ", ".join(PUBLIC_SSU_FAMILIES),
+        "outputs": _outputs([out / "sequences.fasta.gz", out / "taxonomy.tsv.gz", out / "manifest.json"]),
+    }
+    save_manifest(manifest)
+    print(f"OK  {writer.count} sequences -> {out}")
     return 0
 
 
@@ -544,6 +601,10 @@ def main(argv=None) -> int:
     refs.add_argument("--per-family", type=int, default=40)
     refs.add_argument("--seed", type=int, default=SEED)
     refs.set_defaults(func=cmd_refs)
+
+    ssu = sub.add_parser("ssu")
+    ssu.add_argument("--package", required=True, help="a full NCBI SSU reference package")
+    ssu.set_defaults(func=cmd_ssu)
 
     taxdump = sub.add_parser("taxdump")
     taxdump.add_argument("--taxdump", required=True, help="folder with the full names.dmp and nodes.dmp")

@@ -1,0 +1,17 @@
+{
+  "name": "NCBI-SSU-MINI",
+  "version": "2022-12-05",
+  "date": "2022-12-05",
+  "source": "15 sequences of Derogenidae, Hemiuridae, Azygiidae, Lecithasteridae, Bothriocephalidae, Triaenophoridae from NCBI BLAST database SSU_eukaryote_rRNA (Small subunit ribosomal nucleic acid for Eukaryotes; Date: Dec 5, 2022  10:18 AM\tLongest sequence: 2,929 bases), lineages from the NCBI taxdump",
+  "licence": "NCBI: public domain, no restrictions (submitters may claim rights to individual sequences)",
+  "markers": [
+    "18S"
+  ],
+  "primers": {},
+  "sequences": "sequences.fasta.gz",
+  "taxonomy": "taxonomy.tsv.gz",
+  "sha256": {
+    "sequences.fasta.gz": "099124575906d496ae6e3579ca65efc9ad0941bc5debaa0194ba3b1eb3d0398e",
+    "taxonomy.tsv.gz": "a58d2a505174c9bf7e7590875a51ec24af96cc36df0e524a9d6542caf4559030"
+  }
+}
