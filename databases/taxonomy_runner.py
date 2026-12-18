@@ -603,6 +603,10 @@ SINTAX_CONFIDENCE_THRESHOLD = 0.8
 MIN_COVERAGE = 80.0
 
 ASSIGNMENT_COLUMNS = ["feature_id", "source", "rank", "taxon", "identity", "coverage", "confidence", "reliability"]
+# Plan 1.3: the same call in the common spine (NCBI Taxonomy), in columns of their own, so
+# the source's name is never overwritten. Added only when a taxdump is configured.
+SPINE_ASSIGNMENT_COLUMNS = ["spine_taxon", "spine_rank", "spine_taxid", "spine_match"]
+SPINE_MAP_COLUMNS = ["source", "rank", "taxon", "spine_taxid", "spine_taxon", "spine_rank", "spine_match"]
 
 
 def _to_float(value) -> Optional[float]:
@@ -640,8 +644,12 @@ def assignment_reliability(record: Dict[str, str], rank: str) -> str:
 	return "unknown"
 
 
-def _build_assignment_rows(records_by_asv: Dict[str, List[dict]]) -> List[Dict[str, str]]:
-	"""One row per (ASV, source): what it called, how deep, and how much to trust it."""
+def _build_assignment_rows(records_by_asv: Dict[str, List[dict]], with_spine: bool = False) -> List[Dict[str, str]]:
+	"""One row per (ASV, source): what it called, how deep, and how much to trust it.
+
+	``with_spine`` adds the common-spine columns (plan 1.3); without a taxdump the file keeps
+	exactly its previous columns.
+	"""
 	rows: List[Dict[str, str]] = []
 	for asv_id, records in sorted(records_by_asv.items()):
 		for record in records:
@@ -658,6 +666,76 @@ def _build_assignment_rows(records_by_asv: Dict[str, List[dict]]) -> List[Dict[s
 					"reliability": assignment_reliability(record, rank),
 				}
 			)
+			if with_spine:
+				rows[-1].update({column: record.get(column, "") for column in SPINE_ASSIGNMENT_COLUMNS})
+	return rows
+
+
+def _annotate_spine(records_by_asv: Dict[str, List[dict]], spine) -> List[Dict[str, str]]:
+	"""Plan 1.3: translate every source call to the spine; returns the correspondence table.
+
+	Each record gets ``spine_taxid``/``spine_taxon``/``spine_rank``/``spine_match`` and its
+	spine lineage (``spine_lineage``, kingdom = NCBI's domain). An untranslated call keeps
+	its source lineage and says why (``not found``, ``ambiguous``).
+	"""
+	from databases.taxonomy_spine import translate_record
+
+	seen: Dict[tuple, Dict[str, str]] = {}
+	for records in records_by_asv.values():
+		for record in records:
+			rank = deepest_rank(record)
+			if rank == "unassigned":
+				continue
+			translation = translate_record(spine, record)
+			record["spine_taxid"] = str(translation.taxid or "")
+			record["spine_taxon"] = translation.name
+			record["spine_rank"] = _display_rank(_SPINE_RANK_NAMES.get(translation.rank, translation.rank)) if translation.rank else ""
+			record["spine_match"] = translation.method
+			record["spine_lineage"] = translation.lineage
+			key = (record.get("source", ""), rank, _safe_text(record.get(rank)))
+			seen.setdefault(
+				key,
+				{
+					"source": key[0],
+					"rank": _display_rank(rank),
+					"taxon": key[2],
+					"spine_taxid": record["spine_taxid"],
+					"spine_taxon": record["spine_taxon"],
+					"spine_rank": record["spine_rank"],
+					"spine_match": record["spine_match"],
+				},
+			)
+	return [seen[key] for key in sorted(seen)]
+
+
+# NCBI rank names as the tables spell the consensus ranks.
+_SPINE_RANK_NAMES = {"superkingdom": "kingdom", "domain": "kingdom", "class": "class_"}
+
+
+def _translate_to_spine(records_by_asv, taxdump_path: Path, output_dir: Path, log_lines: list, metrics: dict):
+	"""Open (building on first use) the spine for ``taxdump_path`` and annotate the records.
+
+	Returns the correspondence rows, or ``None`` when the spine cannot be used: the run
+	then compares names as written and the log says why.
+	"""
+	from databases.taxonomy_spine import Spine, spine_db_for
+
+	if not taxdump_path.exists():
+		log_lines.append(f"Taxonomy spine: DB_TAXDUMP_PATH points to a missing path ({taxdump_path}); names compared as written.")
+		metrics["spine_error"] = 1.0
+		return None
+	try:
+		spine = Spine(spine_db_for(taxdump_path, cache_dir=output_dir.parent / ".spine_cache"))
+	except Exception as exc:
+		log_lines.append(f"Taxonomy spine: cannot open the NCBI taxdump ({exc}); names compared as written.")
+		metrics["spine_error"] = 1.0
+		return None
+	try:
+		rows = _annotate_spine(records_by_asv, spine)
+	finally:
+		spine.close()
+	translated = sum(1 for row in rows if row["spine_taxid"])
+	log_lines.append(f"Taxonomy spine ({taxdump_path.name}): {translated} of {len(rows)} source names translated to NCBI Taxonomy (spine_map.csv).")
 	return rows
 
 
@@ -675,9 +753,16 @@ def _build_conflict_report(records_by_asv: Dict[str, List[dict]]) -> List[Dict[s
 	for asv_id, records in sorted(records_by_asv.items()):
 		if len(records) < 2:
 			continue
+		# Plan 1.3: when every call of the feature was translated to the common spine, the
+		# sources are compared on it, so a naming difference (Metazoa vs Eukaryota at the top,
+		# Nematozoa vs Nematoda, a synonym) is not a conflict. Otherwise, as written.
+		on_spine = all(record.get("spine_lineage") for record in records)
 		conflict_levels = []
 		for level in ["genus", "family", "order", "class_", "phylum", "kingdom"]:
-			values = {_normalize_taxon_value(_safe_text(record.get(level))).lower() for record in records if _safe_text(record.get(level))}
+			if on_spine:
+				values = {_safe_text(record["spine_lineage"].get(level)).lower() for record in records if record["spine_lineage"].get(level)}
+			else:
+				values = {_normalize_taxon_value(_safe_text(record.get(level))).lower() for record in records if _safe_text(record.get(level))}
 			values = {value for value in values if value}
 			if len(values) > 1:
 				conflict_levels.append(level)
@@ -1493,6 +1578,7 @@ def run_taxonomy_pipeline(
 	marker: str = "",
 	primers: tuple = ("", ""),
 	identity_floor: Optional[dict] = None,
+	taxdump_path: Optional[Path] = None,
 ) -> StepOutput:
 	"""Run all active taxonomy sources for ONE feature set and build its consensus.
 
@@ -1814,6 +1900,15 @@ def run_taxonomy_pipeline(
 		log_path.write_text("\n".join(log_lines) or "No taxonomy sources succeeded.", encoding="utf-8")
 		return StepOutput(step_name="taxonomy", success=False, files=files, log=log_path, metrics=metrics, error_message="No taxonomy source succeeded.")
 
+	assignment_columns = list(ASSIGNMENT_COLUMNS)
+	if taxdump_path is not None:
+		spine_rows = _translate_to_spine(records_by_asv, Path(taxdump_path), output_dir, log_lines, metrics)
+		if spine_rows is not None:
+			spine_map_path = output_dir / "spine_map.csv"
+			_write_csv(spine_map_path, spine_rows, SPINE_MAP_COLUMNS)
+			files["spine_map_csv"] = spine_map_path
+			assignment_columns += SPINE_ASSIGNMENT_COLUMNS
+
 	consensus_rows = [_build_consensus_row(asv_id, records, consensus_method, feature_type) for asv_id, records in sorted(records_by_asv.items())]
 	conflicts = _build_conflict_report(records_by_asv)
 	conflict_columns = ["feature_id", "conflict_levels", "sources"]
@@ -1839,7 +1934,7 @@ def run_taxonomy_pipeline(
 	# Per-source assignments carry the evidence (identity, coverage, confidence,
 	# rank) that the collapsed consensus row throws away.
 	assignments_path = output_dir / "source_assignments.csv"
-	_write_csv(assignments_path, _build_assignment_rows(records_by_asv), ASSIGNMENT_COLUMNS)
+	_write_csv(assignments_path, _build_assignment_rows(records_by_asv, with_spine=assignment_columns != ASSIGNMENT_COLUMNS), assignment_columns)
 	files["source_assignments_csv"] = assignments_path
 	consensus_table = ConsensusTable(consensus_rows, list(CONSENSUS_COLUMNS))
 	consensus_table.to_csv(consensus_path)
