@@ -372,7 +372,9 @@ class GoldenLayoutTests(unittest.TestCase):
             rows = {row["sample"]: row for row in sample_dashboard(root)}
 
         self.assertEqual(clustered, 3683)
-        self.assertEqual(classified, 3503)
+        # 3504 since plan 1.5: OTU4 (1 read) is named Derogenes varicus by the minimal NCBI
+        # SSU package, the digenean the synthetic set spiked in.
+        self.assertEqual(classified, 3504)
         self.assertEqual(rows["syn18s_blank_01"]["richness"], 1)
         self.assertEqual(rows["syn18s_spiked_02"]["richness"], 4)
 

@@ -15,6 +15,7 @@ from databases.ncbi_db import NCBIConfig
 from databases.pr2_db import PR2Config
 from databases.reference_filter import resolve_run_marker
 from databases.silva_db import SILVAConfig, silva_rank_path
+from databases.reference_package import selected_packages
 from databases.taxonomy_runner import run_taxonomy_pipeline
 from preprocess.cutadapt_runner import resolve_primers
 from ui.components.collapsible import details
@@ -1444,6 +1445,7 @@ def register_callbacks(app: Any) -> None:
             primers=resolve_primers(run_config),
             identity_floor=run_config.vsearch_params.get("identity_floor"),
             taxdump_path=getattr(get_db_paths(), "taxdump", None),
+            reference_packages=selected_packages(db_sources, getattr(get_db_paths(), "packages", ())),
 		)
         log_lines.append({"ts": utc_now_iso(), "level": "OK" if taxonomy_result.success else "ERR", "msg": taxonomy_result.error_message or "Taxonomy pipeline completed"})
         try:

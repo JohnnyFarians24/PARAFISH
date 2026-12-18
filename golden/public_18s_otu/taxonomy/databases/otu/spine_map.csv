@@ -1,4 +1,5 @@
 source,rank,taxon,spine_taxid,spine_taxon,spine_rank,spine_match
+NCBI-SSU-MINI,species,Derogenes varicus,73052,Derogenes varicus,species,taxid
 PR2,genus,Hysterothylacium,59255,Hysterothylacium,genus,exact
 PR2,kingdom,Eukaryota,2759,Eukaryota,kingdom,exact
 PR2,species,Gadus_morhua,8049,Gadus morhua,species,exact

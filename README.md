@@ -55,6 +55,14 @@ species, 95% genus, 90% family). The consensus is the deepest rank on which the 
 sources agree, walking down from the top, and its whole lineage is NCBI's lineage of that
 taxon, never a mix of names from different sources.
 
+**Reference packages.** A local reference (the NCBI SSU database, MIDORI2, a lab
+library) is a folder with `sequences.fasta.gz`, `taxonomy.tsv.gz` (`id`, kingdom to
+species, NCBI `taxid`) and a `manifest.json` (name, version, date, source, licence, markers,
+checksums). It is offered only for the markers it declares, BLASTed from a database built
+once and rebuilt only when its checksum changes, and its best hit votes in the consensus
+like any alignment (by taxid on the NCBI spine). Build one with
+`scripts/build_reference_package.py` (`ncbi-blastdb`, `midori2`, `from-tsv`).
+
 **The host, declared.** Each sample can name its host species (Samples table). Features
 whose consensus falls in the host's lineage, down to its class at least, or that match host
 sequences given in Setup (97% identity), are marked as host (`host_features.csv`) and left
@@ -219,6 +227,7 @@ Copy `.env.example` to `.env` and edit it. Every variable is read by `core/confi
 | `DB_SILVA_PATH` | SILVA FASTA (`.fasta` or `.fasta.gz`) |
 | `DB_SILVA_RANKS_PATH` | Optional SILVA rank file (`tax_slv_ssu_<release>.txt[.gz]`) |
 | `DB_TAXDUMP_PATH` | Optional NCBI taxdump (folder with `names.dmp`/`nodes.dmp`, from https://ftp.ncbi.nlm.nih.gov/pub/taxonomy/taxdump.tar.gz). Every source's names are translated to NCBI Taxonomy (`spine_map.csv`, `spine_*` columns of `source_assignments.csv`) and conflicts are judged on that common lineage. Converted once to an SQLite file beside it (about 0.5 GB, 30 s) |
+| `DB_PACKAGES_PATH` | Optional reference packages (folders with a `manifest.json`, or folders of them, separated by `:`). Each package appears in Setup as a source of its own and joins the consensus like NCBI; see *Reference packages* below |
 | `DB_PR2_PATH`, `DB_PR2_TAX_PATH` | PR2 mothur FASTA and taxonomy |
 | `DB_BOLD_PATH` | BOLD working directory |
 | `DB_BLAST_PATH` | Local BLAST database prefix |
@@ -398,7 +407,8 @@ outputs; that diff goes into a pull request of its own.
 - **One run at a time**, with no queue. Runs launched from the command line are marked as
   interrupted when the application starts, although they keep running.
 - **One primer pair per run**, so primer cocktails are only partly supported.
-- **User references searched with BLAST** stay outside the consensus and the taxon tables.
+- **A FASTA uploaded in Setup** is still compared with BLAST outside the consensus; to
+  make a local reference count, build a reference package instead.
 - **Long amplicons:** the OTU branch uses only pairs merged by PEAR, so amplicons too long
   for the reads to overlap are lost.
 - **Species names from SINTAX** can be given at low identity when the true species is

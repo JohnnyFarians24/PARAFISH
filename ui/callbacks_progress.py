@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import threading
 from dataclasses import replace
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -27,6 +28,7 @@ from databases.database_metrics import build_database_metrics
 from databases.host import declared_hosts
 from databases.ncbi_db import NCBIConfig
 from databases.pr2_db import PR2Config
+from databases.reference_package import selected_packages
 from databases.reference_filter import marker_filter_applies, resolve_run_marker
 from databases.silva_db import SILVAConfig, silva_rank_path
 from databases.taxonomy_runner import run_taxonomy_pipeline
@@ -241,6 +243,26 @@ def _recorded_references(run_config, requested_sources, db_paths, ncbi_local: bo
         if snapshot:
             entry["snapshot"] = snapshot
         references.append(entry)
+    # Plan 1.5: reference packages, by their manifest (the declared checksum is the one the
+    # BLAST cache is keyed on and checked against; rehashing a 1 GB MIDORI2 here is not needed).
+    from databases.reference_package import PackageError, load_package, selected_packages
+
+    for folder in selected_packages(requested_sources, getattr(db_paths, "packages", ())):
+        try:
+            package = load_package(folder)
+        except PackageError:
+            continue
+        stat = package.sequences.stat()
+        references.append(
+            {
+                "source": f"pkg:{package.name}",
+                "file": str(package.sequences),
+                "size_bytes": stat.st_size,
+                "mtime": datetime.fromtimestamp(stat.st_mtime, tz=timezone.utc).isoformat(timespec="seconds"),
+                "sha256": package.sha256.get(package.sequences.name, ""),
+                "snapshot": f"{package.label} · {package.date or 'no date'} · {package.source} · licence: {package.licence}",
+            }
+        )
     return references
 
 
@@ -965,6 +987,7 @@ def _run_pipeline_thread(run_config, run_config_data, progress_path):
                         primers=run_primers,
                         identity_floor=run_config.vsearch_params.get("identity_floor"),
                         taxdump_path=getattr(get_db_paths(), "taxdump", None),
+                        reference_packages=selected_packages(db_sources, getattr(get_db_paths(), "packages", ())),
                     )
                     taxonomy_by_set[key] = serialize_step_output(tax_result)
                     any_success = any_success or tax_result.success

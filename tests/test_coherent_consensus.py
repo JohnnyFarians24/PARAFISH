@@ -115,25 +115,36 @@ class IdentityFloorTests(SpineCase):
             ("99.0", "species", "Gadus_morhua"),
             ("96.0", "genus", "Gadus"),
             ("92.0", "family", "Gadidae"),
-            ("80.0", "order", "Gadiformes"),
         ):
             records = self.translated(self.record("NCBI", {"species": "Gadus morhua"}, similarity=identity, coverage="100"))
             result = coherent_consensus(records, "lca", {"species": 97, "genus": 95, "family": 90})
             self.assertEqual((result.rank, result.lineage[rank]), (rank, name), identity)
+
+    def test_below_the_family_floor_an_alignment_does_not_vote(self):
+        """The public set's cod OTU and a 78% hit to a digenean of the NCBI SSU package (plan 1.5)."""
+        records = self.translated(
+            self.record("SILVA", {"kingdom": "Eukaryota", "genus": "Gadus", "species": "Gadus_morhua"}, confidence="1.00"),
+            self.record("PR2", {"kingdom": "Eukaryota", "genus": "Gadus", "species": "Gadus_morhua"}, confidence="1.00"),
+            self.record("NCBI-SSU", {"species": "Derogenes varicus"}, similarity="77.97", coverage="58"),
+        )
+        result = coherent_consensus(records, "lca", {"species": 97, "genus": 95, "family": 90})
+        self.assertEqual((result.lineage.get("species"), result.support_label), ("Gadus_morhua", "2/2"))
+        alone = coherent_consensus(records[2:], "lca", {"species": 97, "genus": 95, "family": 90})
+        self.assertEqual(alone.rank, "unassigned")
 
     def test_floors_disabled_keep_the_alignment_whole(self):
         records = self.translated(self.record("NCBI", {"species": "Gadus morhua"}, similarity="80.0"))
         self.assertEqual(coherent_consensus(records, "lca", {}).rank, "species")
 
     def test_a_weak_hit_does_not_veto_a_strong_agreement(self):
-        """An 88% BLAST hit to another genus votes at the order only: no conflict at the genus."""
+        """An 88% BLAST hit to another genus is below the family floor: it does not vote."""
         records = self.translated(
             self.record("SILVA", {"kingdom": "Eukaryota", "genus": "Gadus", "species": "Gadus_morhua"}, confidence="1.00"),
             self.record("NCBI", {"species": "Micromesistius poutassou"}, similarity="88.0"),
         )
         result = coherent_consensus(records, "lca", {"species": 97, "genus": 95, "family": 90})
         self.assertEqual(result.lineage.get("species"), "Gadus_morhua")
-        self.assertEqual(result.support_label, "1/2")
+        self.assertEqual(result.support_label, "1/1")
 
 
 class SpinePropertyTests(SpineCase):

@@ -156,7 +156,7 @@
     "taxdump": {
       "source": "NCBI Taxonomy taxdump (taxdump), downloaded from https://ftp.ncbi.nlm.nih.gov/pub/taxonomy/",
       "licence": "Public domain (information created by or for the US government; NLM acknowledgment requested): https://www.ncbi.nlm.nih.gov/home/about/policies/",
-      "selection": "every taxon named in a lineage of the minimal SILVA and PR2 references (homonyms included), plus Micromesistius poutassou, Sus scrofa, Homo sapiens for the consensus tests, and all their ancestors",
+      "selection": "every taxon named in a lineage of the minimal SILVA and PR2 references (homonyms included), plus Micromesistius poutassou, Sus scrofa, Homo sapiens for the consensus tests, the taxa of the minimal NCBI SSU package, and all their ancestors",
       "names_looked_up": 308,
       "taxa": 865,
       "outputs": {
@@ -167,6 +167,25 @@
         "tests/data/public/references/taxdump_mini/names.dmp": {
           "sha256": "d2d9864652f4346ae3ce5cbf092fd9db5edec9006315af3bc74bc5e6d7c8ad4b",
           "bytes": 99252
+        }
+      }
+    },
+    "ncbi_ssu_mini": {
+      "source": "NCBI BLAST database SSU_eukaryote_rRNA (Small subunit ribosomal nucleic acid for Eukaryotes; Date: Dec 5, 2022  10:18 AM\tLongest sequence: 2,929 bases), lineages from the NCBI taxdump",
+      "licence": "NCBI: public domain, no restrictions (submitters may claim rights to individual sequences)",
+      "selection": "every sequence of the families Derogenidae, Hemiuridae, Azygiidae, Lecithasteridae, Bothriocephalidae, Triaenophoridae",
+      "outputs": {
+        "tests/data/public/references/ncbi_ssu_mini/sequences.fasta.gz": {
+          "sha256": "099124575906d496ae6e3579ca65efc9ad0941bc5debaa0194ba3b1eb3d0398e",
+          "bytes": 3929
+        },
+        "tests/data/public/references/ncbi_ssu_mini/taxonomy.tsv.gz": {
+          "sha256": "a58d2a505174c9bf7e7590875a51ec24af96cc36df0e524a9d6542caf4559030",
+          "bytes": 561
+        },
+        "tests/data/public/references/ncbi_ssu_mini/manifest.json": {
+          "sha256": "cebe4866b58becf67b5be728f8fe6e0fe32009a7a1b59ceb3ebbd83ec100d0cf",
+          "bytes": 817
         }
       }
     }

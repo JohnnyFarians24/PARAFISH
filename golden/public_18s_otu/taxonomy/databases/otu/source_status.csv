@@ -1,3 +1,4 @@
 source,status,detail
 SILVA,ok,4/4 features with taxonomy · 4 sequences classified · reference filtered to 18S: 0 MB (215 sequences) from 1 MB (333) — cut to the primers CCAGCASCYGCG…/ACTTTCGTTCTT… (215 of 333) · declared ranks from tax_slv_ssu_mini.txt.gz
 PR2,ok,4/4 features with taxonomy · 4 sequences classified · reference filtered to 18S: 0 MB (9 sequences) from 0 MB (15) — cut to the primers CCAGCASCYGCG…/ACTTTCGTTCTT… (9 of 15)
+NCBI-SSU-MINI,ok,2/4 features with taxonomy · NCBI-SSU-MINI 2022-12-05 · 2 features with a BLAST hit

@@ -1,5 +1,44 @@
 # DEVLOG
 
+## 2026-12-18 — Plan task 1.5 (without BOLD): reference packages as consensus sources
+
+**Format** (`databases/reference_package.py`). A folder with `sequences.fasta[.gz]`,
+`taxonomy.tsv[.gz]` (`id`, kingdom..species, `taxid`) and `manifest.json` (name, version,
+date, source, licence, markers, optional primers, sha256 per file). Names of the built-in
+sources are refused. `DB_PACKAGES_PATH` (folders, `:`-separated) is scanned; each package is
+a Setup option (`pkg:<name>` in `db_sources`). A package whose markers do not include the
+run's is `not_applicable`, as SILVA/PR2/BOLD. Its BLAST database is built into
+`.parafish_cache/blastdb.<sha12>` after checking the sequences' checksum against the
+manifest, removed when the checksum changes, and refused when the file changed behind the
+manifest. blastn megablast, one HSP per reference, at least 50% query coverage (a 98% match
+over 15% of an OTU was a conserved stretch). The best hit per feature is an alignment record
+(identity floors apply) carrying the reference's taxid; `translate_record` now joins the
+spine by taxid when the taxdump knows it (placeholder names and calls deeper than their
+names fall back to the name).
+
+**Consensus changes found on the way.** (1) Below the family floor an alignment no longer
+votes at all: a 78% hit over 58% of the cod OTU, to a digenean of the package, put the host
+under Platyhelminthes and vetoed SILVA and PR2's 2/2 species. (2) Best_Identity /
+Best_Source / Reliability cite the best alignment among the sources that support the
+consensus, not any hit. (3) The spine SQLite gets an index on names(taxid) (format v2, the
+v1 file is removed): lineage lookups scanned 6 M rows, so a package of 8,784 sequences took
+over 10 minutes to build; now 27 s.
+
+**Builders** (`scripts/build_reference_package.py`): `ncbi-blastdb` (any NCBI BLAST database
++ taxdump: SSU_eukaryote_rRNA of 2022-12-05 gives 8,784 sequences, 1 taxid unknown to the
+taxdump), `midori2` (BLAST-format headers `ACC###root_1;Name_taxid;...`: written from the
+documented format, not yet run on a real MIDORI2 file because www.reference-midori.info is
+not reachable from here), `from-tsv` (any FASTA + table), `bold` (waits for #68).
+
+**Public set.** `ncbi_ssu_mini`: the 15 sequences of six digenean/cestode families of the
+NCBI SSU database (no Hysterothylacium or Gadus there). The public 18S run uses it with SILVA
+and PR2: OTU4, the single digenean read SILVA left at Azygiida, is now Derogenes varicus
+(97.8%, the species the set spiked in), flagged 1/3; the cod OTU keeps 2/2 with its 78%
+package hit listed in the hits table and the conflict report only.
+
+**Pending in #23.** BOLD package (#68); MIDORI2 on a real file; E1 (5 MiCOI samples) with
+a COI package showing composition; the Guadiana fish comparison (47/50, 55/63).
+
 ## 2026-12-18 — Plan task 1.6: the declared host, marked and set apart
 
 **What.** `Sample.host` (Samples table, "Host" column; kept through the store, trimming and
