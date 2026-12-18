@@ -204,7 +204,7 @@ def _recorded_references(run_config, requested_sources, db_paths, ncbi_local: bo
     that never opens SILVA has no business hashing 800 MB of it. Remote sources (NCBI nt,
     BOLD) have no file to fingerprint; their settings are under ``parameters.databases``.
     """
-    from core.export import reference_fingerprint
+    from core.export import bold_snapshot_name, reference_fingerprint
 
     if not (run_config.enabled_stages or {}).get("databases", True):
         return []
@@ -230,7 +230,11 @@ def _recorded_references(run_config, requested_sources, db_paths, ncbi_local: bo
         # the Databases stage itself drops silently when the file is absent.
         if source != "ncbi_local" and not Path(path).exists():
             continue
-        references.append({"source": source, **reference_fingerprint(path)})
+        entry = {"source": source, **reference_fingerprint(path)}
+        snapshot = bold_snapshot_name(path)
+        if snapshot:
+            entry["snapshot"] = snapshot
+        references.append(entry)
     return references
 
 

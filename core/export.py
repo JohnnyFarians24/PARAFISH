@@ -6,6 +6,7 @@ import hashlib
 import io
 import json
 import os
+import re
 import subprocess
 import zipfile
 from datetime import datetime, timezone
@@ -227,6 +228,22 @@ def reference_fingerprint(path) -> dict:
     return result
 
 
+# BOLD publishes its public data as dated snapshots, and BOLDcurator keeps the name
+# (e.g. "BOLD_Public.03-Jul-2026.parquet"). The sha256 identifies the file exactly; the
+# snapshot name says which BOLD release it came from, which the hash alone cannot.
+_BOLD_SNAPSHOT = re.compile(r"BOLD_Public\.\d{1,2}-[A-Za-z]{3}-\d{4}")
+
+
+def bold_snapshot_name(path) -> str | None:
+    """The BOLD snapshot named in a reference's file name or folder, or ``None``."""
+    path = Path(path)
+    for part in (path.name, path.parent.name):
+        match = _BOLD_SNAPSHOT.search(part or "")
+        if match:
+            return match.group(0)
+    return None
+
+
 def _flatten_parameters(value, prefix: str = "") -> list:
     """``{"tree": {"seed": 42}}`` -> ``[("tree.seed", 42)]`` — one line per setting."""
     if isinstance(value, dict):
@@ -262,6 +279,8 @@ def _recorded_provenance_lines(config: dict) -> list:
             lines.append(f"           size   : {entry.get('size_bytes', '—')} bytes")
             lines.append(f"           mtime  : {entry.get('mtime', '—')}")
             lines.append(f"           sha256 : {entry.get('sha256', '—')}")
+            if entry.get("snapshot"):
+                lines.append(f"           snapshot: {entry['snapshot']}")
 
     parameters = config.get("parameters")
     if isinstance(parameters, dict) and parameters:

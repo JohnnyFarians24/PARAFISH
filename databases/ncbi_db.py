@@ -341,6 +341,88 @@ def _xml_to_rows(xml_text: str, config: NCBIConfig) -> list[dict]:
 	return rows
 
 
+# ── Which state of the database a search ran against ─────────────────────
+#
+# A remote search goes to whatever core_nt NCBI serves that day, and NCBI rebuilds it
+# continually; a local database is whatever was downloaded. The run record named neither
+# (thesis 4.7.1), so two runs a month apart could differ for a reason no file showed.
+# Each search now writes ncbi_search.json beside its results with what the database says
+# about itself. The URL API's XML carries the database name, the BLAST version and the
+# number of sequences and letters searched, but no release date: the time of the search is
+# recorded instead, and the counts identify the release. A local database answers
+# ``blastdbcmd -info``, which does give its date.
+
+SEARCH_INFO_FILE = "ncbi_search.json"
+
+
+def _utc_now() -> str:
+	from datetime import datetime, timezone
+
+	return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _xml_database_info(xml_text: str) -> dict:
+	"""Database name, BLAST version and size, as the URL API reports them."""
+	from io import StringIO
+
+	from Bio.Blast import NCBIXML
+
+	# Parsed to the end: abandoning the parser after the first record leaves it mid-document.
+	records = list(NCBIXML.parse(StringIO(xml_text or "")))
+	for record in records[:1]:
+		return {
+			"database": str(record.database or "").strip(),
+			"blast_version": f"{record.application or ''} {record.version or ''}".strip(),
+			"db_sequences": int(record.num_sequences_in_database) if record.num_sequences_in_database else None,
+			"db_letters": int(record.num_letters_in_database) if record.num_letters_in_database else None,
+		}
+	return {}
+
+
+def _blastdbcmd_path() -> Optional[str]:
+	"""blastdbcmd from the same BLAST+ installation as blastn, else from $PATH."""
+	resolved = shutil.which(BLASTN_PATH) or (BLASTN_PATH if Path(BLASTN_PATH).is_file() else None)
+	if resolved:
+		sibling = Path(resolved).with_name("blastdbcmd")
+		if sibling.is_file():
+			return str(sibling)
+	return shutil.which("blastdbcmd")
+
+
+def _local_database_info(db_path, env: Optional[dict] = None) -> dict:
+	"""``blastdbcmd -info`` of a local database: title, date, sequences, letters. Never raises."""
+	binary = _blastdbcmd_path()
+	if not binary:
+		return {"blastdbcmd": "not installed"}
+	try:
+		completed = subprocess.run([binary, "-info", "-db", str(db_path)], capture_output=True, text=True, timeout=60, env=env)
+	except Exception as exc:
+		return {"blastdbcmd": f"failed: {exc}"}
+	text = f"{completed.stdout or ''}\n{completed.stderr or ''}"
+	info: dict = {}
+	title = re.search(r"^Database:\s*(.+)$", text, re.MULTILINE)
+	counts = re.search(r"([\d,]+)\s+sequences;\s*([\d,]+)\s+total", text)
+	date = re.search(r"^Date:\s*(.+?)(?:\t|\s{2,}Longest|$)", text, re.MULTILINE)
+	if title:
+		info["title"] = title.group(1).strip()
+	if counts:
+		info["db_sequences"] = int(counts.group(1).replace(",", ""))
+		info["db_letters"] = int(counts.group(2).replace(",", ""))
+	if date:
+		info["date"] = date.group(1).strip()
+	if not info:
+		info["blastdbcmd"] = f"no information (exit {completed.returncode})"
+	return info
+
+
+def _write_search_info(output_dir: Path, info: dict) -> Path:
+	import json
+
+	path = output_dir / SEARCH_INFO_FILE
+	path.write_text(json.dumps(info, indent=2), encoding="utf-8")
+	return path
+
+
 def _run_remote_urlapi(fasta_path: Path, config: NCBIConfig, result_path: Path, nohit_path: Path, log_path: Path) -> StepOutput:
 	"""Remote search through the BLAST URL API, written in blastn's tabular format.
 
@@ -358,6 +440,7 @@ def _run_remote_urlapi(fasta_path: Path, config: NCBIConfig, result_path: Path, 
 	fields = config.outfmt.split()[1:]
 	deadline = time.monotonic() + config.effective_timeout()
 	rows: list[dict] = []
+	batches_info: list[dict] = []
 	for start in range(0, len(records), NCBI_REMOTE_BATCH):
 		batch = records[start : start + NCBI_REMOTE_BATCH]
 		if start:
@@ -391,7 +474,19 @@ def _run_remote_urlapi(fasta_path: Path, config: NCBIConfig, result_path: Path, 
 			)
 			return StepOutput(step_name="blast", success=False, files={}, log=log_path, error_message=detail)
 		batch_rows = _xml_to_rows(xml_text or "", config)
-		log_lines.append(f"{label}: {len(batch_rows)} hits")
+		try:
+			database_info = _xml_database_info(xml_text or "")
+		except Exception:
+			database_info = {}
+		batches_info.append({"batch": start // NCBI_REMOTE_BATCH + 1, "searched_at": _utc_now(), **database_info})
+		log_lines.append(
+			f"{label}: {len(batch_rows)} hits"
+			+ (
+				f" (db {database_info.get('database')}: {database_info.get('db_sequences')} sequences, "
+				f"{database_info.get('db_letters')} letters; {database_info.get('blast_version')})"
+				if database_info else ""
+			)
+		)
 		rows.extend(batch_rows)
 
 	taxids = _accession_taxids([row["accession"] for row in rows if row["accession"]])
@@ -410,10 +505,13 @@ def _run_remote_urlapi(fasta_path: Path, config: NCBIConfig, result_path: Path, 
 			handle.write("\t".join(str(row.get(field, "")) for field in fields) + "\n")
 	log_path.write_text("\n".join(log_lines), encoding="utf-8")
 	_write_no_hit_list(fasta_path, result_path, nohit_path)
+	info_path = _write_search_info(
+		result_path.parent, {"route": "urlapi", "database": str(config.remote_db), "batches": batches_info}
+	)
 	return StepOutput(
 		step_name="blast",
 		success=True,
-		files={"blast_tsv": result_path, "blast_no_hit": nohit_path, "log": log_path},
+		files={"blast_tsv": result_path, "blast_no_hit": nohit_path, "log": log_path, "ncbi_search_info": info_path},
 		metrics={"hit_count": float(len(rows))},
 	)
 
@@ -547,6 +645,17 @@ def run_blast(fasta_path: Path, config: NCBIConfig, output_dir: Path) -> StepOut
 	if not result_path.exists():
 		result_path.write_text("", encoding="utf-8")
 	_write_no_hit_list(fasta_path, result_path, nohit_path)
+	if config.use_remote:
+		# blastn -remote prints nothing about the database it searched.
+		search_info = {"route": "blastn-remote", "database": str(config.remote_db), "searched_at": _utc_now()}
+	else:
+		search_info = {
+			"route": "local",
+			"database": str(config.local_db_path),
+			"searched_at": _utc_now(),
+			**_local_database_info(config.local_db_path, env),
+		}
+	info_path = _write_search_info(output_dir, search_info)
 	hit_count = 0.0
 	if result_path.exists() and result_path.stat().st_size > 0:
 		with result_path.open("r", encoding="utf-8", errors="replace") as handle:
@@ -556,7 +665,7 @@ def run_blast(fasta_path: Path, config: NCBIConfig, output_dir: Path) -> StepOut
 	return StepOutput(
 		step_name="blast",
 		success=True,
-		files={"blast_tsv": result_path, "blast_no_hit": nohit_path, "log": log_path},
+		files={"blast_tsv": result_path, "blast_no_hit": nohit_path, "log": log_path, "ncbi_search_info": info_path},
 		metrics={"hit_count": hit_count},
 	)
 
