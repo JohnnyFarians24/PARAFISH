@@ -34,7 +34,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Dict, Iterable, List, Optional, Tuple
 
-SPINE_FORMAT_VERSION = "v1"
+SPINE_FORMAT_VERSION = "v2"
 
 # The consensus ranks, and the NCBI ranks that fill them. NCBI calls the top level
 # "superkingdom" in older dumps and "domain" since 2024/2025.
@@ -134,6 +134,9 @@ def build_spine_db(source: Path, sqlite_path: Path) -> Path:
         except (FileNotFoundError, KeyError):
             pass
         connection.execute("CREATE INDEX names_key ON names (key)")
+        # v2: lineages look scientific names up by taxid; without this index each lookup
+        # scanned 6 M rows (a package of 8,784 sequences took more than 10 minutes).
+        connection.execute("CREATE INDEX names_taxid ON names (taxid, class)")
         connection.execute("INSERT INTO meta VALUES ('format', ?)", (SPINE_FORMAT_VERSION,))
         connection.execute("INSERT INTO meta VALUES ('source', ?)", (source.name,))
         connection.commit()
@@ -156,9 +159,15 @@ def spine_db_for(source: Path, cache_dir: Optional[Path] = None) -> Path:
     last_error: Optional[Exception] = None
     for candidate in candidates:
         try:
-            return build_spine_db(source, candidate)
+            built = build_spine_db(source, candidate)
         except OSError as exc:  # a read-only mount: try the next place
             last_error = exc
+            continue
+        # Our own caches of earlier formats or taxdumps, half a gigabyte each.
+        for stale in candidate.parent.glob(f"{source.name.split('.')[0]}.spine.*.sqlite"):
+            if stale != built:
+                stale.unlink(missing_ok=True)
+        return built
     raise last_error or OSError(f"cannot build the taxonomy spine for {source}")
 
 
@@ -261,6 +270,29 @@ class Spine:
         return None, "ambiguous"
 
 
+def _taxid_translation(spine: Spine, value, deepest: str) -> Optional[Translation]:
+    """The spine translation of a call's taxid, or ``None`` to fall back to its names.
+
+    The taxid never makes a call deeper than its own names: an "uncultured Gadus sp."
+    whose species name was dropped as a placeholder keeps its genus, not the placeholder.
+    """
+    from core.utils import is_placeholder_name
+
+    text = str(value or "").strip()
+    if not text.isdigit():
+        return None
+    taxid = spine._current(int(text))
+    if not spine.rank(taxid) or is_placeholder_name(spine.scientific_name(taxid)):
+        return None
+    lineage = spine.lineage(taxid)
+    if not lineage or deepest not in lineage:
+        return None
+    cut = SPINE_RANKS.index(deepest)
+    if any(SPINE_RANKS.index(rank) > cut for rank in lineage):
+        return None
+    return Translation(taxid, "taxid", lineage, spine.rank(taxid), spine.scientific_name(taxid))
+
+
 def translate_record(spine: Spine, record: Dict[str, str]) -> Translation:
     """Translate one source call (deepest named rank first) to the spine."""
     ranks = [rank for rank in SPINE_RANKS if str(record.get(rank, "") or "").strip()]
@@ -269,6 +301,11 @@ def translate_record(spine: Spine, record: Dict[str, str]) -> Translation:
     deepest = ranks[-1]
     hints = [record.get(rank, "") for rank in ranks[:-1]]
     name = str(record[deepest]).strip()
+    # A call that carries its NCBI taxid (a reference package, plan 1.5) joins the spine by
+    # it, merged taxids followed, when the taxdump knows it: no name to misread.
+    by_taxid = _taxid_translation(spine, record.get("taxid"), deepest)
+    if by_taxid is not None:
+        return by_taxid
     taxid, method = spine.resolve(name, hints)
     if taxid is None and deepest == "species":
         genus = record.get("genus") or name.replace("_", " ").split(" ")[0]

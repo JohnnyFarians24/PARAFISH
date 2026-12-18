@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import re
 import shutil
 import warnings as _warnings
 from dataclasses import dataclass
@@ -71,6 +72,9 @@ class DBPaths:
 	# taxonomic spine (databases.taxonomy_spine, plan 1.3). Opt-in: unset, names from
 	# different references are compared as written, exactly as before.
 	taxdump: Optional[Path] = None
+	# Reference packages (plan 1.5): folders with a manifest.json, or folders of such
+	# folders, separated by ":" (or ";"). Each package found is offered in Setup.
+	packages: tuple = ()
 
 
 @dataclass(frozen=True)
@@ -207,6 +211,7 @@ def get_db_paths() -> DBPaths:
 		pr2_tax=_resolve_pr2_tax(pr2),
 		silva_ranks=_path_or_none(os.getenv("DB_SILVA_RANKS_PATH", "")),
 		taxdump=_path_or_none(os.getenv("DB_TAXDUMP_PATH", "")),
+		packages=tuple(Path(part).expanduser() for part in re.split(r"[;:]", os.getenv("DB_PACKAGES_PATH", "")) if part.strip()),
 	)
 
 

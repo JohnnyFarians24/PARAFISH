@@ -309,6 +309,7 @@ def _databases_card():
                             {"label": " PR2 — protists & eukaryotes", "value": "pr2"},
                             {"label": " BOLD — animals (COI barcodes)", "value": "bold"},
                             {"label": " NCBI — GenBank nucleotide", "value": "ncbi"},
+                            *_package_options(),
                         ],
                         value=["silva", "pr2", "bold"],
                         className="checkbox-group source-checklist",
@@ -456,6 +457,21 @@ def _databases_card():
         className="card",
         style={"marginBottom": "12px"},
     )
+
+
+def _package_options() -> list:
+    """Plan 1.5: one option per reference package found in DB_PACKAGES_PATH."""
+    from core.config import get_db_paths
+    from databases.reference_package import PackageError, discover_packages, load_package, package_source_key
+
+    options = []
+    for name, path in sorted(discover_packages(get_db_paths().packages).items()):
+        try:
+            package = load_package(path)
+        except PackageError:
+            continue
+        options.append({"label": f" {package.label} — {'/'.join(package.markers)} (local package)", "value": package_source_key(name)})
+    return options
 
 
 def _phylo_card():

@@ -60,7 +60,8 @@ PUBLIC_INPUTS = {
     "18s": {
         "marker": "18S",
         "primer_preset": "18S_V4_TAReuk",
-        "db_sources": ["silva", "pr2"],
+        # Plan 1.5: the minimal NCBI SSU reference package joins SILVA and PR2.
+        "db_sources": ["silva", "pr2", "pkg:NCBI-SSU-MINI"],
         # Plan 1.6: the spiked sample carries the cod host (scripts/build_test_data.py).
         "hosts": {"syn18s_spiked_02": "Gadus morhua"},
         "samples": {
@@ -83,6 +84,7 @@ PUBLIC_ENV = {
     "DB_PR2_PATH": PUBLIC_REFS / "pr2_mini_mothur.fasta.gz",
     "DB_PR2_TAX_PATH": PUBLIC_REFS / "pr2_mini_mothur.tax.gz",
     "DB_TAXDUMP_PATH": PUBLIC_REFS / "taxdump_mini",
+    "DB_PACKAGES_PATH": PUBLIC_REFS / "ncbi_ssu_mini",
 }
 
 
@@ -172,7 +174,7 @@ def main() -> int:
         hosts = spec.get("hosts", {})
         # Only the public references, whatever .env says: the run must not depend on
         # files outside the repository.
-        db_sources = [source for source in db_sources if source in spec["db_sources"]]
+        db_sources = [source for source in spec["db_sources"] if source in db_sources or source.startswith("pkg:")]
         label = f"PUBLIC {args.public}"
         feature_set = "otu" if args.method == "vsearch" else "asv"
         default_out = ROOT / f"runs/_public_{args.public}_{feature_set}/current"

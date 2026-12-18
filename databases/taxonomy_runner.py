@@ -438,7 +438,11 @@ def _build_consensus_row(
 	consensus_rank = deepest_rank(
 		{level: consensus.get(level, "") for level in TAXONOMY_LEVELS}
 	)
-	best = best_alignment_record(records)
+	# Plan 1.5: the evidence cited is the best alignment among the sources that support the
+	# consensus, not a hit that did not vote or voted against it (a 78% hit to a digenean
+	# was graded as the evidence of a cod OTU that SILVA and PR2 named 2/2).
+	supporting = [record for record in records if str(record.get("source") or "").strip().upper() in set(result.sources)]
+	best = best_alignment_record(supporting)
 	if best is not None:
 		row["Best_Identity"] = _round2(best.get("similarity"))
 		row["Best_Coverage"] = _round2(best.get("coverage"))
@@ -1523,6 +1527,46 @@ def _collect_source_records(source: str, table_path: Optional[Path]) -> Dict[str
 	return rows_by_asv
 
 
+def _run_reference_package(package_path: Path, fasta_path, output_dir, marker, threads, log_lines, metrics, source_status, merge_rows) -> None:
+	"""One reference package (plan 1.5): applicability, BLAST, records into the consensus."""
+	from databases.reference_package import PackageError, load_package, package_hits, run_package_blast
+
+	try:
+		package = load_package(package_path)
+	except PackageError as exc:
+		log_lines.append(f"Reference package {package_path}: {exc}")
+		source_status.append({"source": package_path.name, "status": "failed", "detail": str(exc)[:200]})
+		return
+	if not package.applies_to(marker):
+		detail = (
+			f"{package.label} indexes {'/'.join(package.markers)}; this run is {str(marker).strip().upper()} — "
+			"the source was skipped without being loaded"
+		)
+		log_lines.append(detail)
+		metrics[f"{package.name.lower()}_not_applicable"] = 1.0
+		source_status.append({"source": package.name, "status": "not_applicable", "detail": detail})
+		return
+	try:
+		table = run_package_blast(fasta_path, package, Path(output_dir) / "packages" / package.name.lower(), threads=threads)
+		best, hits = package_hits(table, package, _normalize_source_row)
+	except (PackageError, OSError) as exc:
+		metrics[f"{package.name.lower()}_error"] = 1.0
+		log_lines.append(f"{package.label}: {exc}")
+		source_status.append({"source": package.name, "status": "failed", "detail": str(exc)[:200]})
+		return
+	merge_rows(best, hits)
+	log_lines.append(f"{package.label}: {len(best)} features with a BLAST hit ({package.licence})")
+	source_status.append(
+		{
+			"source": package.name,
+			"status": "ok" if best else "no_hits",
+			"detail": f"{package.label} · {len(best)} features with a BLAST hit",
+			"key": package.name,
+			"raw": table,
+		}
+	)
+
+
 def run_taxonomy_pipeline(
 	fasta_path: Path,
 	output_dir: Path,
@@ -1541,6 +1585,7 @@ def run_taxonomy_pipeline(
 	primers: tuple = ("", ""),
 	identity_floor: Optional[dict] = None,
 	taxdump_path: Optional[Path] = None,
+	reference_packages: Optional[List[Path]] = None,
 ) -> StepOutput:
 	"""Run all active taxonomy sources for ONE feature set and build its consensus.
 
@@ -1841,6 +1886,11 @@ def run_taxonomy_pipeline(
 			lowered = message.lower()
 			status = "skipped" if ("credenciais" in lowered or "credentials" in lowered or "ignorado" in lowered) else "failed"
 			source_status.append({"source": "BOLD", "status": status, "detail": message[:160]})
+
+	# Plan 1.5: reference packages (local BOLD, MIDORI2, NCBI SSU, lab libraries) are
+	# BLASTed and join the consensus as alignment sources, like NCBI.
+	for package_path in reference_packages or []:
+		_run_reference_package(Path(package_path), fasta_path, output_dir, marker, threads, log_lines, metrics, source_status, _merge_rows)
 
 	# Persist a per-source status report so the UI can show, colour-coded, exactly
 	# which reference databases ran, which found nothing, and which failed (e.g.

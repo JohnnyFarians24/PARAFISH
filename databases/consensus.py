@@ -13,7 +13,7 @@ source had there. Two flaws followed (thesis 4.4.5):
 Here every source call becomes a *vote*: its lineage, in the common NCBI spine when every
 call of the feature was translated to it (plan 1.3), otherwise as the source wrote it. An
 alignment-based call votes only at the ranks whose identity floor it meets (plan 1.2: 97%
-species, 95% genus, 90% family); SINTAX calls were already moved up to the ranks their
+species, 95% genus, 90% family), and not at all below the family floor; SINTAX calls were already moved up to the ranks their
 identity supports before they got here. The ranks are then walked from the top down, and
 the walk stops at the first rank where the votes that name one disagree. The lineage of the
 agreed taxon is taken whole from a vote that names it, so on the spine it is NCBI's own
@@ -134,6 +134,12 @@ def build_votes(records: List[dict], floor: Optional[Dict[str, float]] = None) -
                     cut = TAXONOMY_LEVELS.index(level)
                     floored = [rank for rank in TAXONOMY_LEVELS[cut:] if rank in labels]
                     labels = {rank: name for rank, name in labels.items() if TAXONOMY_LEVELS.index(rank) < cut}
+                    if level == FLOOR_LEVELS[0]:
+                        # Below the family floor an alignment is not evidence for the ranks
+                        # above either: a 78% hit over 58% of a cod OTU, to a digenean of
+                        # the NCBI SSU package, put the host under Platyhelminthes and
+                        # vetoed the 2/2 species call of SILVA and PR2. It does not vote.
+                        labels = {}
                     break
         if not labels:
             continue
