@@ -1,5 +1,40 @@
 # DEVLOG
 
+## 2026-12-18 — Plan task 1.4: species names cleaned before they reach a reference; the rank file is warned about
+
+**What changed.** The SILVA conversion now (a) removes the common name SILVA appends to an
+organism ("Gadus morhua (Atlantic cod)" -> "Gadus morhua"; 7,138 of the 510,495 NR99 records
+carry one), and (b) drops the species rank of an environmental name and keeps the lineage
+above it (298,703 NR99 records are named that way). PR2 and SINTAX-format user references
+follow the same rule (the user's file is never touched: the run classifies against a
+cleaned copy in its own folder). `SINTAX_FORMAT_VERSION` v4 -> v5, so every cached reference
+is rebuilt. The Setup preflight warns when SILVA is selected without its rank file, or with
+`DB_SILVA_RANKS_PATH` pointing to a missing file. The placeholder word list now has one
+definition (core.utils), which databases.ncbi_lineage re-exports.
+
+**FR874430, measured.** It is the only teleost record in SILVA 138.2 NR99 with an
+environmental name ("uncultured marine picoeukaryote", lineage down to Teleostei), the record
+the thesis blames for the host at the domain. Added to the public minimal reference by
+accession. After the change it enters the reduced SINTAX reference as
+`d:Eukaryota,p:Vertebrata,c:Actinopterygii`, no species. **What I could NOT show here:** the
+thesis failure itself. The synthetic host is a verbatim *G. morhua* amplicon, and with or
+without the rank file, with or without FR874430, it is called *G. morhua* at confidence 1.00;
+the record never competes. The plan's acceptance check, the host OTU of the 141 samples below
+the domain, needs those data on the server.
+
+**Public golden re-frozen, one commit of its own, every changed line reviewed:** the host
+species loses "_(Atlantic_cod)" in consensus, hits, summary, source assignments, the phyloseq
+tax table, the species table and the MAFFT header map; the species table merges the host row
+with OTU4's (now both "Gadus_morhua", 1,467 + 1 reads); BIOM checksums follow. source_status
+says 215 of 333 SILVA sequences after the primer cut instead of 216 of 332: FR874430 is now
+taken by accession, so it no longer uses a slot of the seeded Teleostei sample, which shifted
+which 40 relatives were drawn. No count, OTU or ASV changed.
+
+**Evidence for task 1.1, from the same diff:** OTU4, the single merged digenean read, has the
+consensus lineage `Platyhelminthes;Trematoda;Azygiida;;Gadus;Gadus_morhua`: a fish genus and
+species under a flatworm class, the incoherent LCA the plan describes (genus and species
+copied from one source, the ranks above from another).
+
 ## 2026-12-18 — Plan task 0.4: a public test set, and a regression that re-runs the pipeline. It found a MAFFT non-determinism on its first day.
 
 **The set (tests/data/public, 1.7 MB, rebuilt by `scripts/build_test_data.py`).**
