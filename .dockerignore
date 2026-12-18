@@ -1,4 +1,5 @@
 __pycache__/
+**/__pycache__/
 *.pyc
 *.pyo
 *.pyd
@@ -30,3 +31,4 @@ logs/
 *.parquet
 databases/bold/
 databases/ncbi/
+.ruff_cache/
