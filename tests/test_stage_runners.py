@@ -8,13 +8,16 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+import pytest
+
+from conftest import require_tools
 from analysis.dada2_runner import run_dada2
 from analysis.vsearch_runner import run_vsearch_filter_sample, run_vsearch_pool_and_cluster
 from core.utils import taxonomy_fields_to_sintax
-from core.models import AnalysisBranch, AnalysisMode, Marker, PhyloMode, RunConfig, Sample, SamplePaths, StepOutput
+from core.models import AnalysisBranch, AnalysisMode, Marker, RunConfig, Sample, SamplePaths, StepOutput
 from core.validation import validate_fasta_headers
 from databases.taxonomy_runner import run_boldigger
-from phylo.phylo_runner import run_fasttree, run_mafft, run_raxml, sanitize_fasta_for_phylo
+from phylo.phylo_runner import run_fasttree, sanitize_fasta_for_phylo
 from preprocess.pear_runner import run_pear
 from preprocess.trimmomatic_runner import run_trimmomatic
 
@@ -48,7 +51,9 @@ class RunnerContractTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 run_pear(sample, config, trimmed)
 
+    @pytest.mark.tools
     def test_trimmomatic_pe_success(self):
+        require_tools("trimmomatic")
         with tempfile.TemporaryDirectory() as temp_dir:
             temp_path = Path(temp_dir)
             sample = self._sample(temp_path)
@@ -108,6 +113,7 @@ class RunnerContractTests(unittest.TestCase):
             self.assertFalse(result.success)
             self.assertIn("0 OTUs", result.error_message)
 
+    @pytest.mark.tools
     def test_dada2_runs_without_refdb(self):
         """No reference is needed to call ASVs — taxonomy comes from the shared stage.
 
@@ -115,6 +121,7 @@ class RunnerContractTests(unittest.TestCase):
         "DADA2 requires a reference FASTA database" before denoising a single read,
         even though the R script has always handled its absence.
         """
+        require_tools("dada2")
         with tempfile.TemporaryDirectory() as temp_dir:
             temp_path = Path(temp_dir)
             sample = self._sample(temp_path)
@@ -201,12 +208,29 @@ class RunnerContractTests(unittest.TestCase):
         self.assertEqual(result.count(","), 7)
 
     def test_bold_skips_if_no_db(self):
+        """A missing local DuckDB does not stop BOLD: ``identify`` always queries the
+        remote BOLD v5 engine (see the note in ``BOLDConfig.validate``). The remote call
+        is replaced by one that fails at once, as a refused connection would, so the
+        test never touches the network; the legacy shim must still hand back a path.
+        """
+        identify_calls = []
+
+        def refused(command, **kwargs):
+            identify_calls.append(command)
+            raise subprocess.CalledProcessError(1, command, output="", stderr="ConnectionRefusedError: [Errno 111] Connection refused")
+
         with tempfile.TemporaryDirectory() as temp_dir:
             temp_path = Path(temp_dir)
             fasta = temp_path / "asv_sequences.fasta"
             fasta.write_text(">ASV1\n" + "A" * 120 + "\n", encoding="utf-8")
-            result = run_boldigger(fasta, {"db": 1, "mode": 2, "thresholds": [97, 95, 90, 85]}, temp_path / "missing.ddb")
+            with patch("databases.bold_db.boldigger_available", return_value=True), \
+                    patch("databases.bold_db.boldigger_version", return_value=None), \
+                    patch("databases.bold_db.subprocess.run", side_effect=refused):
+                result = run_boldigger(fasta, {"db": 1, "mode": 2, "thresholds": [97, 95, 90, 85]}, temp_path / "missing.ddb")
             self.assertTrue(result.exists())
+            self.assertEqual(result.stat().st_size, 0)
+            self.assertTrue(identify_calls)
+            self.assertIn("identify", identify_calls[0])
 
 
 if __name__ == "__main__":

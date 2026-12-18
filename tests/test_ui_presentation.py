@@ -196,7 +196,7 @@ class SingleTableFactoryTests(unittest.TestCase):
             for line in out.stdout.splitlines()
             if line.strip() and not line.startswith("ui/components/table.py")
         ]
-        self.assertEqual(offenders, [], f"DataTable instantiated outside the factory:\n" + "\n".join(offenders))
+        self.assertEqual(offenders, [], "DataTable instantiated outside the factory:\n" + "\n".join(offenders))
 
     def test_the_factory_meets_the_contrast_floor(self):
         """#e5e7eb on the card background is ~13:1. The inherited default was ~2:1."""

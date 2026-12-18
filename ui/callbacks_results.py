@@ -150,7 +150,7 @@ def register_callbacks(app: Any) -> None:
         State("store-run-config", "data"),
     )
     def _render_dashboard(analysis_out, db_out, samples_data, target_text, run_config_data):
-        from dash import dash_table, dcc
+        from dash import dcc
 
         from analysis.results_summary import sample_dashboard
         from ui.plots import dashboard_richness_figure
@@ -194,7 +194,6 @@ def register_callbacks(app: Any) -> None:
         State("store-run-config", "data"),
     )
     def _render_targets(target_text, db_out, samples_data, run_config_data):
-        from dash import dash_table
 
         from analysis.results_summary import target_taxon_report
 
@@ -468,7 +467,6 @@ def register_callbacks(app: Any) -> None:
             if consensus_path and Path(consensus_path).exists():
                 try:
                     import pandas as pd
-                    from dash import dash_table
 
                     df = pd.read_csv(consensus_path, nrows=100)
                     return data_table(
@@ -516,8 +514,6 @@ def register_callbacks(app: Any) -> None:
         db = _normalize_store(db_out)
         phylo = _normalize_store(phylo_out)
         enabled = (run_config_data or {}).get("enabled_stages", {}) if isinstance(run_config_data, dict) else {}
-        run_id = (run_config_data or {}).get("run_id", "")
-        output_dir = (run_config_data or {}).get("output_dir", "")
         stage_records = {
             "qc": qc,
             "preprocess": pre,

@@ -9,14 +9,14 @@ import subprocess
 import warnings
 from collections import defaultdict
 from pathlib import Path
-from typing import Dict, Iterable, List, Optional
+from typing import Dict, List, Optional
 
 try:
 	import pandas as pd
 except Exception:  # pragma: no cover
 	pd = None
 
-from core.config import BOLDIGGER_PYTHON, BOLDIGGER_TIMEOUT_SEC, VSEARCH_PATH
+from core.config import VSEARCH_PATH
 from core.models import StepOutput
 from core.preflight import available_memory_bytes, sintax_memory_required
 
@@ -1631,7 +1631,6 @@ def run_taxonomy_pipeline(
 							files["custom_detection_csv"] = detection_csv
 				log_lines.append(f"Custom BLAST comparison: {int(metrics.get('custom_matched', 0))}/{int(metrics.get('custom_total', 0))} OTUs matched.")
 				matched_n = int(metrics.get("custom_matched", 0))
-				total_n = int(metrics.get("custom_total", 0))
 				# A 0-byte custom_blast_raw.tsv reported "no_hits" — but no output at
 				# all is a broken database or a BLAST that never ran, not an honest
 				# absence of matches. Reconciliation tells the two apart.

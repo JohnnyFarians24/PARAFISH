@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from dash import dcc, html
 
-from analysis.ordination import DISTANCES, LOW_CONFIDENCE_SAMPLES, MIN_PREVALENCE, MIN_SAMPLES, ZERO_REPLACEMENT
+from analysis.ordination import DISTANCES, LOW_CONFIDENCE_SAMPLES, MIN_PREVALENCE, ZERO_REPLACEMENT
 from ui.components.collapsible import details
 
 
@@ -38,7 +38,7 @@ def controls(prefix: str, *, default_metric: str = "aitchison"):
             ),
             html.Div(
                 [
-                    html.Label(f"Minimum prevalence (no. of samples)", className="mini-note"),
+                    html.Label("Minimum prevalence (no. of samples)", className="mini-note"),
                     dcc.Slider(
                         id=f"{prefix}-prevalence",
                         min=1,

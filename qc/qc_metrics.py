@@ -10,7 +10,6 @@ from __future__ import annotations
 import csv
 from pathlib import Path
 from statistics import median
-from typing import Optional
 
 from qc.fastqc_parser import parse_fastqc_data
 

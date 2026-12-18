@@ -18,6 +18,9 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+import pytest
+
+from conftest import require_tools
 from core.config import get_db_paths
 from core.utils import (
 	load_silva_rank_map,
@@ -244,9 +247,12 @@ class ConfigurationTests(unittest.TestCase):
 			self.assertEqual(silva_rank_path(get_db_paths()), (ranks, None))
 
 
-@unittest.skipUnless(shutil.which("vsearch"), "vsearch not installed")
+@pytest.mark.tools
 class RankedSilvaThroughTheConsensusTests(unittest.TestCase):
 	"""The whole Databases path, SILVA only: SINTAX, parsing, LCA, deliverables."""
+
+	def setUp(self):
+		require_tools("vsearch")
 
 	def _run(self, rank_path):
 		from databases.taxonomy_runner import run_taxonomy_pipeline

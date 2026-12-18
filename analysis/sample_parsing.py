@@ -7,7 +7,7 @@ import re
 from dataclasses import dataclass
 from typing import Optional, Tuple
 
-from core.config import SUPPORTED_MARKERS, SUPPORTED_MODES
+from core.config import SUPPORTED_MODES
 
 
 @dataclass

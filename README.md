@@ -1,6 +1,8 @@
 # PARAFISH
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25124840.svg)](https://doi.org/10.5281/zenodo.25124840)
+[![tests](https://github.com/JohnnyFarians24/PARAFISH/actions/workflows/tests.yml/badge.svg)](https://github.com/JohnnyFarians24/PARAFISH/actions/workflows/tests.yml)
+[![docker-validation](https://github.com/JohnnyFarians24/PARAFISH/actions/workflows/docker.yml/badge.svg)](https://github.com/JohnnyFarians24/PARAFISH/actions/workflows/docker.yml)
 
 **PARAFISH** is an open-source web platform for the bioinformatic analysis of DNA
 metabarcoding data, built for surveys of fish and their parasites. It runs the whole
@@ -321,8 +323,15 @@ machine.
 ## Tests
 
 ```bash
-python -m pytest tests/ -q
+pip install -r requirements-dev.txt
+python -m pytest -m "not tools and not network"   # fast, no external tools
+PARAFISH_REQUIRE_TOOLS=1 python -m pytest -m "not network"   # full, with the .venv and the tools on PATH
 ```
+
+Tests that run external tools (cutadapt, VSEARCH, BLAST+, Trimmomatic, R/DADA2) are
+marked `tools` and are skipped when the tool is missing, unless `PARAFISH_REQUIRE_TOOLS=1`
+is set, which turns a missing tool into a failure. GitHub Actions runs the fast set and the
+full set with the Conda environment on every push and pull request.
 
 **712 tests**: 710 pass and 2 are skipped on the development machine (commit `acb38ae`,
 the version described in the dissertation). Tests that rebuild pages from stored reference

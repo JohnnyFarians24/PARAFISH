@@ -6,7 +6,7 @@ import subprocess
 from pathlib import Path
 from typing import List
 
-from .models import AnalysisBranch, AnalysisMode, RunConfig, Sample
+from .models import AnalysisMode, RunConfig, Sample
 
 
 INVALID_SAMPLE_NAME_CHARS = {" ", ":", ",", "(", ")", "/"}

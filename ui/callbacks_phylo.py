@@ -514,7 +514,6 @@ def register_phylo_kpis(app) -> None:
     """Layer-1 KPI cards for Phylo, matching the other pages' stat-card contract."""
     from dash import Input, Output, State, html
 
-    from ui.components.cards import status_badge
 
     @app.callback(
         Output("phylo-stat-tips", "children"),

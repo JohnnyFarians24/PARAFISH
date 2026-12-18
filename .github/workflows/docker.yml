@@ -7,11 +7,17 @@ name: docker-validation
 on:
   workflow_dispatch:
   push:
+    # Naming tags alone would stop branch pushes from triggering at all; "**" keeps
+    # them, still filtered by paths. Path filters are not evaluated for tag pushes.
+    branches: ["**"]
     paths:
       - "Dockerfile"
       - "environment.yml"
       - "requirements.txt"
       - ".github/workflows/docker.yml"
+    tags: ["v*"]
+  schedule:
+    - cron: "17 5 * * 1"
 
 defaults:
   run:

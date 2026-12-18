@@ -25,7 +25,7 @@ import gzip
 import shutil
 import subprocess
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Dict, List
 
 from core.process import run_tool
 from databases.ncbi_db import BLAST_FAILURE_SIGNATURES

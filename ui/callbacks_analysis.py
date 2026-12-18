@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from dash import Input, Output, State, dash_table, dcc, html, no_update
+from dash import Input, Output, State, dcc, html, no_update
 from dash.exceptions import PreventUpdate
 
 from analysis.analysis_metrics import DEFAULT_CORE_FRACTION, build_metrics_from_outputs
@@ -13,7 +13,7 @@ from analysis.dada2_runner import run_dada2
 from analysis.vsearch_runner import run_vsearch_filter_sample, run_vsearch_pool_and_cluster
 from ui.components.table import data_table
 from ui.pipeline_state import _normalize_store, get_stage_record, stage_ready, stage_status, utc_now_iso
-from ui.runtime_state import run_config_from_store, samples_from_store, serialize_step_output, build_sample_from_record, latest_run_dir
+from ui.runtime_state import run_config_from_store, serialize_step_output, build_sample_from_record, latest_run_dir
 
 
 

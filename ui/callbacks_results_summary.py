@@ -110,7 +110,7 @@ def register_callbacks(app: Any) -> None:
         State("store-project", "data"),
     )
     def _render_stage_cards(run_config_data, _db, project_data):
-        from core.run_registry import run_stages, stage_record
+        from core.run_registry import run_stages
 
         run_dir, state = _state(run_config_data, project_data)
         if not state:
@@ -324,7 +324,6 @@ _EXPORTS = [
 
 def _funnel_steps(run_dir: Path, state: dict) -> list[dict]:
     """The read funnel, assembled from the tables each stage already persisted."""
-    from core.run_registry import stage_record
 
     steps: list[dict] = []
 
@@ -495,7 +494,7 @@ def _reproducibility_block(run_dir: Path, state: dict, run_config_data: Optional
     lines += ["", "Ordination", "-" * 46]
     from analysis.ordination import MIN_PREVALENCE, ZERO_REPLACEMENT
 
-    lines.append(f"  Default method : Aitchison PCA (CLR)")
+    lines.append("  Default method : Aitchison PCA (CLR)")
     lines.append(f"  Zero replacement : pseudocount = {ZERO_REPLACEMENT} (on counts)")
     lines.append(f"  Minimum prevalence : {MIN_PREVALENCE} samples")
 

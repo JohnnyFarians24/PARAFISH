@@ -2,13 +2,15 @@
 
 from __future__ import annotations
 
-import shutil
 import tempfile
 import unittest
 from pathlib import Path
 
+import pytest
+
+from conftest import require_tools
 from analysis.custom_db_compare import NO_MATCH_LABEL, build_custom_comparison, write_detection_table
-from databases.custom_db import MIN_REFERENCE_LENGTH, CustomDBConfig, blast_tools_available, detect_fasta_kind, reference_label, run_custom_blast
+from databases.custom_db import MIN_REFERENCE_LENGTH, CustomDBConfig, detect_fasta_kind, reference_label, run_custom_blast
 
 
 class DetectKindTests(unittest.TestCase):
@@ -149,8 +151,11 @@ class BuildComparisonTests(unittest.TestCase):
             self.assertIn("error", comp)
 
 
-@unittest.skipUnless(blast_tools_available(), "blastn/makeblastdb not available")
+@pytest.mark.tools
 class RealBlastTests(unittest.TestCase):
+    def setUp(self):
+        require_tools("blastn", "makeblastdb")
+
     def test_blast_reports_none_for_unmatched_query(self):
         with tempfile.TemporaryDirectory() as dd:
             d = Path(dd)

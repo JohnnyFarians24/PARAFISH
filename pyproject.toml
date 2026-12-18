@@ -1,0 +1,14 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "tools: needs external bioinformatics binaries (FastQC, VSEARCH, Trimmomatic, R/DADA2, BLAST+, MAFFT, RAxML-NG, PEAR)",
+    "network: needs internet access to a remote service",
+]
+timeout = 120
+
+[tool.ruff]
+target-version = "py313"
+line-length = 160
+
+[tool.ruff.lint]
+select = ["E9", "F"]

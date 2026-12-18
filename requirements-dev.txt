@@ -1,0 +1,5 @@
+pytest>=8
+pytest-cov>=5
+pytest-timeout>=2.3
+pytest-socket>=0.7
+ruff>=0.8
