@@ -294,7 +294,10 @@ class RankedSilvaThroughTheConsensusTests(unittest.TestCase):
 			("Vertebrata", "Actinopterygii", "Gadiformes", "Gadidae", "Gadus"),
 		)
 		self.assertEqual(rows["OTU2"]["Consensus_Family"], "Anisakidae")
-		self.assertEqual(rows["OTU2"]["Consensus_Genus"], "")
+		# The rank file declares no genus for this lineage; since plan 1.1 the consensus
+		# takes it from the binomial, as it already did for BLAST hits.
+		self.assertEqual(rows["OTU2"]["Consensus_Species"], "Anisakis_simplex")
+		self.assertEqual(rows["OTU2"]["Consensus_Genus"], "Anisakis")
 
 	def test_default_reference_still_gives_domain_and_species_only(self):
 		rows, status = self._run(rank_path=False)

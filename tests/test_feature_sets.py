@@ -134,7 +134,16 @@ class EvidenceColumnTests(unittest.TestCase):
     def test_identity_below_the_rank_threshold_is_not_called_reliable(self):
         records = [{"source": "NCBI", "species": "Diplostomum spathaceum", "similarity": "85.0", "coverage": "99"}]
         row = _build_consensus_row("OTU1", records, "lca", "OTU")
-        # 85% cannot support a species-level call (threshold is 97%).
+        # 85% cannot support a species-level call (threshold is 97%). Since plan 1.1 it
+        # does not vote at the species, genus or family at all, so the consensus does not
+        # carry the name; the evidence stays on the row.
+        self.assertEqual(row["Consensus_Species"], "")
+        self.assertEqual(row["Consensus_Genus"], "")
+        self.assertEqual(row["Best_Identity"], "85.00")
+        self.assertEqual(row["Reliability"], "unassigned")
+        # With the floors disabled the old grading applies: named, but "low".
+        row = _build_consensus_row("OTU1", records, "lca", "OTU", identity_floor={})
+        self.assertEqual(row["Consensus_Species"], "Diplostomum spathaceum")
         self.assertEqual(row["Reliability"], "low")
 
     def test_best_record_prefers_identity_then_coverage(self):
