@@ -1,5 +1,46 @@
 # DEVLOG
 
+## 2026-12-18 — Plan task 0.5: seeds, the full Aitchison distance, the tool locale, and what the run record was missing
+
+Six small fixes from the post-thesis plan, one commit each, each with a test seen failing
+on the old code first.
+
+- **DADA2 seed.** `set.seed()` immediately before every `learnErrors(randomize = TRUE)`,
+  from `dada2_params["seed"]` (default 42, the RAxML-NG value), passed as the script's 12th
+  argument and recorded with the other DADA2 parameters.
+- **PERMANOVA on the full Aitchison distance.** Measured before changing: the Aitchison
+  PERMANOVA and the distance download were both rebuilt from the two plotted components.
+  On a 12-feature fixture where PC1+PC2 hold under 95% of the variance, pseudo-F and the
+  exported distances differed from the full CLR distance. `ordinate()` now carries the
+  full distance matrix; a result without one is not tested on its coordinates. Both
+  PERMANOVAs are seeded (42) and report the seed.
+- **Tool locale.** There is no central executor (subprocess calls are spread over the stage
+  runners), so the locale is pinned where all of them meet: `core.config` sets `LC_ALL`,
+  `LC_NUMERIC` and `LANG` to `C.UTF-8` on import, and every child inherits it. `C.UTF-8`
+  rather than the plan's `C`, so that accented file names still decode; numbers, dates and
+  collation are those of C. The Trimmomatic parser keeps accepting both separators.
+- **FastTree version.** Its banner says "FastTree Version 2.2.0" (capital V) and the
+  pattern was case-sensitive: every run recorded "unresolved". Now read from `-expert`,
+  case-insensitively; checked against the bioconda 2.2.0 binary of conda-lock.yml.
+- **Uncommitted code.** `git_tree_state()` records clean / modified (count and first 20
+  paths) / unknown (no git, as in the image) in progress.json and PROVENANCE.txt.
+- **Database state.** Each NCBI search writes `ncbi_search.json`. The URL API XML has no
+  release date, so it records what it does carry (database, BLAST version, sequences and
+  letters searched) plus the time of the search; a local database records
+  `blastdbcmd -info`, which has the date. A local BOLD named after a BOLD snapshot
+  (`BOLD_Public.DD-Mon-YYYY`) carries the snapshot name next to its sha256.
+- **The `_01`/`_02` question: confirmed, fixed.** `parse_sample_names` numbered the groups
+  in upload order with one counter; uploading F before B swapped the ids. Now numbered by
+  the alphabetical order of the files. Stored runs keep their ids.
+
+**Not yet verified:** the plan's acceptance criterion for 0.5, two ASV runs of the full
+MiCOI assay in the same image giving tables with the same MD5, needs the server and the
+data; it is the first check to run on the next session there. No OTU sequence or count
+changes. What can change: ASV read counts (at the 0.5% level the thesis measured, once, as
+the unseeded model is replaced by the seeded one), the Aitchison PERMANOVA and distance
+download (they now use the full distance), and sample ids of files uploaded in
+non-alphabetical order.
+
 ## 2026-08-03 — PT→EN across the code: the (B) class I feared does not exist here, and the two real ones were atomic. Two golden-bound strings enter the existing re-freeze.
 
 The fear going in was the identifier-shaped string: `if status == "concluído"`, a pandas
