@@ -2,4 +2,4 @@ feature_id	Kingdom	Phylum	Class	Order	Family	Genus	Species
 OTU1	Eukaryota	Chordata	Actinopteri	Gadiformes	Gadidae	Gadus	Gadus_morhua
 OTU2	Eukaryota	Nematoda	Chromadorea	Rhabditida	Raphidascarididae	Hysterothylacium	Hysterothylacium_reliquens
 OTU3	Eukaryota	Nematoda	Chromadorea	Rhabditida	Raphidascarididae	Hysterothylacium	
-OTU4	Eukaryota	Platyhelminthes	Trematoda	Azygiida			
+OTU4	Eukaryota	Platyhelminthes	Trematoda	Azygiida	Derogenidae	Derogenes	Derogenes_varicus

@@ -1,6 +1,7 @@
 feature_id,source,rank,taxon,identity,coverage,confidence,reliability,spine_taxon,spine_rank,spine_taxid,spine_match
 ASV1,SILVA,species,Gadus_morhua,,,1.00,high,Gadus morhua,species,8049,exact
 ASV1,PR2,species,Gadus_morhua,,,1.00,high,Gadus morhua,species,8049,exact
+ASV1,NCBI-SSU-MINI,species,Derogenes varicus,77.97,58.00,,low,Derogenes varicus,species,73052,taxid
 ASV2,SILVA,order,Ascaridida,,,1.00,high,Ascaridomorpha,infraorder,6249,synonym
 ASV2,PR2,genus,Hysterothylacium,,,1.00,high,Hysterothylacium,genus,59255,exact
 ASV3,SILVA,species,Hysterothylacium_reliquens,,,0.93,moderate,Hysterothylacium reliquens,species,59258,exact

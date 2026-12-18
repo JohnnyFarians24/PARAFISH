@@ -1,6 +1,7 @@
 feature_id,feature_type,reads,sample_pct,hit_rank,source,rank,taxon,species,genus,family,identity,coverage,confidence,reliability,subject,evalue,bitscore
-ASV1,ASV,3492,89.93,1,SILVA,species,Gadus_morhua,Gadus_morhua,,,,,1.00,high,,,
-ASV1,ASV,3492,89.93,2,PR2,species,Gadus_morhua,Gadus_morhua,Gadus,,,,1.00,high,,,
+ASV1,ASV,3492,89.93,1,NCBI-SSU-MINI,species,Derogenes varicus,Derogenes varicus,Derogenes,Derogenidae,77.97,58.00,,low,AJ287511.1,6.05e-33,130
+ASV1,ASV,3492,89.93,2,SILVA,species,Gadus_morhua,Gadus_morhua,,,,,1.00,high,,,
+ASV1,ASV,3492,89.93,3,PR2,species,Gadus_morhua,Gadus_morhua,Gadus,,,,1.00,high,,,
 ASV2,ASV,197,5.07,1,SILVA,order,Ascaridida,,,,,,1.00,high,,,
 ASV2,ASV,197,5.07,2,PR2,genus,Hysterothylacium,,Hysterothylacium,,,,1.00,high,,,
 ASV3,ASV,194,5.00,1,SILVA,species,Hysterothylacium_reliquens,Hysterothylacium_reliquens,,,,,0.93,moderate,,,
