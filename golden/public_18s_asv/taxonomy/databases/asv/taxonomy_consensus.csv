@@ -1,4 +1,4 @@
-feature_id,feature_type,Consensus_Kingdom,Consensus_Phylum,Consensus_Class,Consensus_Order,Consensus_Family,Consensus_Genus,Consensus_Species,Best_Identity,Best_Coverage,Best_Source,Consensus_Sources,Reliability,BOLD_species,BOLD_similarity,BOLD_flags,SINTAX_species,SINTAX_bootstrap,Source_of_consensus,Warnings
-ASV1,ASV,Eukaryota,Vertebrata,Actinopterygii,,,Gadus,Gadus_morhua,,,SILVA,PR2|SILVA,high,,,,Gadus_morhua,1.00,lca,
-ASV2,ASV,Eukaryota,Nematozoa,Chromadorea,Ascaridida,,Hysterothylacium,,,,SILVA,PR2|SILVA,high,,,,,1.00,lca,
-ASV3,ASV,Eukaryota,Nematozoa,Chromadorea,Ascaridida,,Hysterothylacium,Hysterothylacium_reliquens,,,SILVA,PR2|SILVA,moderate,,,,Hysterothylacium_reliquens,0.86,lca,
+feature_id,feature_type,Consensus_Kingdom,Consensus_Phylum,Consensus_Class,Consensus_Order,Consensus_Family,Consensus_Genus,Consensus_Species,Best_Identity,Best_Coverage,Best_Source,Consensus_Sources,Consensus_Support,Reliability,BOLD_species,BOLD_similarity,BOLD_flags,SINTAX_species,SINTAX_bootstrap,Source_of_consensus,Warnings
+ASV1,ASV,Eukaryota,Chordata,Actinopteri,Gadiformes,Gadidae,Gadus,Gadus_morhua,,,SILVA,PR2|SILVA,2/2,high,,,,Gadus_morhua,1.00,lca,
+ASV2,ASV,Eukaryota,Nematoda,Chromadorea,Rhabditida,Raphidascarididae,Hysterothylacium,,,,SILVA,PR2|SILVA,1/2,high,,,,,1.00,lca,"genus from a single source (PR2, 1/2)"
+ASV3,ASV,Eukaryota,Nematoda,Chromadorea,Rhabditida,Raphidascarididae,Hysterothylacium,Hysterothylacium_reliquens,,,SILVA,PR2|SILVA,2/2,moderate,,,,Hysterothylacium_reliquens,0.86,lca,

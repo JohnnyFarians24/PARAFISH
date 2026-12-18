@@ -1,1 +1,1 @@
-9db22359e1fed6eb647134584d9e99b0  databases/otu/table.biom
+55e5e82b75c8b236c32473bb1e050870  databases/otu/table.biom
