@@ -289,6 +289,12 @@ def _run_provenance(run_config, run_config_data) -> dict:
         block["parafish_commit"] = git_commit()
     except Exception:
         block["parafish_commit"] = "unknown"
+    try:
+        from core.export import git_tree_state
+
+        block["parafish_tree"] = git_tree_state()
+    except Exception:
+        block["parafish_tree"] = {"state": "unknown", "n_changed": None, "changed": []}
     return block
 
 

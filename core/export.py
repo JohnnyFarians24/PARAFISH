@@ -139,6 +139,34 @@ def git_commit(repo_root=None) -> str:
     return commit or fallback
 
 
+# How many changed paths the run record lists; the count is always complete.
+_TREE_STATE_MAX_PATHS = 20
+
+
+def git_tree_state(repo_root=None) -> dict:
+    """Whether the running code differs from its commit: ``clean``, ``modified`` or ``unknown``.
+
+    A commit alone does not identify the code if the working tree had uncommitted edits
+    (thesis 4.7.1). ``git status --porcelain`` counts modified, staged and untracked files
+    alike, since an untracked module is code the commit does not contain; runs, references
+    and caches are in .gitignore and do not count. Without git (a Docker image has no
+    .git folder) the state cannot be known and is recorded as ``unknown``, never ``clean``.
+    """
+    root = Path(repo_root) if repo_root else Path(__file__).resolve().parent.parent
+    try:
+        completed = subprocess.run(
+            ["git", "status", "--porcelain=v1"], cwd=str(root), capture_output=True, text=True, timeout=10, check=True
+        )
+    except Exception:
+        return {"state": "unknown", "n_changed": None, "changed": []}
+    changed = [line[3:].strip() for line in (completed.stdout or "").splitlines() if line.strip()]
+    return {
+        "state": "modified" if changed else "clean",
+        "n_changed": len(changed),
+        "changed": changed[:_TREE_STATE_MAX_PATHS],
+    }
+
+
 def _fingerprint_cache_path(path: Path) -> Path:
     return path.parent / f"{path.name}.sha256.json"
 
@@ -216,6 +244,13 @@ def _recorded_provenance_lines(config: dict) -> list:
     commit = config.get("parafish_commit")
     if commit:
         lines += ["", "PARAFISH commit", "-" * 46, f"  {commit}"]
+        tree = config.get("parafish_tree")
+        if isinstance(tree, dict) and tree.get("state"):
+            if tree["state"] == "modified":
+                lines.append(f"  working tree: modified ({tree.get('n_changed')} uncommitted files)")
+                lines += [f"    {path}" for path in tree.get("changed") or []]
+            else:
+                lines.append(f"  working tree: {tree['state']}")
 
     references = config.get("references")
     if isinstance(references, list) and references:
