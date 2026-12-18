@@ -1,2 +1,2 @@
-fac6c6824db3ce76b41da3b56e68c568  preprocess/srr35620912_01/pear/srr35620912_01.assembled.fastq
-85860383867bf06fa31061b08b6e1b34  preprocess/srr35620923_02/pear/srr35620923_02.assembled.fastq
+e62d2aa78c13b61528b11151d99a0ca4  preprocess/srr35620912_01/merge/srr35620912_01.assembled.fastq
+b6a9c0188d1351c598a1f503f24900f6  preprocess/srr35620923_02/merge/srr35620923_02.assembled.fastq
