@@ -1,5 +1,57 @@
 # DEVLOG
 
+## 2026-12-18 — Plan task 0.4: a public test set, and a regression that re-runs the pipeline. It found a MAFFT non-determinism on its first day.
+
+**The set (tests/data/public, 1.7 MB, rebuilt by `scripts/build_test_data.py`).**
+- COI: SRR35620923 and SRR35620912 (Guadiana, MiCOI, April 2022, downstream and middle;
+  BioProject PRJNA1334324), 2,000 pairs each, same reads in R1 and R2, seeded.
+- 18S: synthetic pairs by the method of the thesis positive control, on public material only.
+  Amplicons cut from SILVA 138.2 NR99 between the TAReuk binding sites: *Gadus morhua*
+  (host, 376 bp insert), *H. reliquens* U94376 (380), a 5%-divergent copy of it, *D. varicus*
+  AJ287511 (452) and *B. scorpii* AJ228776 (520): the same lengths as in the thesis.
+  Qualities copied from the public COI reads, errors drawn from them, 2 x 256 bp.
+  SYN18S_SPIKED = 1,600 host + 200 of each of the four; SYN18S_BLANK = 2,000 host.
+- **Deviation from the thesis material, and why:** the Guadiana reads carry no inline tag, and
+  without one the digenean fragment (490 bp) overlaps by 22 bp and MERGED (146 reads in its
+  OTU). The thesis reads had a tag, which is what kept the overlap under PEAR's 10 bp. Each
+  synthetic sample now has one fixed 8 bp tag per strand (fragment 506 bp, 6 bp overlap), and
+  the run reproduces Table 16/17: nematode at species (SINTAX 0.84), divergent copy in its own
+  OTU, the digenean down to ONE merged read (named *Gadus morhua*, confidence 0.95, which is
+  its own finding) and the cestode at zero.
+- References: SILVA records of the four genera plus up to 40 of each parent level (332
+  records), the SILVA rank file reduced to those lineages, and the 15 PR2 records of the four
+  genera. SILVA is CC BY 4.0 (release 138 on), PR2 is MIT; both checked at the source and
+  recorded in MANIFEST.json. **No COI reference yet:** BOLD's data packages state no licence
+  that I could find, so no BOLD excerpt is redistributed until that is confirmed; the COI
+  runs stop before Databases.
+
+**The regression.** `scripts/refreeze.py` runs three datasets from the raw reads
+(18s_otu: all five stages, hybrid tree; 18s_asv: DADA2 to Databases; coi_otu: to Phylo with
+FastTree only, since RAxML-NG on its 252 OTUs took five minutes) and freezes them as
+`golden/public_*`. `tests/test_public_regression.py` re-runs them and requires every
+contracted table byte-identical, treats a stage that is not frozen as a failure (golden.py
+`check` reports SKIP and exits 0 for that, the looks-alive shape), and checks that every
+input in the manifest is in the repository. About one minute in total.
+
+**What it found at once: MAFFT is not deterministic with threads.** Same input, three runs,
+two different alignments of the 252 COI OTUs (and trees). The strategy `--auto` picks for that
+size is FFT-NS-i, and the MAFFT manual says the multithreaded iterative refinement can differ
+between runs and prescribes `--threadit 0`. Added to both MAFFT calls; then five consecutive
+runs of the whole regression gave identical bytes. The claim in golden.py that MAFFT is
+deterministic held only for small inputs.
+
+**Two more findings, left for Phase 1 with their evidence:** SILVA's common names leak into
+the consensus species (`Gadus_morhua_(Atlantic_cod)`), and SILVA carries records of other
+organisms labelled with the fish name (an *Actinomyces* "Gadus morhua").
+
+**Tests that skipped for lack of local runs now run.** The restore and ASV tests that read
+runs/_real or runs/_fixture_asv, the results-summary anchor on golden/real and the Downloads
+test on runs/_fixture now use the public runs (`conftest.public_run`, generated once per
+session) and the public golden. They are marked `tools`: the tools job runs them, the unit job
+deselects them. Unit job: 16 skips down to 2. Those two (`test_taxonomy_summary`) are not a
+data problem: the builder they replay no longer receives the abundance columns added in Task
+4c, which is what their "pending re-freeze" note says; they need a rewrite, not data.
+
 ## 2026-12-18 — Plan task 0.5: seeds, the full Aitchison distance, the tool locale, and what the run record was missing
 
 Six small fixes from the post-thesis plan, one commit each, each with a test seen failing
