@@ -1,7 +1,8 @@
 # Validates the PARAFISH Docker image on GitHub's servers (no local Docker needed).
-# Builds the image, lists the tool versions inside it, runs the test suite inside it,
-# runs the pipeline on the fixture if fixtures/ is in the repository, and checks that
-# the web app answers over HTTP. All logs are uploaded as the artifact "docker-ci-logs".
+# Builds the image, checks its environment against docker/env-manifest.txt, lists the
+# tool versions inside it, runs the test suite inside it, runs the pipeline on the
+# fixture if fixtures/ is in the repository, and checks that the web app answers over
+# HTTP. All logs are uploaded as the artifact "docker-ci-logs".
 name: docker-validation
 
 on:
@@ -14,6 +15,11 @@ on:
       - "Dockerfile"
       - "environment.yml"
       - "requirements.txt"
+      - "conda-lock.yml"
+      - "requirements.lock"
+      - "scripts/env_manifest.sh"
+      - "docker/env-manifest.txt"
+      - ".dockerignore"
       - ".github/workflows/docker.yml"
     tags: ["v*"]
   schedule:
@@ -45,6 +51,23 @@ jobs:
           mkdir -p ci_logs
           /usr/bin/time -v docker build --build-arg PARAFISH_COMMIT=${{ github.sha }} -t parafish:ci . 2>&1 | tee ci_logs/01_build.log
           docker image ls parafish:ci | tee -a ci_logs/01_build.log
+
+      # The image must hold exactly the environment recorded in docker/env-manifest.txt
+      # (Conda packages with their md5, pip packages, tool versions). Any drift fails here.
+      # The diff is also sent as an annotation and the new manifest as the job summary, so
+      # it can be read and committed without downloading the logs.
+      - name: Environment manifest matches docker/env-manifest.txt
+        run: |
+          docker run --rm parafish:ci bash /app/scripts/env_manifest.sh > ci_logs/env-manifest.txt
+          if diff -u docker/env-manifest.txt ci_logs/env-manifest.txt > ci_logs/env-manifest.diff; then
+            echo "Environment manifest: identical to docker/env-manifest.txt"
+            exit 0
+          fi
+          cat ci_logs/env-manifest.diff
+          { echo '## Environment manifest generated in this image'; echo '```'; cat ci_logs/env-manifest.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          body=$(head -c 60000 ci_logs/env-manifest.diff | sed -e 's/%/%25/g' | sed -e ':a;N;$!ba;s/\n/%0A/g' -e 's/\r/%0D/g')
+          echo "::error title=Environment manifest differs from docker/env-manifest.txt::${body}"
+          exit 1
 
       - name: Tool versions inside the image
         run: |
