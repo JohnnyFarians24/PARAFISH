@@ -128,9 +128,11 @@ STAGES = {
         "checksum": ["databases/otu/table.biom", "databases/asv/table.biom"],
     },
     "phylo": {
-        # The last stage into the net. Its trees ARE byte-reproducible: MAFFT and FastTree
-        # are deterministic and RAxML-NG is pinned by seed=42, so two runs produce identical
-        # alignment and trees (measured). What churns — the *.log files (wall-clock, thread
+        # The last stage into the net. Its trees ARE byte-reproducible: MAFFT (with
+        # --threadit 0: its multithreaded iterative refinement was NOT deterministic on the
+        # 252 COI OTUs of the public set, DEVLOG 2026-12-18) and FastTree are deterministic
+        # and RAxML-NG is pinned by seed=42, so two runs produce identical alignment and trees
+        # (measured). What churns — the *.log files (wall-clock, thread
         # scheduling) and *.rba binary caches (embedded timestamp/version) — is non-content,
         # the same trap as FastQC's zip banner and table.biom's date, so it is NOT frozen.
         #
