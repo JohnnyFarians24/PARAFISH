@@ -1,4 +1,6 @@
-FROM continuumio/miniconda3:24.1.2-0
+# Debian 12 (bookworm) with micromamba, pinned by tag and by digest (pinned on 2026-12-18).
+# The micromamba 2.x images name Debian 12 "debian12-slim"; there is no 2.x "bookworm-slim" tag.
+FROM mambaorg/micromamba:2.10.0-debian12-slim@sha256:bd7f1077166c1c71e9375a0e54835f151d5f216b96301b75f888c53c46d8e78b
 
 LABEL maintainer="PARAFISH Platform"
 LABEL description="Metabarcoding pipeline for fish parasites"
@@ -7,61 +9,59 @@ ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
 # Dash listens on 127.0.0.1 unless HOST is set, which is unreachable from outside the container.
 ENV HOST=0.0.0.0
-ENV DEBIAN_FRONTEND=noninteractive
-# The image has no .git folder; the commit is passed at build time for the run record
-# (docker build --build-arg PARAFISH_COMMIT=$(git rev-parse HEAD) .).
-ARG PARAFISH_COMMIT=unknown
-ENV PARAFISH_COMMIT=$PARAFISH_COMMIT
 
-# The base image is Debian 11 (bullseye). Its LTS ended in August 2026 and its packages
-# moved to archive.debian.org; the regular mirrors now answer 404. bullseye-security was
-# not archived, so it is dropped.
-RUN printf 'deb http://archive.debian.org/debian bullseye main\ndeb http://archive.debian.org/debian bullseye-updates main\n' > /etc/apt/sources.list \
-    && rm -f /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources \
-    && apt-get -o Acquire::Check-Valid-Until=false update && apt-get install -y --no-install-recommends \
-    wget \
-    curl \
-    git \
-    unzip \
-    build-essential \
-    default-jre-headless \
-    fasttree \
-    libarchive-tools \
+USER root
+
+# Only what the code calls outside the Conda environment: bsdtar extracts RAR uploads
+# (ui/callbacks_samples.py, core/utils.py). Java, FastTree, curl and wget come from Conda.
+RUN apt-get update \
+    && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends libarchive-tools \
     && rm -rf /var/lib/apt/lists/*
 
-# The tools live in their own environment rather than in base: updating base would also
-# have to update conda itself, which the solver may refuse. Strict channel priority keeps
-# conda-forge and bioconda from mixing builds of the same library.
-COPY environment.yml /tmp/environment.yml
-RUN conda config --system --set channel_priority strict \
-    && conda env create --name parafish --file /tmp/environment.yml \
-    && conda clean -afy
-ENV PATH="/opt/conda/envs/parafish/bin:/opt/conda/bin:/usr/local/bin:$PATH"
+# The app runs as the base image's unprivileged mambauser, moved to the host user's UID/GID
+# so that files written to the mounted volumes belong to that user (1000 is the first user
+# on Linux and WSL). Done before the environment is installed, so nothing has to be chowned.
+ARG PARAFISH_UID=1000
+ARG PARAFISH_GID=1000
+RUN groupmod -g "$PARAFISH_GID" "$MAMBA_USER" \
+    && usermod -u "$PARAFISH_UID" -g "$PARAFISH_GID" "$MAMBA_USER" \
+    && chown -R "$MAMBA_USER:$MAMBA_USER" "$MAMBA_ROOT_PREFIX" "/home/$MAMBA_USER" \
+    && mkdir -p /app /opt/Trimmomatic /data/silva /data/pr2 /data/bold_db /data/blast_db /data/runs /data/config \
+    && chown "$MAMBA_USER:$MAMBA_USER" /app /opt/Trimmomatic /data /data/silva /data/pr2 /data/bold_db /data/blast_db /data/runs /data/config
+ENV MAMBA_USER_ID=$PARAFISH_UID
+ENV MAMBA_USER_GID=$PARAFISH_GID
 
-# VSEARCH comes from the Conda environment (environment.yml).
+USER $MAMBA_USER
 
-# PEAR is installed via conda (see environment.yml). No binary download here.
-# FastTree is installed via apt above; ensure the binary is available on PATH
-RUN ln -sf $(which FastTree 2>/dev/null || which fasttree 2>/dev/null || echo /usr/bin/fasttree) /usr/local/bin/fasttree || true
+# Tools and libraries from the lock, never from a fresh solve (see environment.yml).
+COPY --chown=$MAMBA_USER:$MAMBA_USER conda-lock.yml /tmp/conda-lock.yml
+RUN micromamba install -y -n base -f /tmp/conda-lock.yml \
+    && micromamba clean -afy
+ENV PATH="$MAMBA_ROOT_PREFIX/bin:$PATH"
+# The environment is reached through PATH, as in the previous image, and not activated by
+# the entrypoint: Dash ignores HOST whenever CONDA_PREFIX is set (plotly/dash#3069) and
+# would listen on 127.0.0.1, unreachable from outside the container.
+ENV MAMBA_SKIP_ACTIVATE=1
 
-COPY requirements.txt /tmp/requirements.txt
-# lxml_html_clean: lxml >= 6 moved lxml.html.clean out, and BOLDigger3 still imports it.
-RUN pip install --no-cache-dir -r /tmp/requirements.txt lxml_html_clean
-
-WORKDIR /app
-COPY . /app
-
-RUN mkdir -p /data/silva /data/pr2 /data/bold_db /data/blast_db /data/runs /data/config
+COPY --chown=$MAMBA_USER:$MAMBA_USER requirements.lock /tmp/requirements.lock
+RUN pip install --no-cache-dir --require-hashes -r /tmp/requirements.lock
 
 # Stable paths for the Trimmomatic JAR and adapters expected by core/config.py. Bioconda
 # installs them under a versioned folder, so it is located with a glob.
-RUN mkdir -p /opt/Trimmomatic \
-    && J=$(ls /opt/conda/envs/parafish/share/trimmomatic*/trimmomatic*.jar 2>/dev/null | head -1) \
-    && if [ -n "$J" ]; then \
-           ln -sf "$J" /opt/Trimmomatic/trimmomatic.jar; \
-           ln -sfn "$(dirname "$J")/adapters" /opt/Trimmomatic/adapters; \
-       else echo "WARNING: Trimmomatic JAR not found in the Conda environment"; fi
+RUN J=$(ls "$MAMBA_ROOT_PREFIX"/share/trimmomatic*/trimmomatic*.jar | head -1) \
+    && ln -sf "$J" /opt/Trimmomatic/trimmomatic.jar \
+    && ln -sfn "$(dirname "$J")/adapters" /opt/Trimmomatic/adapters \
+    && test -f /opt/Trimmomatic/adapters/TruSeq3-PE.fa
 
+WORKDIR /app
+# The image has no .git folder; the commit is passed at build time for the run record
+# (docker build --build-arg PARAFISH_COMMIT=$(git rev-parse HEAD) .). Declared after every
+# dependency layer, so a new commit only rebuilds the code layer below.
+ARG PARAFISH_COMMIT=unknown
+ENV PARAFISH_COMMIT=$PARAFISH_COMMIT
+COPY --chown=$MAMBA_USER:$MAMBA_USER . /app
 
 EXPOSE 8050
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+  CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8050/', timeout=5)"
 CMD ["python", "app.py"]

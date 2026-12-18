@@ -1,15 +1,22 @@
-dash>=2.17.0
+dash==4.4.1
 dash-bootstrap-components>=1.6.0
-pandas>=2.2.0
+pandas==3.1.0
 pyarrow>=16.0.0
 openpyxl>=3.1.0
-boldigger3>=3.0.0,<4.0.0
+boldigger3==3.0.3
 python-dotenv>=1.0.0
 pydantic>=2.7.0
 plotly>=5.20.0
 # Alpha/beta diversity, rarefaction, PCoA, PERMANOVA, Faith's PD and UniFrac.
 # Note: since 0.7 the phylogenetic metrics take `taxa=`, not the old `otu_ids=`.
-scikit-bio>=0.7.0
+scikit-bio==0.7.4
 # PCR-primer removal in Preprocess (sequence-aware, IUPAC wildcards). The pipeline
 # degrades gracefully if absent, but proper primer removal needs it.
-cutadapt>=4.0
+cutadapt==5.2
+# Imported by the code (numpy, Bio) or by BOLDigger3 (lxml) and until now only pulled in
+# by other packages; pinned to the image that produced the dissertation and v1.0.0 results.
+numpy==2.5.4
+biopython==1.88
+lxml==6.1.3
+# lxml >= 6 moved lxml.html.clean out, and BOLDigger3 still imports it.
+lxml_html_clean

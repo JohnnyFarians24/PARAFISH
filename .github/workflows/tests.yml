@@ -13,23 +13,30 @@ jobs:
   lint:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
           python-version: "3.13"
-      - run: pip install ruff
+      # The ruff version (and its hashes) pinned in requirements-dev.lock, nothing else.
+      - name: Install the locked ruff
+        run: |
+          awk '/^ruff==/{p=1} p && /^ +#/{exit} p' requirements-dev.lock > "$RUNNER_TEMP/ruff.lock"
+          pip install --require-hashes --no-deps -r "$RUNNER_TEMP/ruff.lock"
       - run: ruff check .
 
   unit:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
           python-version: "3.13"
           cache: pip
-      - run: pip install -r requirements.txt lxml_html_clean -r requirements-dev.txt
+          cache-dependency-path: requirements*.lock
+      - run: |
+          pip install --require-hashes -r requirements.lock
+          pip install --require-hashes -r requirements-dev.lock
       - name: Unit tests (no external tools, no network)
         run: python -m pytest -m "not tools and not network" --disable-socket --allow-unix-socket --allow-hosts=127.0.0.1,localhost -q
 
@@ -40,12 +47,15 @@ jobs:
       run:
         shell: bash -el {0}
     steps:
-      - uses: actions/checkout@v4
-      - uses: mamba-org/setup-micromamba@v2
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: mamba-org/setup-micromamba@add3a49764cedee8ee24e82dfde87f5bc2914462  # v2.0.7
         with:
-          environment-file: environment.yml
+          environment-file: conda-lock.yml
+          environment-name: parafish
           cache-environment: true
-      - run: pip install -r requirements.txt lxml_html_clean -r requirements-dev.txt
+      - run: |
+          pip install --require-hashes -r requirements.lock
+          pip install --require-hashes -r requirements-dev.lock
       # core/config.py defaults to /opt/Trimmomatic (the Docker layout); bioconda puts the
       # JAR and its adapters under $CONDA_PREFIX/share/trimmomatic-<version>-<build>/.
       - name: Locate the Trimmomatic JAR
@@ -60,7 +70,7 @@ jobs:
         env:
           PARAFISH_REQUIRE_TOOLS: "1"
         run: python -m pytest -m "not network" --disable-socket --allow-unix-socket --allow-hosts=127.0.0.1,localhost --cov=. --cov-report=term --cov-report=xml -q
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
         if: always()
         with:
           name: coverage
