@@ -186,6 +186,7 @@ def sample_record_to_sample(record: dict) -> Sample:
 	r1 = Path(r1_value)
 	r2 = Path(r2_value) if r2_value else None
 	group = record.get("group")
+	host = record.get("host")
 	return Sample(
 		internal_id=str(record.get("internal_id") or record.get("internal_sample_id") or slugify(record.get("display_label", "sample"))),
 		display_label=str(record.get("display_label") or record.get("display_name") or record.get("internal_id") or "sample"),
@@ -195,6 +196,7 @@ def sample_record_to_sample(record: dict) -> Sample:
 		selected=bool(record.get("selected", True)),
 		is_control=bool(record.get("is_control", False)),
 		group=str(group).strip() or None if group else None,
+		host=" ".join(str(host).split()) or None if host else None,
 	)
 
 
@@ -405,4 +407,5 @@ def build_sample_store_entry(sample: Sample, r1_path: Path, r2_path: Optional[Pa
 		"selected": sample.selected,
 		"is_control": sample.is_control,
 		"group": sample.group,
+		"host": sample.host,
 	}

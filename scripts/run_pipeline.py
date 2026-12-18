@@ -61,6 +61,8 @@ PUBLIC_INPUTS = {
         "marker": "18S",
         "primer_preset": "18S_V4_TAReuk",
         "db_sources": ["silva", "pr2"],
+        # Plan 1.6: the spiked sample carries the cod host (scripts/build_test_data.py).
+        "hosts": {"syn18s_spiked_02": "Gadus morhua"},
         "samples": {
             "syn18s_blank_01": ("SYN18S_BLANK", PUBLIC_READS / "SYN18S_BLANK_R1.fastq.gz", PUBLIC_READS / "SYN18S_BLANK_R2.fastq.gz"),
             "syn18s_spiked_02": ("SYN18S_SPIKED", PUBLIC_READS / "SYN18S_SPIKED_R1.fastq.gz", PUBLIC_READS / "SYN18S_SPIKED_R2.fastq.gz"),
@@ -103,6 +105,7 @@ def build_stores(
     marker: str = "18S",
     analysis_method: str = "vsearch",
     phylo_mode: str | None = None,
+    hosts: dict | None = None,
 ) -> tuple:
     samples_data = {
         "samples": [
@@ -116,6 +119,7 @@ def build_stores(
                 "selected": True,
                 "is_control": False,
                 "group": None,
+                "host": (hosts or {}).get(internal_id),
             }
             for internal_id, (label, r1, r2) in inputs.items()
         ]
@@ -158,12 +162,14 @@ def main() -> int:
     stages = [s.strip() for s in args.stages.split(",") if s.strip()]
     db_sources = [s.strip() for s in args.db_sources.split(",") if s.strip()]
     marker, primer_preset = "18S", None
+    hosts = {}
     if args.public:
         import os
 
         spec = PUBLIC_INPUTS[args.public]
         inputs = spec["samples"] or _public_coi_samples()
         marker, primer_preset = spec["marker"], spec["primer_preset"]
+        hosts = spec.get("hosts", {})
         # Only the public references, whatever .env says: the run must not depend on
         # files outside the repository.
         db_sources = [source for source in db_sources if source in spec["db_sources"]]
@@ -220,7 +226,7 @@ def main() -> int:
 
     project_data, samples_data, run_config_data = build_stores(
         inputs, out_dir, stages, db_sources, run_id, vsearch_params, marker=marker, analysis_method=args.method,
-        phylo_mode=args.phylo_mode,
+        phylo_mode=args.phylo_mode, hosts=hosts,
     )
     run_config = run_config_from_store(project_data, samples_data, run_config_data)
     run_config.run_id = run_id

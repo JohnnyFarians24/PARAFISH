@@ -430,6 +430,19 @@ def _databases_card():
                                             ),
                                         ],
                                     ),
+                                    # Plan 1.6: the host is declared per sample (Samples table); these
+                                    # sequences catch a host the reference names wrongly.
+                                    html.Div(
+                                        [
+                                            _param_label(
+                                                "Host reference sequences (FASTA path, optional)",
+                                                "Features that align to these sequences with at least 97% identity are marked as host, "
+                                                "whatever their consensus says. The host species of each sample is declared in the "
+                                                "Samples table.",
+                                            ),
+                                            dcc.Input(id="setup-host-sequences", type="text", value="", placeholder="/path/to/host_18S.fasta", debounce=True, className="dash-input", style={"width": "100%"}),
+                                        ],
+                                    ),
                                 ],
                                 style={"display": "grid", "gap": "8px"},
                             )

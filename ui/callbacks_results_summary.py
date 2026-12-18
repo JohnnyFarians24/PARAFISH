@@ -166,7 +166,9 @@ def register_callbacks(app: Any) -> None:
             return empty_state(
                 "No taxonomy. Run the Databases stage with at least one reference database.",
             )
-        return dcc.Graph(figure=stacked_composition_figure(frame, rank or "Consensus_Phylum"), config=_GRAPH_CONFIG)
+        graph = dcc.Graph(figure=stacked_composition_figure(frame, rank or "Consensus_Phylum"), config=_GRAPH_CONFIG)
+        warnings = _host_warnings(run_dir)
+        return html.Div([*warnings, graph]) if warnings else graph
 
     # ── Bloco G — exports ────────────────────────────────────────────────
     @app.callback(
@@ -353,6 +355,22 @@ def _funnel_steps(run_dir: Path, state: dict) -> list[dict]:
     return steps if len(steps) >= 2 else []
 
 
+def _databases_set_dir(run_dir: Path) -> Path:
+    otu = run_dir / "databases" / "otu"
+    return otu if otu.exists() else run_dir / "databases"
+
+
+def _host_warnings(run_dir: Path) -> list:
+    """Plan 1.6: the dominant feature of a sample whose family is not the declared host's."""
+    from databases.host import read_host_warnings
+
+    rows = read_host_warnings(_databases_set_dir(run_dir))
+    return [
+        html.Div(f"Host check, {row.get('sample_id')}: {row.get('warning')}", className="mini-note", style={"marginBottom": "6px", "padding": "6px 10px", "borderLeft": "3px solid var(--amber)", "background": "rgba(210,153,34,.06)"})
+        for row in rows
+    ]
+
+
 def _composition_table(run_dir: Path, rank: str, exclude_host: bool):
     """Relative abundance per sample at ``rank``, as a taxon x sample frame."""
     import pandas as pd
@@ -379,6 +397,10 @@ def _composition_table(run_dir: Path, rank: str, exclude_host: bool):
         return None
     names = dict(zip(taxonomy[id_col].astype(str), taxonomy[rank]))
     host = _HOST_MARKERS
+    # Plan 1.6: with a declared host, the marked features; otherwise the name list.
+    from databases.host import read_host_features
+
+    declared = read_host_features(_databases_set_dir(run_dir))
 
     rows = []
     for index, feature in enumerate(features):
@@ -389,7 +411,9 @@ def _composition_table(run_dir: Path, rank: str, exclude_host: bool):
             taxon = "Unclassified"
         if exclude_host:
             lineage = taxon.lower()
-            if taxon == "Unclassified" or any(marker in lineage for marker in host):
+            if taxon == "Unclassified":
+                continue
+            if feature in declared if declared is not None else any(marker in lineage for marker in host):
                 continue
         rows.append({"taxon": taxon, **{sample: counts[s, index] for s, sample in enumerate(samples)}})
 

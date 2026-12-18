@@ -1,5 +1,29 @@
 # DEVLOG
 
+## 2026-12-18 — Plan task 1.6: the declared host, marked and set apart
+
+**What.** `Sample.host` (Samples table, "Host" column; kept through the store, trimming and
+the run record). `databases/host.py`: a feature is host when its consensus lineage agrees
+with the declared host's NCBI lineage at every rank both name and reaches class or deeper
+(no parasite of a fish is a fish; a bare "Eukaryota" or "Chordata" is not enough), or when
+it aligns to the user's host sequences (Setup, FASTA path; vsearch usearch_global 97%, both
+strands). Without a taxdump the host's lineage is its binomial, so only genus and species
+decide. `metrics/host_features.csv` lists the marked features with the reason
+(lineage / sequence). `metrics/host_check.csv`: per sample with a declared host, the
+feature with most reads, its share, its consensus family, and "family differs" with a
+warning when that family is not the host's (thesis 5.4.4: the scabbardfish named *Labrus
+bergylta*). The results page shows those warnings above the composition.
+
+**Views.** The composition (now excluding the host by default) and the ordination drop the
+marked features when the run declared a host; otherwise the old name list (every chordate,
+the diet included) still applies.
+
+**Public set.** The spiked 18S sample declares Gadus morhua: OTU1/ASV1 marked by lineage,
+host check "ok" (Gadidae, 80% of the reads). New golden files only; nothing else changed.
+
+**Pending in #24.** The SAC samples of the 141: declare Aphanopus carbo and check that the
+warning appears without intervention. The sample sheet (5.2) will fill the host in bulk.
+
 ## 2026-12-18 — Plan task 1.1: a coherent consensus on the common spine
 
 **What.** `databases/consensus.py` replaces the three consensus rules. Every source call is
