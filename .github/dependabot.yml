@@ -1,0 +1,13 @@
+# Weekly update pull requests, opened by GitHub's Dependabot. A pip update must also
+# regenerate requirements.lock / requirements-dev.lock and docker/env-manifest.txt in the
+# same pull request, or the docker-validation workflow fails on the manifest check.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
