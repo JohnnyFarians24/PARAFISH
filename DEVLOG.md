@@ -1,5 +1,44 @@
 # DEVLOG
 
+## 2026-12-18 — Plan task 1.1: a coherent consensus on the common spine
+
+**What.** `databases/consensus.py` replaces the three consensus rules. Every source call is
+a vote: its lineage in the NCBI spine (1.3) when every call of the feature was translated,
+otherwise as the source wrote it. An alignment (NCBI, BOLD) votes only at the ranks its
+identity reaches (1.2's floors, 97/95/90; `{}` disables), so a 92% BLAST hit votes for the
+family and above and no longer vetoes or adds a genus. SINTAX calls arrive already moved up
+by 1.2. The ranks are walked from the top down; the walk stops at the first rank where the
+votes that name one disagree. The agreed taxon's whole lineage is taken from one vote that
+names it, so on the spine it is NCBI's lineage of that taxon. lca: every vote that names
+the rank agrees. strict: every vote names it and agrees, so its support is always n/n.
+majority: one taxon named by more than half of all votes; the others are set aside below.
+A binomial also names its genus (as BLAST hits already did). Without the spine only family,
+genus and species are compared (the upper names of different references are not
+comparable) and the deepest upper rank the votes agree on is the fallback.
+
+**New columns.** `Consensus_Support` ("1/2": votes naming the consensus taxon / votes cast)
+and, when the consensus rank rests on one of several sources, `Warnings` = "genus from a
+single source (PR2, 1/2)". The Setup labels of the three rules say what each one does.
+
+**Tests.** The thesis cases on the public taxdump (now also Micromesistius poutassou, Sus
+scrofa and Homo sapiens: 865 taxa): cod host with blue whiting from GenBank -> Gadidae with
+NCBI's lineage, 3/3 (majority keeps Gadus morhua, 2/3); mammal OTU with a GenBank-only
+species -> taken, but 1/3 and flagged; public OTU4 (#19) -> never a fish under
+Platyhelminthes. A property test over 400 random combinations of real NCBI taxa (x3 rules)
+checks that every consensus lineage is the spine's lineage of its deepest taxon; another,
+without the spine, that the lineage is always one source's own. Both property tests fail
+when the lineage is assembled from several votes; the thesis cases fail with the old
+bottom-up acceptance.
+
+**Public re-freeze.** Lineages now NCBI's: Vertebrata/Actinopterygii -> Chordata/Actinopteri
+with Gadiformes/Gadidae filled; Nematozoa/Ascaridida -> Nematoda/Rhabditida with
+Raphidascarididae filled; OTU3/ASV2 genus Hysterothylacium flagged 1/2 (PR2 only), OTU4
+order Azygiida flagged 1/2 (SILVA only). No call changed rank. taxa_table_class follows
+(Actinopteri), and the tree labels.
+
+**Pending in #19.** Re-run the faneca and the 141 samples with the full taxdump and look at
+how many consensus ranks are single-source.
+
 ## 2026-12-18 — Plan task 1.3: a common taxonomic spine (NCBI Taxonomy, local taxdump)
 
 **What.** With `DB_TAXDUMP_PATH` set, every source call is translated to an NCBI taxid
