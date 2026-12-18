@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Optional
 
 from core.config import DEFAULT_PR2_DADA2_FASTA_PATH, DEFAULT_PR2_MOTHUR_FASTA_PATH, DEFAULT_PR2_MOTHUR_TAX_PATH, DEFAULT_PR2_URL
-from core.utils import _gunzip_file, is_pr2_placeholder, PR2_RANK_LABELS, SINTAX_FORMAT_VERSION, taxonomy_fields_to_sintax
+from core.utils import _gunzip_file, is_placeholder_name, is_pr2_placeholder, PR2_RANK_LABELS, SINTAX_FORMAT_VERSION, taxonomy_fields_to_sintax
 
 
 def _normalize_pr2_mothur_db(fasta_in: Path, tax_in: Path, out_fasta: Path) -> int:
@@ -30,6 +30,10 @@ def _normalize_pr2_mothur_db(fasta_in: Path, tax_in: Path, out_fasta: Path) -> i
 				"" if is_pr2_placeholder(f) else f.strip()
 				for f in taxonomy.strip().strip(";").split(";")
 			]
+			# An environmental species label ("uncultured_eukaryote") is not a species:
+			# the record keeps its lineage and loses the species rank (plan task 1.4).
+			if fields and is_placeholder_name(fields[-1]):
+				fields[-1] = ""
 			tax_by_id[seq_id] = fields
 
 	out_fasta.parent.mkdir(parents=True, exist_ok=True)

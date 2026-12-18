@@ -45,16 +45,10 @@ _TAXID_RE = re.compile(r"^\d+$")
 # Words that mark a name as a placeholder rather than a taxon. NCBI Taxonomy files
 # environmental sequences under names such as "uncultured eukaryote" with rank
 # "species", and SILVA writes the same kind of label ("uncultured_eukaryote"); taken at
-# face value they count an unidentified sequence as resolved to species.
-_PLACEHOLDER_MARKERS = frozenset(
-    {"uncultured", "unidentified", "unclassified", "environmental", "sample", "clone", "isolate", "metagenome", "symbiont"}
-)
-
-
-def is_placeholder_name(name) -> bool:
-    """True for "uncultured eukaryote", "uncultured_marine_eukaryote", "environmental sample"..."""
-    tokens = str(name or "").replace("_", " ").lower().split()
-    return bool(_PLACEHOLDER_MARKERS & {token.strip(".,;()") for token in tokens})
+# face value they count an unidentified sequence as resolved to species. One definition,
+# shared with the reference conversions (core.utils).
+from core.utils import PLACEHOLDER_MARKERS as _PLACEHOLDER_MARKERS  # noqa: E402,F401
+from core.utils import is_placeholder_name  # noqa: E402,F401
 
 
 def _clean_taxids(taxids: Iterable[str]) -> List[str]:

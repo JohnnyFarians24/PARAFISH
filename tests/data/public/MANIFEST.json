@@ -128,13 +128,16 @@
         }
       },
       "records": {
-        "silva": 332
+        "silva": 333
+      },
+      "silva_added_by_accession": {
+        "FR874430": "environmental name on a teleost lineage (thesis 5.4.4, plan 1.4)"
       },
       "seed": 20261218,
       "outputs": {
         "tests/data/public/references/silva_mini.fasta.gz": {
-          "sha256": "c25b2b34517ae8e3fc81e38a3674475769853e92f8b983280fa84eea9b0cbade",
-          "bytes": 68415
+          "sha256": "6aea3d7109eb51c07d4ce0bb2f38dc6527dc059de45e731370e3cb1c9d9508d1",
+          "bytes": 69034
         },
         "tests/data/public/references/tax_slv_ssu_mini.txt.gz": {
           "sha256": "40ccaa6d5f69636ec72138db74bb009a734e7873750c08c3bad76a1492b22f64",

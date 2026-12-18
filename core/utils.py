@@ -248,7 +248,12 @@ def _mirror_output_to_results(source_path, results_path):
 # "Phylum=Opisthokonta", so the name must change for it to be rebuilt.
 # v4: SILVA stops claiming p/c/o/f/g positionally on lineages that declare no ranks
 # (it was emitting Phylum=Amorphea, Genus=Teleostei). Same reason: v3 caches are wrong.
-SINTAX_FORMAT_VERSION = "v4"
+# v5: species names cleaned before they reach the reference (plan task 1.4): SILVA's
+# appended common names are removed ("Gadus morhua (Atlantic cod)" -> "Gadus morhua"), and
+# an environmental name ("uncultured marine picoeukaryote") loses the species rank in
+# SILVA, PR2 and SINTAX-format user references, keeping its lineage above. v4 caches
+# still carry both, so the name must change for them to be rebuilt.
+SINTAX_FORMAT_VERSION = "v5"
 
 _SINTAX_BASE_RANKS = ("d", "p", "c", "o", "f", "g", "s")
 
@@ -287,6 +292,34 @@ _PR2_PLACEHOLDER = _re.compile(r"(_X+|_sp\.?)$", _re.IGNORECASE)
 def is_pr2_placeholder(value) -> bool:
 	"""True for PR2's ``*_X``/``*_XX``/``*_sp.`` unresolved-lineage markers."""
 	return bool(_PR2_PLACEHOLDER.search(str(value or "").strip()))
+
+
+# Words that mark a name as an environmental or placeholder label rather than a taxon
+# ("uncultured eukaryote", "Eukaryota environmental sample", "unidentified marine
+# organism", "marine metagenome"). Shared by the reference conversions here and by the
+# hit normalisation in databases (ncbi_lineage.is_placeholder_name).
+PLACEHOLDER_MARKERS = frozenset(
+	{"uncultured", "unidentified", "unclassified", "environmental", "sample", "clone", "isolate", "metagenome", "symbiont"}
+)
+
+
+def is_placeholder_name(name) -> bool:
+	"""True for "uncultured eukaryote", "uncultured_marine_eukaryote", "environmental sample"..."""
+	tokens = str(name or "").replace("_", " ").lower().split()
+	return bool(PLACEHOLDER_MARKERS & {token.strip(".,;()") for token in tokens})
+
+
+_TRAILING_COMMON_NAME = _re.compile(r"\s+\([^()]*\)\s*$")
+
+
+def strip_common_name(name) -> str:
+	"""SILVA appends a common name to many organisms: "Gadus morhua (Atlantic cod)".
+
+	Kept, it became part of the species ("Gadus_morhua_(Atlantic_cod)") in every table,
+	so the same fish had a different name in SILVA and in every other source. Only a
+	trailing parenthesis is removed; a name without one is returned unchanged.
+	"""
+	return _TRAILING_COMMON_NAME.sub("", str(name or "").strip())
 
 
 def _clean_taxon(value) -> str:

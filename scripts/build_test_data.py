@@ -72,6 +72,11 @@ SPIKES = {
     "Bothriocephalus_scorpii": "AJ228776",
 }
 HOST_SPECIES = "Gadus morhua"
+# SILVA records added to the minimal reference by accession, each for the behaviour it
+# tests. FR874430 is the only teleost record in SILVA 138.2 NR99 named as an environmental
+# sequence ("uncultured marine picoeukaryote", lineage down to Teleostei); in the thesis it
+# is the record that kept the host OTU at the domain (section 5.4.4, plan task 1.4).
+EXTRA_SILVA = {"FR874430": "environmental name on a teleost lineage (thesis 5.4.4, plan 1.4)"}
 DIVERGENCE = 0.05
 PAIRS = {
     "SYN18S_SPIKED": {"host": 1600, "Hysterothylacium_reliquens": 200, "H_reliquens_divergent": 200,
@@ -373,7 +378,7 @@ def cmd_refs(args) -> int:
         lineage = _silva_lineage(header)
         if not eligible(lineage):
             continue
-        if genus_of(lineage) in target_genera:
+        if genus_of(lineage) in target_genera or header.split(".")[0] in EXTRA_SILVA:
             kept.append((header, seq))
         elif lineage[-2] in target_families:
             family = lineage[-2]
@@ -439,6 +444,7 @@ def cmd_refs(args) -> int:
             **({"pr2": {"file": Path(args.pr2_fasta).name, "licence": "MIT (PR2 repository): https://github.com/pr2database/pr2database/blob/master/LICENSE.md"}} if args.pr2_fasta else {}),
         },
         "records": {"silva": len(kept)},
+        "silva_added_by_accession": EXTRA_SILVA,
         "seed": args.seed,
         "outputs": _outputs(written),
     }
