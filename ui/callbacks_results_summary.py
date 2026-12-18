@@ -335,7 +335,7 @@ def _funnel_steps(run_dir: Path, state: dict) -> list[dict]:
         for column, label in (
             ("input_reads", "Primers removed"),
             ("trimmed_reads", "After trimming"),
-            ("assembled_reads", "Merged (PEAR)"),
+            ("assembled_reads", "Merged"),
         ):
             if column in frame.columns:
                 total = float(frame[column].fillna(0).sum())

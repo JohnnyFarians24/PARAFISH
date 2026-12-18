@@ -68,7 +68,7 @@ def require_tools(*names: str) -> None:
 # tests that use it are marked ``tools``: the CI job with the tools runs them, and with
 # PARAFISH_REQUIRE_TOOLS=1 a missing tool fails them instead of skipping them.
 
-PUBLIC_RUN_TOOLS = ("vsearch", "fastqc", "trimmomatic", "pear", "cutadapt", "mafft", "FastTree", "raxml-ng", "dada2")
+PUBLIC_RUN_TOOLS = ("vsearch", "fastqc", "trimmomatic", "cutadapt", "mafft", "FastTree", "raxml-ng", "dada2")
 _PUBLIC_RUNS: dict = {}
 
 

@@ -250,7 +250,7 @@ def read_fate_figure(tracking: "pd.DataFrame") -> Optional[go.Figure]:
     samples = tracking["sample"].tolist()
     categories = [
         ("assembled_reads", "Merged (kept)", _GREEN),
-        ("discarded_reads", "Discarded by PEAR", _AMBER),
+        ("discarded_reads", "Discarded by the merger", _AMBER),
         ("not_assembled_reads", "Not merged", _PURPLE),
         ("forward_only", "Forward only", _BLUE),
         ("reverse_only", "Reverse only", _TEAL),
@@ -275,7 +275,7 @@ def read_fate_figure(tracking: "pd.DataFrame") -> Optional[go.Figure]:
 
 
 def assembly_rate_figure(tracking: "pd.DataFrame") -> Optional[go.Figure]:
-    """Share of trimmed pairs PEAR managed to merge, per sample.
+    """Share of trimmed pairs the merger (VSEARCH or PEAR) managed to merge, per sample.
 
     Returns ``None`` for single-end runs, where there is nothing to merge.
     """

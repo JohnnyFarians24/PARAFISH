@@ -36,7 +36,7 @@ from phylo import phylo_input_error
 from phylo.phylo_metrics import build_metrics_from_files
 from phylo.phylo_runner import run_phylo as run_phylo_step
 from preprocess.cutadapt_runner import resolve_primers, run_cutadapt
-from preprocess.pear_runner import run_pear
+from preprocess.merge_runner import merger_of, run_merge
 from preprocess.preprocess_metrics import build_preprocess_metrics
 from preprocess.trimmomatic_runner import run_trimmomatic
 from qc.fastqc_runner import run_fastqc
@@ -541,12 +541,14 @@ def _run_pipeline_thread(run_config, run_config_data, progress_path):
                     if _ensure_existing_path(trim_res.files.get("r2_trimmed"), "Preprocess", sample.internal_id, "r2_trimmed") is None:
                         all_ok = False
                         continue
-                    pear_res = run_pear(sample, run_config, trim_res)
+                    pear_res = run_merge(sample, run_config, trim_res)
+                    # The merge step keeps the "pear" slot whatever the merger (plan 2.1).
                     preprocess_outputs[sample.internal_id]["pear"] = serialize_step_output(pear_res)
+                    merger_name = "PEAR" if merger_of(run_config) == "pear" else "VSEARCH merge"
                     entry = _log_entry(
                         utc_now_iso(),
                         "OK" if pear_res.success else "ERR",
-                        f"PEAR {sample.internal_id}: {pear_res.error_message or 'OK'}" if not pear_res.success else f"PEAR {sample.internal_id}: OK",
+                        f"{merger_name} {sample.internal_id}: {pear_res.error_message or 'OK'}" if not pear_res.success else f"{merger_name} {sample.internal_id}: OK",
                     )
                     logs.append(entry)
                     append_log(progress_path, entry)

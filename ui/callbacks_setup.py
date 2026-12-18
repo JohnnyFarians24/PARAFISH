@@ -349,6 +349,8 @@ def register_callbacks(app: Any) -> None:
         State("setup-detection-min-reads", "value"),
         State("setup-detection-min-relative", "value"),
         State("setup-host-sequences", "value"),
+        State("setup-merger", "value"),
+        State("setup-merge-max-diffs", "value"),
         prevent_initial_call=True,
     )
     def _run_pipeline(n_clicks,
@@ -398,6 +400,8 @@ def register_callbacks(app: Any) -> None:
                       detection_min_reads=None,
                       detection_min_relative=None,
                       host_sequences=None,
+                      merger=None,
+                      merge_max_diffs=None,
     ):
         import sys
         import traceback
@@ -451,6 +455,8 @@ def register_callbacks(app: Any) -> None:
                 detection_min_reads,
                 detection_min_relative,
                 host_sequences,
+                merger,
+                merge_max_diffs,
             )
         except PreventUpdate:
             raise
@@ -506,6 +512,8 @@ def register_callbacks(app: Any) -> None:
                             detection_min_reads=None,
                             detection_min_relative=None,
                       host_sequences=None,
+                      merger=None,
+                      merge_max_diffs=None,
     ):
         if not n_clicks:
             raise PreventUpdate
@@ -546,6 +554,11 @@ def register_callbacks(app: Any) -> None:
             "min_length": pear_min_length,
             "p_value": pear_pvalue,
         })
+        # Plan 2.1: VSEARCH merges by default; PEAR only when chosen (non-commercial licence).
+        if merger in ("vsearch", "pear"):
+            run_config.pear_params["merger"] = merger
+        if merge_max_diffs is not None:
+            run_config.pear_params["max_diffs"] = int(merge_max_diffs)
         window_size, window_quality = run_config.trimmomatic_params.get("window_size", 4), run_config.trimmomatic_params.get("window_quality", 20)
         if trim_slidingwindow and ":" in str(trim_slidingwindow):
             raw_size, raw_quality = str(trim_slidingwindow).split(":", 1)

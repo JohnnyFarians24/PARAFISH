@@ -45,7 +45,7 @@ The UI is exposed on port 8050.
 ## Verify tools inside the container
 
 ```bash
-docker compose exec parafish python -c "import shutil; tools = ['fastqc', 'vsearch', 'pear', 'mafft', 'FastTree', 'raxml-ng', 'blastn']; print({t: bool(shutil.which(t)) for t in tools})"
+docker compose exec parafish python -c "import shutil; tools = ['fastqc', 'vsearch', 'mafft', 'FastTree', 'raxml-ng', 'blastn']; print({t: bool(shutil.which(t)) for t in tools})"
 ```
 
 ## Updating databases

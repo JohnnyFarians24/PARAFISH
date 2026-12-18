@@ -7,7 +7,7 @@ from dash import html
 
 PIPELINE_STEPS = [
 	("QC", "Quality control", "◫"),
-	("Preprocess", "Trimmomatic + PEAR", "⟐"),
+	("Preprocess", "Trimmomatic + merge", "⟐"),
 	("Analysis", "VSEARCH + DADA2", "⌬"),
 	("Databases", "Taxonomy consensus", "◎"),
 	("Phylo", "Trees and support", "☰"),

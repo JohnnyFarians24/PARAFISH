@@ -662,17 +662,17 @@ def register_callbacks(app: Any) -> None:
                 pear_record = (preprocess_record.get("outputs") or {}).get(sample_id, {}).get("pear")
                 if not pear_record:
                     success = False
-                    log_lines.append({"ts": utc_now_iso(), "level": "ERR", "msg": f"Missing PEAR output for {sample_id}"})
+                    log_lines.append({"ts": utc_now_iso(), "level": "ERR", "msg": f"Missing merge output for {sample_id}"})
                     continue
                 assembled_value = (pear_record.get("files") or {}).get("assembled")
                 if not assembled_value:
                     success = False
-                    log_lines.append({"ts": utc_now_iso(), "level": "ERR", "msg": f"PEAR assembled path missing for {sample_id}"})
+                    log_lines.append({"ts": utc_now_iso(), "level": "ERR", "msg": f"Merged reads path missing for {sample_id}"})
                     continue
                 assembled_path = Path(assembled_value)
                 if not assembled_path.exists():
                     success = False
-                    log_lines.append({"ts": utc_now_iso(), "level": "ERR", "msg": f"PEAR assembled file missing for {sample_id}"})
+                    log_lines.append({"ts": utc_now_iso(), "level": "ERR", "msg": f"Merged reads file missing for {sample_id}"})
                     continue
                 filter_res = run_vsearch_filter_sample(assembled_path, run_config, run_config.output_dir / "analysis" / sample_id, sample_id)
                 outputs.setdefault(sample_id, {})["vsearch_filter"] = serialize_step_output(filter_res)

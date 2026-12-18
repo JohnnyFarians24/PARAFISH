@@ -8,7 +8,7 @@ from typing import Any
 from dash import Input, Output, State, dcc, html, no_update
 from dash.exceptions import PreventUpdate
 
-from preprocess.pear_runner import run_pear
+from preprocess.merge_runner import merger_of, run_merge
 from preprocess.preprocess_metrics import build_preprocess_metrics
 from preprocess.trimmomatic_runner import run_trimmomatic
 from ui.components.log_viewer import log_viewer
@@ -99,10 +99,18 @@ def register_callbacks(app: Any) -> None:
                 _param_row("Leading / Trailing", f"{trim.get('leading', 3)} / {trim.get('trailing', 3)}", "cut low-quality ends"),
                 _param_row("Sliding window", window, "window:quality"),
                 _param_row("Min length", trim.get("minlen", 50), "bp"),
-                html.Div("PEAR — paired-end merging", className="param-section-title", style={"marginTop": "10px"}),
+                html.Div(
+                    f"{'PEAR' if pear.get('merger') == 'pear' else 'VSEARCH'} — paired-end merging",
+                    className="param-section-title",
+                    style={"marginTop": "10px"},
+                ),
                 _param_row("Min overlap", pear.get("min_overlap", 10), "bp"),
                 _param_row("Min length", pear.get("min_length", 200), "bp"),
-                _param_row("P-value", pear.get("p_value", 0.01), "assembly threshold"),
+                (
+                    _param_row("P-value", pear.get("p_value", 0.01), "assembly threshold")
+                    if pear.get("merger") == "pear"
+                    else _param_row("Max differences", pear.get("max_diffs", 10), "in the overlap")
+                ),
             ],
             className="param-grid",
         )
@@ -369,13 +377,14 @@ def register_callbacks(app: Any) -> None:
                 continue
 
             if sample.mode.value == "PE":
-                pear_result = run_pear(sample, run_config, trim_result)
+                pear_result = run_merge(sample, run_config, trim_result)
                 outputs[sample.internal_id]["pear"] = serialize_step_output(pear_result)
+                merger_name = "PEAR" if merger_of(run_config) == "pear" else "VSEARCH merge"
                 if pear_result.success:
-                    log_lines.append({"ts": utc_now_iso(), "level": "OK", "msg": f"PEAR completed: {sample.internal_id}"})
+                    log_lines.append({"ts": utc_now_iso(), "level": "OK", "msg": f"{merger_name} completed: {sample.internal_id}"})
                 else:
                     all_success = False
-                    log_lines.append({"ts": utc_now_iso(), "level": "ERR", "msg": f"PEAR failed: {sample.internal_id} -> {pear_result.error_message or 'unknown error'}"})
+                    log_lines.append({"ts": utc_now_iso(), "level": "ERR", "msg": f"{merger_name} failed: {sample.internal_id} -> {pear_result.error_message or 'unknown error'}"})
 
         try:
             metrics_files = {key: str(path) for key, path in build_preprocess_metrics(run_config.output_dir / "preprocess").items()}
