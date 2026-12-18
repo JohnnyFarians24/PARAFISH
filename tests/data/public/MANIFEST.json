@@ -156,17 +156,17 @@
     "taxdump": {
       "source": "NCBI Taxonomy taxdump (taxdump), downloaded from https://ftp.ncbi.nlm.nih.gov/pub/taxonomy/",
       "licence": "Public domain (information created by or for the US government; NLM acknowledgment requested): https://www.ncbi.nlm.nih.gov/home/about/policies/",
-      "selection": "every taxon named in a lineage of the minimal SILVA and PR2 references (homonyms included) and all its ancestors",
-      "names_looked_up": 305,
-      "taxa": 843,
+      "selection": "every taxon named in a lineage of the minimal SILVA and PR2 references (homonyms included), plus Micromesistius poutassou, Sus scrofa, Homo sapiens for the consensus tests, and all their ancestors",
+      "names_looked_up": 308,
+      "taxa": 865,
       "outputs": {
         "tests/data/public/references/taxdump_mini/nodes.dmp": {
-          "sha256": "fc8bb0bec3a03ef2b65b1f2c40db11a1d8f7a9a77147e82348eacdd110b633bc",
-          "bytes": 66558
+          "sha256": "384a4b99423a85eda90337bb8feaa80314d9ef28bb5fd0600b7a9f907ec08b32",
+          "bytes": 68273
         },
         "tests/data/public/references/taxdump_mini/names.dmp": {
-          "sha256": "1531587c56985297941ef3d6f04e7bda0f06a804c64815ace05ffd393b54e504",
-          "bytes": 95829
+          "sha256": "d2d9864652f4346ae3ce5cbf092fd9db5edec9006315af3bc74bc5e6d7c8ad4b",
+          "bytes": 99252
         }
       }
     }

@@ -431,6 +431,45 @@
 8926	|	Ciconiidae	|		|	scientific name	|
 8926	|	storks	|		|	genbank common name	|
 8927	|	Ciconia	|		|	scientific name	|
+9347	|	eutherian mammals	|		|	common name	|
+9347	|	Eutheria	|		|	scientific name	|
+9347	|	Placentalia	|		|	synonym	|
+9347	|	placental mammals	|		|	common name	|
+9347	|	placentals	|	placentals <blast name>	|	blast name	|
+9347	|	placentals	|	placentals <genbank common name>	|	genbank common name	|
+9443	|	Primata	|		|	synonym	|
+9443	|	primate	|		|	equivalent name	|
+9443	|	Primates Linnaeus, 1758	|		|	authority	|
+9443	|	primates	|	primates <blast name>	|	blast name	|
+9443	|	primates	|	primates <genbank common name>	|	genbank common name	|
+9443	|	Primates	|		|	scientific name	|
+9526	|	Catarrhini	|		|	scientific name	|
+9604	|	great apes	|		|	genbank common name	|
+9604	|	Hominidae Gray, 1825	|		|	authority	|
+9604	|	Hominidae	|		|	scientific name	|
+9604	|	Pongidae	|		|	synonym	|
+9605	|	Homo Linnaeus, 1758	|		|	authority	|
+9605	|	Homo	|		|	scientific name	|
+9605	|	humans	|		|	common name	|
+9606	|	Homo sapiens Linnaeus, 1758	|		|	authority	|
+9606	|	Homo sapiens	|		|	scientific name	|
+9606	|	human	|		|	genbank common name	|
+9821	|	boars	|		|	common name	|
+9821	|	pigs	|	pigs <Suidae>	|	genbank common name	|
+9821	|	Suidae	|		|	scientific name	|
+9822	|	Sus	|		|	scientific name	|
+9823	|	pig	|		|	genbank common name	|
+9823	|	pigs	|	pigs <Sus scrofa>	|	common name	|
+9823	|	Sus scrofa Linnaeus, 1758	|		|	authority	|
+9823	|	Sus scrofa LW	|		|	includes	|
+9823	|	Sus scrofa Pietrain	|		|	includes	|
+9823	|	Sus scrofa	|		|	scientific name	|
+9823	|	swine	|		|	common name	|
+9823	|	USNM 83518	|	USNM 83518 <type material>	|	type material	|
+9823	|	USNM-83518	|	USNM-83518 <type material>	|	type material	|
+9823	|	USNM:83518	|	USNM:83518 <type material>	|	type material	|
+9823	|	USNM83518	|	USNM83518 <type material>	|	type material	|
+9823	|	wild boar	|		|	common name	|
 10205	|	bryozoans	|	bryozoans <blast name>	|	blast name	|
 10205	|	bryozoans	|	bryozoans <genbank common name>	|	genbank common name	|
 10205	|	Bryozoa	|		|	scientific name	|
@@ -586,6 +625,8 @@
 32523	|	tetrapods	|		|	genbank common name	|
 32524	|	Amniota	|		|	scientific name	|
 32524	|	amniotes	|		|	genbank common name	|
+32525	|	Theria Parker & Haswell, 1897	|		|	authority	|
+32525	|	Theria	|	Theria <mammals>	|	scientific name	|
 32561	|	Diapsida	|		|	synonym	|
 32561	|	diapsids	|		|	genbank common name	|
 32561	|	Sauria	|		|	scientific name	|
@@ -645,11 +686,16 @@
 35072	|	Antedonidae	|		|	scientific name	|
 35493	|	Streptophyta Bremer, 1985	|		|	authority	|
 35493	|	Streptophyta	|		|	scientific name	|
+35497	|	Suiformes	|	Suiformes <Suina>	|	in-part	|
+35497	|	Suina	|		|	scientific name	|
 35718	|	Chaetomiaceae G. Winter, 1885	|		|	authority	|
 35718	|	Chaetomiaceae	|		|	scientific name	|
 36660	|	Azygiida	|		|	scientific name	|
 39821	|	bloodworms	|		|	genbank common name	|
 39821	|	Glyceridae	|		|	scientific name	|
+40674	|	Mammalia	|		|	scientific name	|
+40674	|	mammals	|	mammals <blast name>	|	blast name	|
+40674	|	mammals	|	mammals <genbank common name>	|	genbank common name	|
 41424	|	Heterocheilidae	|	Heterocheilidae <nematodes>	|	scientific name	|
 41665	|	Neopterygii	|		|	scientific name	|
 41665	|	Neopterygi	|		|	synonym	|
@@ -897,6 +943,16 @@
 78516	|	Didymozoidae	|		|	scientific name	|
 78536	|	Euphyllophyta	|		|	scientific name	|
 78536	|	euphyllophytes	|		|	equivalent name	|
+81635	|	Micromesistius	|		|	scientific name	|
+81636	|	blue whiting	|		|	genbank common name	|
+81636	|	Boreogadus poutassou	|		|	synonym	|
+81636	|	Couch's whiting	|		|	common name	|
+81636	|	Gadus poutassou	|		|	synonym	|
+81636	|	Merlangus poutassou Risso, 1827	|		|	authority	|
+81636	|	Merlangus poutassou	|		|	synonym	|
+81636	|	Micromesistius poutassou (Risso, 1827)	|		|	authority	|
+81636	|	Micromesistius poutassou	|		|	scientific name	|
+81636	|	poutassou	|		|	common name	|
 83204	|	Patagonotothen	|		|	scientific name	|
 84337	|	Diplostraca	|		|	scientific name	|
 84644	|	Catla	|		|	synonym	|
@@ -916,6 +972,10 @@
 89575	|	Galaxiella pusillus Mack, 1936	|		|	authority	|
 89575	|	Galaxiella pusillus	|		|	synonym	|
 89593	|	Craniata	|	Craniata <chordates>	|	scientific name	|
+91561	|	Artiodactyla	|		|	scientific name	|
+91561	|	Cetartiodactyla	|		|	synonym	|
+91561	|	even-toed ungulates & whales	|	even-toed ungulates & whales <blast name>	|	blast name	|
+91561	|	even-toed ungulates & whales	|	even-toed ungulates & whales <genbank common name>	|	genbank common name	|
 91827	|	core eudicots	|		|	equivalent name	|
 91827	|	core eudicotyledons	|		|	equivalent name	|
 91827	|	Gunneridae D.E.Soltis, P.S.Soltis & W.S.Judd, 2007	|		|	authority	|
@@ -1170,6 +1230,8 @@
 205134	|	Puntius sophore (Hamilton, 1822)	|		|	authority	|
 205134	|	Puntius sophore	|		|	scientific name	|
 205134	|	ZRC:35064	|	ZRC:35064 <neotype>	|	type material	|
+207598	|	Homininae	|		|	scientific name	|
+207598	|	Homo/Pan/Gorilla group	|		|	synonym	|
 209221	|	Betta pi	|		|	scientific name	|
 209221	|	Betta pi Tan, 1998	|		|	authority	|
 216272	|	Neritoidea	|		|	scientific name	|
@@ -1244,6 +1306,13 @@
 307955	|	eyeless golden-line fish	|		|	genbank common name	|
 307955	|	Sinocyclocheilus anophthalmus Chen, Chu, Luo & Wu, 1988	|		|	authority	|
 307955	|	Sinocyclocheilus anophthalmus	|		|	scientific name	|
+314145	|	Laurasiatheria	|		|	scientific name	|
+314146	|	Euarchontoglires	|		|	scientific name	|
+314293	|	Anthropoidea	|		|	synonym	|
+314293	|	Simiiformes	|		|	scientific name	|
+314295	|	ape	|	ape <primates>	|	common name	|
+314295	|	apes	|		|	genbank common name	|
+314295	|	Hominoidea	|		|	scientific name	|
 315768	|	Crepidula osculans Adams, 1852	|		|	authority	|
 315768	|	Crepidula osculans	|		|	synonym	|
 315768	|	Phenacolepas osculans (Adams, 1852)	|		|	authority	|
@@ -1306,6 +1375,7 @@
 368077	|	Robinia aurata Pankov, Webster, Blasco-Costa, Gibson, Littlewood & Kostadinova, 2006	|		|	authority	|
 368077	|	Robinia aurata	|		|	scientific name	|
 368081	|	Aponurus sp. DTJL-2006	|		|	scientific name	|
+376913	|	Haplorrhini	|		|	scientific name	|
 383926	|	Huitaca	|		|	scientific name	|
 383927	|	Huitaca sp. MCZDNA101407	|		|	scientific name	|
 383981	|	Neogovea	|		|	scientific name	|
@@ -1557,6 +1627,8 @@
 1365976	|	Echinophallidae	|		|	scientific name	|
 1365978	|	Neobothriocephalus aspinosus Mateo & Bullock, 1966	|		|	authority	|
 1365978	|	Neobothriocephalus aspinosus	|		|	scientific name	|
+1437010	|	Boreoeutheria	|		|	scientific name	|
+1437010	|	Boreotheria	|		|	synonym	|
 1437183	|	Mesangiospermae M.J.Donoghue, J.A.Doyle & P.D.Cantino, 2007	|		|	authority	|
 1437183	|	Mesangiospermae	|		|	scientific name	|
 1437201	|	Pentapetalae D.E.Soltis, P.S.Soltis & W.S.Judd, 2007	|		|	authority	|

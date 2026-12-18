@@ -456,6 +456,11 @@ def cmd_refs(args) -> int:
 # ── taxdump ─────────────────────────────────────────────────────────────────
 
 
+# Taxa that only GenBank names in the thesis cases the consensus tests reproduce (plan 1.1,
+# thesis 4.4.5): the blue whiting a BLAST hit gives for the cod host, and mammals.
+TAXDUMP_EXTRA_NAMES = ("Micromesistius poutassou", "Sus scrofa", "Homo sapiens")
+
+
 def cmd_taxdump(args) -> int:
     """A minimal NCBI taxdump for the names of the public references (plan 1.3).
 
@@ -479,6 +484,7 @@ def cmd_taxdump(args) -> int:
                 if level and not is_pr2_placeholder(level):
                     names.add(level.replace("_", " "))
     names = {name for name in names if name and not is_placeholder_name(name)}
+    names.update(TAXDUMP_EXTRA_NAMES)
 
     source = Path(args.taxdump)
     spine = Spine(spine_db_for(source))
@@ -503,7 +509,7 @@ def cmd_taxdump(args) -> int:
     manifest["parts"]["taxdump"] = {
         "source": f"NCBI Taxonomy taxdump ({source.name}), downloaded from https://ftp.ncbi.nlm.nih.gov/pub/taxonomy/",
         "licence": "Public domain (information created by or for the US government; NLM acknowledgment requested): https://www.ncbi.nlm.nih.gov/home/about/policies/",
-        "selection": "every taxon named in a lineage of the minimal SILVA and PR2 references (homonyms included) and all its ancestors",
+        "selection": "every taxon named in a lineage of the minimal SILVA and PR2 references (homonyms included), plus " + ", ".join(TAXDUMP_EXTRA_NAMES) + " for the consensus tests, and all their ancestors",
         "names_looked_up": len(names),
         "taxa": len(keep),
         "outputs": _outputs(written),
