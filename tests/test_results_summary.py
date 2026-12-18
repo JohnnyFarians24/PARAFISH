@@ -352,23 +352,28 @@ class GoldenLayoutTests(unittest.TestCase):
         self.assertEqual(rows["aptl64b_02"]["richness"], 4)
         self.assertEqual(rows["aptl64f_01"]["richness"], 2)
 
-    def test_reader_sees_the_frozen_real_run(self):
-        """The stronger anchor: a run that reached species. Skips without golden/real."""
+    def test_reader_sees_the_frozen_public_run(self):
+        """The stronger anchor: a run that reached species, from the committed public golden.
+
+        golden/real lives on one machine only, so this used to skip everywhere else. The
+        public 18S run (tests/data/public) reaches species and is committed, so the anchor
+        now holds on every clone. Numbers read from golden/public_18s_otu: chimera_stats
+        total_reads 3683; species-level consensus on OTU1 (host, 3316), OTU2 (the nematode,
+        187) and OTU4 (the single merged digenean read, named after the host, 1) = 3504;
+        alpha_diversity observed 1 (blank) and 4 (spiked).
+        """
         from analysis.results_summary import clustered_read_total, sample_dashboard, species_classified_total
 
         with tempfile.TemporaryDirectory() as d:
-            root = self._golden_run(Path(d), "real")
+            root = self._golden_run(Path(d), "public_18s_otu")
             clustered = clustered_read_total(root)
             classified = species_classified_total(root)
             rows = {row["sample"]: row for row in sample_dashboard(root)}
 
-        # Read from golden/real/analysis + /taxonomy, not asserted from memory.
-        self.assertEqual(clustered, 154223)
-        self.assertIsNotNone(classified)
-        self.assertGreater(classified, 0)
-        self.assertTrue(rows, "the dashboard is empty on a run that classified 9/9 features")
-        for sample, row in rows.items():
-            self.assertGreater(row["richness"], 0, f"{sample} reports richness 0 on the frozen run")
+        self.assertEqual(clustered, 3683)
+        self.assertEqual(classified, 3504)
+        self.assertEqual(rows["syn18s_blank_01"]["richness"], 1)
+        self.assertEqual(rows["syn18s_spiked_02"]["richness"], 4)
 
     def test_the_fixture_layout_matches_the_pipeline_layout(self):
         """The hand-written fixture must not drift back to a layout nothing writes.

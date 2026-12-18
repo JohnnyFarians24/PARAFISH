@@ -29,23 +29,24 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import pytest
+
+from conftest import public_run
+
 ROOT = Path(__file__).resolve().parent.parent
-FROZEN = ROOT / "golden" / "real" / "preprocess" / "preprocess" / "metrics" / "read_tracking.csv"
-SRC_PREPROCESS = ROOT / "runs" / "_real" / "current" / "preprocess"
+FROZEN = ROOT / "golden" / "public_18s_otu" / "preprocess" / "preprocess" / "metrics" / "read_tracking.csv"
+PUBLIC_DATASET = "18s_otu"  # tests/data/public, run once per session (conftest.public_run)
 
 
 def _make_run(runs_root: Path, project_slug: str, run_id: str) -> Path:
     run_dir = runs_root / project_slug / run_id
     run_dir.mkdir(parents=True, exist_ok=True)
-    shutil.copytree(SRC_PREPROCESS, run_dir / "preprocess", dirs_exist_ok=True)
+    shutil.copytree(public_run(PUBLIC_DATASET) / "preprocess", run_dir / "preprocess", dirs_exist_ok=True)
     (run_dir / "progress.json").write_text(json.dumps({"run_id": run_id, "done": True}), encoding="utf-8")
     return run_dir
 
 
-@unittest.skipUnless(
-    SRC_PREPROCESS.is_dir(),
-    "needs the local reference run {} (not distributed with the repository)".format(SRC_PREPROCESS),
-)
+@pytest.mark.tools
 class PreprocessRestoreLogicTests(unittest.TestCase):
     def setUp(self):
         self._prev = os.environ.get("RUNS_DIR")

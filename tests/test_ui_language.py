@@ -24,6 +24,8 @@ import re
 import unittest
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parent.parent
 
 # Modules whose strings can reach a user. `scripts/` is developer tooling and `tests/`
@@ -101,10 +103,12 @@ class DownloadsTableWiringTests(unittest.TestCase):
         cls.app = create_app()
 
     def _exports_component(self):
-        run_dir = ROOT / "runs" / "_fixture" / "current"
-        if not run_dir.exists():
-            self.skipTest("fixture run not present")
+        # A finished run of the public test set, generated in this session (it used to be
+        # runs/_fixture/current, which exists on one machine only).
+        from conftest import public_run
         from core.run_registry import load_run_state
+
+        run_dir = public_run("18s_otu")
 
         state = load_run_state(run_dir) or {}
         run_config = dict(state.get("run_config") or {})
@@ -133,6 +137,7 @@ class DownloadsTableWiringTests(unittest.TestCase):
                 stack.append(children)
         return None
 
+    @pytest.mark.tools
     def test_the_filter_query_still_matches_the_column_it_greys_out(self):
         table = self._find_table(self._exports_component())
         self.assertIsNotNone(table, "no DataTable rendered in the Downloads section")

@@ -57,3 +57,33 @@ def require_tools(*names: str) -> None:
         if os.environ.get("PARAFISH_REQUIRE_TOOLS") == "1":
             pytest.fail(f"{name} not installed, and PARAFISH_REQUIRE_TOOLS=1 forbids skipping it")
         pytest.skip(f"{name} not installed")
+
+
+# ── Public runs (plan task 0.4) ─────────────────────────────────────────────
+#
+# Tests that need a finished run used to read runs/_real/current or
+# runs/_fixture_asv/current, which exist only on the author's machine, and were skipped
+# everywhere else. They now read a run of the public test set (tests/data/public),
+# generated once per test session from the raw reads by the same code a user runs. The
+# tests that use it are marked ``tools``: the CI job with the tools runs them, and with
+# PARAFISH_REQUIRE_TOOLS=1 a missing tool fails them instead of skipping them.
+
+PUBLIC_RUN_TOOLS = ("vsearch", "fastqc", "trimmomatic", "pear", "cutadapt", "mafft", "FastTree", "raxml-ng", "dada2")
+_PUBLIC_RUNS: dict = {}
+
+
+def public_run(name: str):
+    """The run folder of public dataset ``name`` (see scripts/refreeze.py), run once per session."""
+    import sys
+    import tempfile
+    from pathlib import Path
+
+    if name not in _PUBLIC_RUNS:
+        require_tools(*PUBLIC_RUN_TOOLS)
+        scripts = Path(__file__).resolve().parents[1] / "scripts"
+        if str(scripts) not in sys.path:
+            sys.path.insert(0, str(scripts))
+        from refreeze import run_dataset
+
+        _PUBLIC_RUNS[name] = run_dataset(name, Path(tempfile.mkdtemp(prefix="parafish_public_run_")))
+    return _PUBLIC_RUNS[name]

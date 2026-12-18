@@ -27,24 +27,25 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import pytest
+
+from conftest import public_run
+
 ROOT = Path(__file__).resolve().parent.parent
-FROZEN_ASV_HITS = ROOT / "golden" / "fixture_asv" / "taxonomy" / "databases" / "asv" / "taxonomy_hits.csv"
-FROZEN_ASV_CONSENSUS = ROOT / "golden" / "fixture_asv" / "taxonomy" / "databases" / "asv" / "taxonomy_consensus.csv"
-SRC_DATABASES = ROOT / "runs" / "_fixture_asv" / "current" / "databases"
+FROZEN_ASV_HITS = ROOT / "golden" / "public_18s_asv" / "taxonomy" / "databases" / "asv" / "taxonomy_hits.csv"
+FROZEN_ASV_CONSENSUS = ROOT / "golden" / "public_18s_asv" / "taxonomy" / "databases" / "asv" / "taxonomy_consensus.csv"
+PUBLIC_DATASET = "18s_asv"  # tests/data/public, run once per session (conftest.public_run)
 
 
 def _make_run(runs_root: Path, project_slug: str, run_id: str) -> Path:
     run_dir = runs_root / project_slug / run_id
     run_dir.mkdir(parents=True, exist_ok=True)
-    shutil.copytree(SRC_DATABASES, run_dir / "databases", dirs_exist_ok=True)
+    shutil.copytree(public_run(PUBLIC_DATASET) / "databases", run_dir / "databases", dirs_exist_ok=True)
     (run_dir / "progress.json").write_text(json.dumps({"run_id": run_id, "done": True}), encoding="utf-8")
     return run_dir
 
 
-@unittest.skipUnless(
-    SRC_DATABASES.is_dir(),
-    "needs the local reference run {} (not distributed with the repository)".format(SRC_DATABASES),
-)
+@pytest.mark.tools
 class HitsConsensusRestoreLogicTests(unittest.TestCase):
     def setUp(self):
         self._prev = os.environ.get("RUNS_DIR")
