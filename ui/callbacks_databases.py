@@ -1442,6 +1442,7 @@ def register_callbacks(app: Any) -> None:
             # locally at all on a small machine, and it matches reference to query.
             marker=run_marker,
             primers=resolve_primers(run_config),
+            identity_floor=run_config.vsearch_params.get("identity_floor"),
 		)
         log_lines.append({"ts": utc_now_iso(), "level": "OK" if taxonomy_result.success else "ERR", "msg": taxonomy_result.error_message or "Taxonomy pipeline completed"})
         try:

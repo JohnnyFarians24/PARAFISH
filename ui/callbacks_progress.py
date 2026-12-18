@@ -955,6 +955,7 @@ def _run_pipeline_thread(run_config, run_config_data, progress_path):
                         feature_set=key,
                         marker=run_marker,
                         primers=run_primers,
+                        identity_floor=run_config.vsearch_params.get("identity_floor"),
                     )
                     taxonomy_by_set[key] = serialize_step_output(tax_result)
                     any_success = any_success or tax_result.success

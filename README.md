@@ -233,6 +233,7 @@ cannot pass silently.
 | Minimum abundance of a unique sequence (`PARAFISH_MIN_UNIQUE_SIZE`) | 1 (singletons kept, so rare taxa are not discarded; 2 is better for large COI assays) |
 | Reads without a primer (`PARAFISH_DISCARD_UNTRIMMED`) | discarded |
 | SINTAX confidence cutoff | 0.8 |
+| Identity a SINTAX name needs: species / genus / family (Setup) | 97 / 95 / 90 % against reference sequences of that taxon, from a global alignment to the same reference; below it the call moves up a rank (`<source>_identity.tsv` shows each decision) |
 | PEAR minimum overlap | 10 bp |
 | Trimmomatic `MINLEN` | 50 |
 
