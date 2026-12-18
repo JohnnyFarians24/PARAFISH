@@ -288,90 +288,34 @@ def deepest_rank(record: Dict[str, str]) -> str:
 	return "unassigned"
 
 
-def _lca_consensus(records: list[dict]) -> dict:
-	"""Return the deepest shared taxonomy level across records."""
-	consensus: dict = {}
-	if not records:
-		return consensus
-	for level in reversed(TAXONOMY_LEVELS):
-		values = [
-			_taxon_key(_safe_text(record.get(level)))
-			for record in records
-			if _normalize_taxon_value(_safe_text(record.get(level)))
-		]
-		values = [value for value in values if value]
-		if not values:
-			continue
-		if len(set(values)) == 1:
-			original = next(
-				_safe_text(record.get(level))
-				for record in records
-				if _normalize_taxon_value(_safe_text(record.get(level)))
-			)
-			consensus[level] = original
-			idx = TAXONOMY_LEVELS.index(level)
-			for upper_level in TAXONOMY_LEVELS[:idx]:
-				candidates = [_safe_text(record.get(upper_level)) for record in records if _safe_text(record.get(upper_level))]
-				if candidates:
-					consensus[upper_level] = candidates[0]
-			break
-	if not consensus:
-		kingdom_values = {_normalize_taxon_value(_safe_text(record.get("kingdom"))) for record in records if _safe_text(record.get("kingdom"))}
-		kingdom_values = {value for value in kingdom_values if value}
-		if len(kingdom_values) == 1:
-			consensus["kingdom"] = next(iter(kingdom_values))
-		else:
-			consensus["kingdom"] = "unclassified"
-	return consensus
+def _lca_consensus(records: list[dict], identity_floor: Optional[dict] = None) -> dict:
+	"""The coherent LCA (plan 1.1): see ``databases.consensus``."""
+	from databases.consensus import coherent_consensus
+
+	return coherent_consensus(records, "lca", _consensus_floor(identity_floor)).lineage
 
 
-def _strict_consensus(records: list[dict]) -> dict:
-	"""Return the deepest taxonomy path identical across every record."""
-	consensus: dict = {}
-	if not records:
-		return consensus
-	for level in TAXONOMY_LEVELS:
-		values = [_normalize_taxon_value(_safe_text(record.get(level))) for record in records]
-		values = [value for value in values if value]
-		if not values:
-			continue
-		if len({_taxon_key(value) for value in values}) == 1:
-			consensus[level] = values[0]
-			continue
-		break
-	if not consensus:
-		return _lca_consensus(records)
-	return consensus
+def _strict_consensus(records: list[dict], identity_floor: Optional[dict] = None) -> dict:
+	"""Every source names the rank, and the same taxon (plan 1.1)."""
+	from databases.consensus import coherent_consensus
+
+	return coherent_consensus(records, "strict", _consensus_floor(identity_floor)).lineage
 
 
-def _majority_consensus(records: list[dict]) -> dict:
-	"""Return the deepest taxonomy level supported by a strict majority."""
-	consensus: dict = {}
-	if not records:
-		return consensus
-	for level in reversed(TAXONOMY_LEVELS):
-		values = [_normalize_taxon_value(_safe_text(record.get(level))) for record in records]
-		values = [value for value in values if value]
-		if not values:
-			continue
-		counts: Dict[str, int] = defaultdict(int)
-		originals: Dict[str, str] = {}
-		for value in values:
-			key = _taxon_key(value)
-			counts[key] += 1
-			originals.setdefault(key, value)
-		best_key, best_count = max(counts.items(), key=lambda item: (item[1], item[0]))
-		if best_count > len(records) / 2:
-			consensus[level] = originals[best_key]
-			idx = TAXONOMY_LEVELS.index(level)
-			for upper_level in TAXONOMY_LEVELS[:idx]:
-				candidates = [_safe_text(record.get(upper_level)) for record in records if _safe_text(record.get(upper_level))]
-				if candidates:
-					consensus[upper_level] = candidates[0]
-			break
-	if not consensus:
-		return _lca_consensus(records)
-	return consensus
+def _majority_consensus(records: list[dict], identity_floor: Optional[dict] = None) -> dict:
+	"""More than half of the sources name the same taxon (plan 1.1)."""
+	from databases.consensus import coherent_consensus
+
+	return coherent_consensus(records, "majority", _consensus_floor(identity_floor)).lineage
+
+
+def _consensus_floor(identity_floor: Optional[dict]) -> dict:
+	"""The identity floors an alignment must meet to vote at a rank: plan 1.2's, by default."""
+	if identity_floor is not None:
+		return dict(identity_floor)
+	from databases.identity_floor import DEFAULT_IDENTITY_FLOOR
+
+	return dict(DEFAULT_IDENTITY_FLOOR)
 
 
 def best_alignment_record(records: list[dict]) -> Optional[dict]:
@@ -430,14 +374,20 @@ def best_sintax_record(records: list[dict]) -> Optional[dict]:
 	return max(scored, key=lambda item: item[0])[1]
 
 
-def _build_consensus_row(asv_id: str, records: list[dict], method: str, feature_type: str = "") -> Dict[str, str]:
+def _build_consensus_row(
+	asv_id: str,
+	records: list[dict],
+	method: str,
+	feature_type: str = "",
+	identity_floor: Optional[dict] = None,
+) -> Dict[str, str]:
+	from databases.consensus import coherent_consensus
+
 	method_name = (method or "lca").strip().lower()
-	if method_name == "strict":
-		consensus = _strict_consensus(records)
-	elif method_name == "majority":
-		consensus = _majority_consensus(records)
-	else:
-		consensus = _lca_consensus(records)
+	if method_name not in {"lca", "strict", "majority"}:
+		method_name = "lca"
+	result = coherent_consensus(records, method_name, _consensus_floor(identity_floor))
+	consensus = result.lineage
 	row = {
 		"feature_id": asv_id,
 		"feature_type": feature_type,
@@ -461,6 +411,9 @@ def _build_consensus_row(asv_id: str, records: list[dict], method: str, feature_
 				if record.get("source") and any(record.get(level) for level in TAXONOMY_LEVELS)
 			})
 		),
+		# Plan 1.1: how many of the sources that named a taxon support the consensus rank.
+		# A rank named by one source is accepted, but this says so ("1/3").
+		"Consensus_Support": result.support_label,
 		"Reliability": "",
 		"BOLD_species": "",
 		"BOLD_similarity": "",
@@ -468,7 +421,7 @@ def _build_consensus_row(asv_id: str, records: list[dict], method: str, feature_
 		"SINTAX_species": "",
 		"SINTAX_bootstrap": "",
 		"Source_of_consensus": method_name,
-		"Warnings": "",
+		"Warnings": _consensus_warning(result),
 	}
 	for record in records:
 		if record.get("source") == "BOLD":
@@ -503,6 +456,14 @@ def _build_consensus_row(asv_id: str, records: list[dict], method: str, feature_
 	return row
 
 
+def _consensus_warning(result) -> str:
+	"""Plan 1.1: flag a consensus rank that rests on one source while others voted."""
+	if result.rank == "unassigned" or result.support != 1 or result.total < 2:
+		return ""
+	source = result.sources[0] if result.sources else "one source"
+	return f"{_display_rank(result.rank)} from a single source ({source}, {result.support_label})"
+
+
 _CONSENSUS_RANK_COLUMNS = [
 	"Consensus_Kingdom",
 	"Consensus_Phylum",
@@ -530,6 +491,7 @@ CONSENSUS_COLUMNS = [
 	# deciding the call. With this column, "PR2 was harmonised, not dropped" is a fact
 	# the table states rather than a claim to be taken on trust.
 	"Consensus_Sources",
+	"Consensus_Support",
 	"Reliability",
 	"BOLD_species",
 	"BOLD_similarity",
@@ -1909,7 +1871,10 @@ def run_taxonomy_pipeline(
 			files["spine_map_csv"] = spine_map_path
 			assignment_columns += SPINE_ASSIGNMENT_COLUMNS
 
-	consensus_rows = [_build_consensus_row(asv_id, records, consensus_method, feature_type) for asv_id, records in sorted(records_by_asv.items())]
+	consensus_rows = [
+		_build_consensus_row(asv_id, records, consensus_method, feature_type, identity_floor=floor)
+		for asv_id, records in sorted(records_by_asv.items())
+	]
 	conflicts = _build_conflict_report(records_by_asv)
 	conflict_columns = ["feature_id", "conflict_levels", "sources"]
 	_write_csv(conflict_report, conflicts, conflict_columns)

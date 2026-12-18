@@ -383,9 +383,9 @@ def _databases_card():
                                     dcc.Dropdown(
                                         id="setup-db-consensus",
                                         options=[
-                                            {"label": "LCA (Lowest Common Ancestor)", "value": "lca"},
-                                            {"label": "Strict (all sources must agree)", "value": "strict"},
-                                            {"label": "Majority vote", "value": "majority"},
+                                            {"label": "LCA: deepest rank the sources that name it agree on", "value": "lca"},
+                                            {"label": "Strict: every source must name the rank, and agree", "value": "strict"},
+                                            {"label": "Majority: more than half of the sources agree", "value": "majority"},
                                         ],
                                         value="lca",
                                         clearable=False,

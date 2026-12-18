@@ -45,8 +45,15 @@ references for any marker). A source that cannot contain the marker is reported 
 applicable* instead of as a source that found nothing.
 
 **Evidence with every assignment.** Alignment identity and classifier confidence are kept
-in separate columns, each consensus row lists the sources that named a taxon and a
-reliability grade, and conflicts between sources are listed in their own report.
+in separate columns, each consensus row lists the sources that named a taxon, how many
+of them support the consensus rank, and a reliability grade, and conflicts between sources
+are listed in their own report.
+
+**A coherent consensus.** Every source call is translated to the NCBI Taxonomy
+(`DB_TAXDUMP_PATH`). An alignment votes only at the ranks its identity supports (97%
+species, 95% genus, 90% family). The consensus is the deepest rank on which the voting
+sources agree, walking down from the top, and its whole lineage is NCBI's lineage of that
+taxon, never a mix of names from different sources.
 
 ---
 
@@ -388,9 +395,11 @@ outputs; that diff goes into a pull request of its own.
   for the reads to overlap are lost.
 - **Species names from SINTAX** can be given at low identity when the true species is
   missing from the reference; check them against the identity of the best BLAST hit.
-- **The default consensus rule** (`lca`) is not a strict lowest common ancestor: a rank
-  reported by one source is accepted, and the ranks above the consensus rank are copied, not
-  checked. Strict and majority rules are available.
+- **A consensus rank named by a single source is accepted** by the default rule (`lca`),
+  marked in `Consensus_Support` (for example `1/3`) and in `Warnings`. The `strict` rule
+  accepts only ranks every source names. Without an NCBI taxdump (`DB_TAXDUMP_PATH`) the
+  names above family cannot be compared across references, so only family, genus and
+  species are checked there.
 - **The interface starts in Dash debug mode.** Do not expose it on a network.
 - **No input data in the repository.** The Guadiana reads are public (PRJNA1334324); the 18S
   data used in development belong to the Blue Bioeconomy Pact project and are not published.
