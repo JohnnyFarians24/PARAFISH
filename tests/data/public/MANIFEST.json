@@ -152,6 +152,23 @@
           "bytes": 426
         }
       }
+    },
+    "taxdump": {
+      "source": "NCBI Taxonomy taxdump (taxdump), downloaded from https://ftp.ncbi.nlm.nih.gov/pub/taxonomy/",
+      "licence": "Public domain (information created by or for the US government; NLM acknowledgment requested): https://www.ncbi.nlm.nih.gov/home/about/policies/",
+      "selection": "every taxon named in a lineage of the minimal SILVA and PR2 references (homonyms included) and all its ancestors",
+      "names_looked_up": 305,
+      "taxa": 843,
+      "outputs": {
+        "tests/data/public/references/taxdump_mini/nodes.dmp": {
+          "sha256": "fc8bb0bec3a03ef2b65b1f2c40db11a1d8f7a9a77147e82348eacdd110b633bc",
+          "bytes": 66558
+        },
+        "tests/data/public/references/taxdump_mini/names.dmp": {
+          "sha256": "1531587c56985297941ef3d6f04e7bda0f06a804c64815ace05ffd393b54e504",
+          "bytes": 95829
+        }
+      }
     }
   }
 }

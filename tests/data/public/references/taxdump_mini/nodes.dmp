@@ -1,0 +1,843 @@
+1	|	1	|	no rank	|		|	8	|	0	|	1	|	0	|	0	|	0	|	0	|	0	|		|
+2	|	131567	|	domain	|		|	0	|	0	|	11	|	0	|	0	|	0	|	0	|	0	|		|
+468	|	2887326	|	family	|		|	0	|	1	|	11	|	1	|	0	|	1	|	0	|	0	|	code compliant	|
+469	|	468	|	genus	|		|	0	|	1	|	11	|	1	|	0	|	1	|	0	|	0	|	code compliant	|
+470	|	909768	|	species	|	AB	|	0	|	1	|	11	|	1	|	0	|	1	|	1	|	0	|	code compliant; specified	|
+1224	|	3379134	|	phylum	|		|	0	|	1	|	11	|	1	|	0	|	1	|	0	|	0	|		|
+1236	|	1224	|	class	|		|	0	|	1	|	11	|	1	|	0	|	1	|	0	|	0	|	code compliant	|
+2759	|	131567	|	domain	|		|	1	|	0	|	1	|	0	|	1	|	0	|	0	|	0	|		|
+2763	|	2759	|	phylum	|		|	4	|	0	|	1	|	1	|	1	|	1	|	0	|	0	|	code compliant	|
+2802	|	2045261	|	order	|		|	4	|	1	|	1	|	1	|	4	|	1	|	0	|	0	|	code compliant	|
+2803	|	2802	|	family	|		|	4	|	1	|	1	|	1	|	4	|	1	|	0	|	0	|	code compliant	|
+2806	|	2763	|	class	|		|	4	|	1	|	1	|	1	|	4	|	0	|	0	|	0	|	code compliant	|
+3193	|	131221	|	clade	|		|	4	|	1	|	1	|	1	|	1	|	0	|	0	|	0	|		|
+3398	|	58024	|	class	|		|	4	|	1	|	1	|	1	|	1	|	1	|	0	|	0	|	code compliant	|
+4011	|	41937	|	family	|		|	4	|	1	|	1	|	1	|	1	|	1	|	0	|	0	|	code compliant	|
+4751	|	33154	|	kingdom	|		|	4	|	0	|	1	|	1	|	4	|	0	|	0	|	0	|	code compliant	|
+4890	|	451864	|	phylum	|		|	4	|	1	|	1	|	1	|	4	|	1	|	0	|	0	|	code compliant	|
+5125	|	222543	|	order	|		|	4	|	1	|	1	|	1	|	4	|	1	|	0	|	0	|	code compliant	|
+5139	|	222544	|	order	|		|	4	|	1	|	1	|	1	|	4	|	1	|	0	|	0	|	code compliant	|
+5149	|	35718	|	genus	|		|	4	|	1	|	1	|	1	|	4	|	1	|	0	|	0	|	code compliant	|
+5197	|	388435	|	order	|		|	4	|	1	|	1	|	1	|	4	|	1	|	0	|	0	|	code compliant	|
+5204	|	451864	|	phylum	|		|	4	|	1	|	1	|	1	|	4	|	1	|	0	|	0	|	code compliant	|
+5258	|	162484	|	order	|		|	4	|	1	|	1	|	1	|	4	|	1	|	0	|	0	|	code compliant	|
+5262	|	5258	|	family	|		|	4	|	1	|	1	|	1	|	4	|	1	|	0	|	0	|	code compliant	|
+5296	|	5262	|	genus	|		|	4	|	1	|	1	|	1	|	4	|	1	|	0	|	0	|	code compliant	|
+5298	|	5296	|	species	|	PP	|	4	|	1	|	1	|	1	|	4	|	1	|	1	|	0	|	code compliant; specified	|
+5498	|	452563	|	genus	|		|	4	|	1	|	1	|	1	|	4	|	1	|	0	|	0	|	code compliant	|
+6072	|	33208	|	clade	|		|	1	|	1	|	1	|	1	|	5	|	0	|	1	|	0	|		|
+6157	|	1206795	|	phylum	|		|	1	|	1	|	1	|	1	|	9	|	0	|	0	|	0	|	code compliant	|
+6178	|	3695485	|	class	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+6179	|	6178	|	subclass	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+6199	|	3695485	|	class	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+6200	|	6199	|	subclass	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+6231	|	1206794	|	phylum	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+6236	|	119089	|	order	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+6249	|	6274	|	infraorder	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+6250	|	33256	|	family	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+6254	|	6250	|	genus	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+6256	|	6254	|	species	|	PE	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|	code compliant; specified	|
+6264	|	33259	|	genus	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+6265	|	6264	|	species	|	TC	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|	code compliant; specified	|
+6267	|	33256	|	family	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+6274	|	6236	|	suborder	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+6340	|	1206795	|	phylum	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+6341	|	6340	|	class	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+6348	|	105390	|	order	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+6349	|	39821	|	genus	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+6350	|	6349	|	species	|	GD	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|	code compliant; specified	|
+6447	|	1206795	|	phylum	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+6448	|	6447	|	class	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+6656	|	88770	|	phylum	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+6658	|	3701030	|	class	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+6665	|	84337	|	suborder	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+6668	|	77658	|	genus	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+6681	|	3701029	|	class	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+6683	|	3701045	|	order	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+6692	|	6683	|	suborder	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+6712	|	6692	|	infraorder	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+6724	|	6712	|	superfamily	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+6725	|	6724	|	family	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+6738	|	6692	|	infraorder	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+6744	|	6738	|	superfamily	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+6843	|	6656	|	subphylum	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+6854	|	6843	|	class	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+6893	|	6854	|	order	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+6905	|	6893	|	suborder	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+6960	|	3701030	|	subphylum	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+7399	|	33392	|	order	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+7400	|	7399	|	suborder	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+7422	|	1955251	|	superfamily	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+7496	|	85512	|	subclass	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+7524	|	33342	|	order	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+7540	|	61985	|	class	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+7568	|	1206795	|	phylum	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+7581	|	35070	|	order	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+7586	|	33511	|	phylum	|		|	1	|	1	|	1	|	1	|	9	|	0	|	0	|	0	|	code compliant	|
+7624	|	133551	|	superclass	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+7625	|	7624	|	class	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+7638	|	7625	|	subclass	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+7711	|	33511	|	phylum	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+7742	|	89593	|	clade	|		|	10	|	0	|	1	|	1	|	2	|	1	|	0	|	0	|		|
+7776	|	7742	|	clade	|		|	10	|	1	|	1	|	1	|	2	|	1	|	1	|	0	|		|
+7898	|	117571	|	superclass	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+7921	|	1489100	|	order	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+7922	|	7921	|	family	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+7923	|	7922	|	genus	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+7924	|	7923	|	species	|	AC	|	10	|	1	|	1	|	1	|	2	|	1	|	1	|	0	|	code compliant; specified	|
+7933	|	32521	|	order	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+7952	|	186627	|	order	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+7953	|	30727	|	family	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+7954	|	2743711	|	genus	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+7955	|	7954	|	species	|	DR	|	10	|	1	|	1	|	1	|	2	|	1	|	1	|	0	|	code compliant; specified	|
+7982	|	30725	|	family	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+7983	|	278169	|	genus	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+7991	|	186628	|	order	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+7993	|	3391113	|	genus	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+7994	|	7993	|	species	|	AM	|	10	|	1	|	1	|	1	|	2	|	1	|	1	|	0	|	code compliant; specified	|
+8006	|	41705	|	order	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+8007	|	41705	|	order	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+8015	|	8006	|	family	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+8016	|	504568	|	genus	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+8022	|	8016	|	species	|	OM	|	10	|	1	|	1	|	1	|	2	|	1	|	1	|	0	|	code compliant; specified	|
+8028	|	504568	|	genus	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+8030	|	8028	|	species	|	SS	|	10	|	1	|	1	|	1	|	2	|	1	|	1	|	0	|	code compliant; specified	|
+8043	|	1489843	|	order	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+8045	|	1489845	|	family	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+8048	|	8045	|	genus	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+8049	|	8048	|	species	|	GM	|	10	|	1	|	1	|	1	|	2	|	1	|	1	|	0	|	code compliant; specified	|
+8064	|	1489874	|	order	|		|	10	|	1	|	1	|	1	|	2	|	1	|	1	|	0	|	code compliant	|
+8065	|	8064	|	family	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+8067	|	45381	|	genus	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+8079	|	8087	|	family	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+8080	|	586240	|	genus	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+8087	|	28738	|	suborder	|		|	10	|	1	|	1	|	1	|	2	|	1	|	1	|	0	|	code compliant	|
+8088	|	47757	|	subfamily	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+8089	|	8088	|	genus	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+8090	|	8089	|	species	|	OL	|	10	|	1	|	1	|	1	|	2	|	1	|	1	|	0	|	code compliant; specified	|
+8111	|	1489922	|	order	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+8162	|	1545901	|	family	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+8184	|	1489905	|	family	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+8186	|	8184	|	genus	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+8187	|	8186	|	species	|	LC	|	10	|	1	|	1	|	1	|	2	|	1	|	1	|	0	|	code compliant; specified	|
+8205	|	8111	|	suborder	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+8206	|	8205	|	family	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+8219	|	1489878	|	suborder	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+8220	|	8219	|	family	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+8247	|	1489928	|	family	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+8252	|	1489904	|	order	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+8256	|	30942	|	family	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+8287	|	117571	|	superclass	|		|	10	|	1	|	1	|	1	|	2	|	1	|	1	|	0	|	code compliant	|
+8457	|	32524	|	clade	|		|	10	|	1	|	1	|	1	|	2	|	1	|	1	|	0	|		|
+8492	|	1329799	|	clade	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|		|
+8782	|	436492	|	class	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+8825	|	8782	|	infraclass	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+8920	|	3073812	|	order	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+8926	|	8920	|	family	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+8927	|	8926	|	genus	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+10205	|	1206795	|	phylum	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+10206	|	10205	|	class	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+10207	|	10206	|	order	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+13488	|	42148	|	genus	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+13489	|	13488	|	species	|	DL	|	10	|	1	|	1	|	1	|	2	|	1	|	1	|	0	|	code compliant; specified	|
+23461	|	4011	|	genus	|		|	4	|	1	|	1	|	1	|	1	|	1	|	0	|	0	|	code compliant	|
+27337	|	1036719	|	species	|	VD	|	4	|	1	|	1	|	1	|	4	|	1	|	1	|	0	|	code compliant; specified	|
+27349	|	5296	|	species	|	PS	|	4	|	1	|	1	|	1	|	4	|	1	|	1	|	0	|	code compliant; specified	|
+27350	|	5296	|	species	|	PS	|	4	|	1	|	1	|	1	|	4	|	1	|	1	|	0	|	code compliant; specified	|
+27401	|	116561	|	family	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+27402	|	27401	|	genus	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+27403	|	27402	|	species	|	BL	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|	code compliant; specified	|
+27404	|	6668	|	species	|	DG	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|	code compliant; specified	|
+27707	|	2743705	|	genus	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+27708	|	1278288	|	species	|	PC	|	10	|	1	|	1	|	1	|	2	|	1	|	1	|	0	|	code compliant; specified	|
+27997	|	2497438	|	clade	|		|	1	|	1	|	1	|	1	|	4	|	1	|	0	|	0	|		|
+27998	|	27997	|	order	|		|	1	|	1	|	1	|	1	|	4	|	1	|	0	|	0	|	code compliant	|
+27999	|	27998	|	family	|		|	1	|	1	|	1	|	1	|	4	|	1	|	0	|	0	|	code compliant	|
+28000	|	27999	|	genus	|		|	1	|	1	|	1	|	1	|	4	|	1	|	0	|	0	|	code compliant	|
+28009	|	33154	|	class	|		|	1	|	0	|	1	|	1	|	1	|	1	|	0	|	0	|	code compliant	|
+28738	|	1489913	|	order	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+28771	|	45443	|	family	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+28781	|	76071	|	suborder	|		|	10	|	1	|	1	|	1	|	2	|	1	|	1	|	0	|	code compliant	|
+28842	|	6200	|	order	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+28843	|	1224679	|	family	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+29000	|	5204	|	subphylum	|		|	4	|	1	|	1	|	1	|	4	|	1	|	0	|	0	|	code compliant	|
+29780	|	23461	|	species	|	MI	|	4	|	1	|	1	|	1	|	1	|	1	|	1	|	0	|	code compliant; specified	|
+29909	|	474942	|	genus	|		|	4	|	1	|	1	|	1	|	4	|	1	|	0	|	0	|	code compliant	|
+29910	|	29909	|	species	|	TI	|	4	|	1	|	1	|	1	|	4	|	1	|	1	|	0	|	code compliant; specified	|
+29917	|	5498	|	species	|	CC	|	4	|	1	|	1	|	1	|	4	|	1	|	1	|	0	|	code compliant; specified	|
+29918	|	5498	|	species	|	CH	|	4	|	1	|	1	|	1	|	4	|	1	|	1	|	0	|	code compliant; specified	|
+30083	|	33355	|	family	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+30725	|	7952	|	suborder	|		|	10	|	1	|	1	|	1	|	2	|	1	|	1	|	0	|	code compliant	|
+30727	|	7952	|	suborder	|		|	10	|	1	|	1	|	1	|	2	|	1	|	1	|	0	|	code compliant	|
+30799	|	8247	|	genus	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+30862	|	1489923	|	family	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+30942	|	8252	|	suborder	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+30943	|	30942	|	family	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+30950	|	8007	|	family	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+31276	|	28000	|	species	|	PM	|	1	|	1	|	1	|	1	|	4	|	1	|	1	|	0	|	code compliant; specified	|
+32443	|	41665	|	infraclass	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+32519	|	186634	|	subcohort	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|		|
+32521	|	186624	|	clade	|		|	10	|	1	|	1	|	1	|	2	|	1	|	1	|	0	|		|
+32523	|	1338369	|	clade	|		|	10	|	1	|	1	|	1	|	2	|	1	|	1	|	0	|		|
+32524	|	32523	|	clade	|		|	10	|	1	|	1	|	1	|	2	|	1	|	1	|	0	|		|
+32561	|	8457	|	clade	|		|	10	|	1	|	1	|	1	|	2	|	1	|	1	|	0	|		|
+33090	|	2759	|	kingdom	|		|	4	|	0	|	1	|	1	|	1	|	1	|	0	|	0	|	code compliant	|
+33154	|	2759	|	clade	|		|	4	|	0	|	1	|	1	|	1	|	1	|	1	|	0	|		|
+33208	|	33154	|	kingdom	|		|	1	|	0	|	1	|	1	|	1	|	1	|	0	|	0	|	code compliant	|
+33213	|	6072	|	clade	|		|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|		|
+33256	|	6249	|	superfamily	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+33259	|	33256	|	family	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+33317	|	33213	|	clade	|		|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|		|
+33340	|	7496	|	infraclass	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+33341	|	33340	|	cohort	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+33342	|	3701061	|	cohort	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+33343	|	7524	|	clade	|		|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|		|
+33345	|	33343	|	suborder	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+33347	|	33345	|	clade	|		|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|		|
+33349	|	33347	|	clade	|		|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|		|
+33351	|	33349	|	clade	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|		|
+33354	|	33351	|	infraorder	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+33355	|	33354	|	superfamily	|		|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|	code compliant	|
+33392	|	3701061	|	cohort	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+33511	|	33213	|	clade	|		|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|		|
+33630	|	2698737	|	clade	|		|	1	|	0	|	1	|	1	|	4	|	0	|	0	|	0	|		|
+35060	|	7638	|	superorder	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+35069	|	133550	|	class	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+35070	|	35069	|	subclass	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+35072	|	7581	|	family	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+35493	|	33090	|	phylum	|		|	4	|	1	|	1	|	1	|	1	|	1	|	0	|	0	|	code compliant	|
+35718	|	5139	|	family	|		|	4	|	1	|	1	|	1	|	4	|	1	|	0	|	0	|	code compliant	|
+36660	|	6179	|	order	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+39821	|	6348	|	family	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+41424	|	33256	|	family	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+41665	|	186623	|	subclass	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+41705	|	1489388	|	clade	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|		|
+41937	|	91836	|	order	|		|	4	|	1	|	1	|	1	|	1	|	1	|	0	|	0	|	code compliant	|
+42148	|	1489923	|	family	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+43271	|	6854	|	order	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+43277	|	43271	|	suborder	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+43278	|	101165	|	suborder	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+43282	|	101158	|	family	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+43283	|	43282	|	genus	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+43284	|	43283	|	species	|	DS	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|	code compliant; specified	|
+43288	|	101165	|	suborder	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+43289	|	101149	|	family	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+43290	|	43289	|	genus	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+43291	|	43290	|	species	|	ED	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|	code compliant; specified	|
+43292	|	101155	|	family	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+43295	|	43292	|	genus	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+43296	|	43295	|	species	|	SL	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|	code compliant; specified	|
+43297	|	101155	|	family	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+43298	|	43297	|	genus	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+43299	|	43298	|	species	|	GH	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|	code compliant; specified	|
+43697	|	1489892	|	order	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+43698	|	129918	|	family	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+43699	|	43698	|	genus	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+43700	|	43699	|	species	|	MA	|	10	|	1	|	1	|	1	|	2	|	1	|	1	|	0	|	code compliant; specified	|
+45204	|	497223	|	genus	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+45381	|	8065	|	subfamily	|		|	10	|	1	|	1	|	1	|	2	|	1	|	1	|	0	|	code compliant	|
+45443	|	28738	|	suborder	|		|	10	|	1	|	1	|	1	|	2	|	1	|	1	|	0	|	code compliant	|
+46682	|	6249	|	superfamily	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+46683	|	46682	|	family	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+46684	|	46683	|	genus	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+46685	|	46684	|	species	|	AG	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|	code compliant; specified	|
+47567	|	6267	|	genus	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+47757	|	28781	|	family	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+50370	|	1489900	|	suborder	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+50557	|	6960	|	class	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+50622	|	33341	|	order	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+50623	|	70404	|	family	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+51241	|	41705	|	order	|		|	10	|	1	|	1	|	1	|	2	|	1	|	1	|	0	|	code compliant	|
+51799	|	6854	|	order	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+52669	|	28771	|	genus	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+52670	|	52669	|	species	|	AL	|	10	|	1	|	1	|	1	|	2	|	1	|	1	|	0	|	code compliant; specified	|
+52775	|	8927	|	species	|	CB	|	10	|	1	|	1	|	1	|	2	|	1	|	1	|	0	|	code compliant; specified	|
+54912	|	7933	|	family	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+54916	|	54912	|	subfamily	|		|	10	|	1	|	1	|	1	|	2	|	1	|	1	|	0	|	code compliant	|
+54917	|	54916	|	genus	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+54918	|	54917	|	species	|	OR	|	10	|	1	|	1	|	1	|	2	|	1	|	1	|	0	|	code compliant; specified	|
+55016	|	216272	|	family	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+56201	|	1365975	|	family	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+56202	|	56201	|	genus	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+56203	|	56202	|	species	|	BS	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|	code compliant; specified	|
+56556	|	109299	|	genus	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+56723	|	30799	|	species	|	LB	|	10	|	1	|	1	|	1	|	2	|	1	|	1	|	0	|	code compliant; specified	|
+57970	|	101148	|	family	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+57993	|	33355	|	family	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+58007	|	528086	|	genus	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+58023	|	3193	|	clade	|		|	4	|	1	|	1	|	1	|	1	|	1	|	0	|	0	|		|
+58024	|	78536	|	clade	|		|	4	|	1	|	1	|	1	|	1	|	1	|	0	|	0	|		|
+59247	|	6249	|	superfamily	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+59248	|	59247	|	family	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+59249	|	33256	|	family	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+59250	|	47567	|	species	|	CM	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|	code compliant; specified	|
+59251	|	59248	|	genus	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+59252	|	59251	|	species	|	CA	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|	code compliant; specified	|
+59253	|	59249	|	genus	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+59254	|	59253	|	species	|	GP	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|	code compliant; specified	|
+59255	|	59249	|	genus	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+59256	|	59255	|	species	|	HF	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|	code compliant; specified	|
+59257	|	59255	|	species	|	HP	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|	code compliant; specified	|
+59258	|	59255	|	species	|	HR	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|	code compliant; specified	|
+60154	|	115407	|	order	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+61985	|	197563	|	subphylum	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+62080	|	6264	|	species	|	TV	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|	code compliant; specified	|
+62081	|	47567	|	species	|	CE	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|	code compliant; specified	|
+65463	|	46682	|	family	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+65464	|	65463	|	genus	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+65465	|	65464	|	species	|	HG	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|	code compliant; specified	|
+69235	|	8080	|	species	|	PS	|	10	|	1	|	1	|	1	|	2	|	1	|	1	|	0	|	code compliant; specified	|
+70404	|	50622	|	superfamily	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+70588	|	109299	|	genus	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+70589	|	70588	|	species	|	AG	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|	code compliant; specified	|
+70636	|	109299	|	genus	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+71240	|	1437183	|	clade	|		|	4	|	1	|	1	|	1	|	1	|	1	|	0	|	0	|		|
+71275	|	1437201	|	clade	|		|	4	|	1	|	1	|	1	|	1	|	1	|	0	|	0	|		|
+72041	|	6681	|	subclass	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+72434	|	6725	|	subfamily	|		|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|	code compliant	|
+72435	|	72434	|	genus	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+72446	|	84644	|	species	|	LC	|	10	|	1	|	1	|	1	|	2	|	1	|	1	|	0	|	code compliant; specified	|
+73038	|	116838	|	genus	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+73042	|	116838	|	genus	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+73043	|	73042	|	species	|	PD	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|	code compliant; specified	|
+73049	|	116775	|	genus	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+73050	|	73049	|	species	|	CF	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|	code compliant; specified	|
+73051	|	116852	|	genus	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+73052	|	73051	|	species	|	DV	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|	code compliant; specified	|
+73066	|	116875	|	genus	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+73076	|	116875	|	genus	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+73077	|	73076	|	species	|	LG	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|	code compliant; specified	|
+73078	|	757223	|	genus	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+73079	|	73078	|	species	|	LB	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|	code compliant; specified	|
+73084	|	116920	|	genus	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+73088	|	36660	|	genus	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+73089	|	73088	|	species	|	PF	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|	code compliant; specified	|
+73090	|	116930	|	genus	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+73091	|	73090	|	species	|	PB	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|	code compliant; specified	|
+73099	|	116838	|	genus	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+73168	|	5296	|	species	|	PS	|	4	|	1	|	1	|	1	|	4	|	1	|	1	|	0	|	code compliant; specified	|
+74485	|	116838	|	genus	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+74970	|	6905	|	clade	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|		|
+74971	|	6905	|	clade	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|		|
+75054	|	74970	|	superfamily	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+75329	|	7983	|	species	|	MA	|	10	|	1	|	1	|	1	|	2	|	1	|	1	|	0	|	code compliant; specified	|
+75365	|	2743694	|	genus	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+75932	|	30950	|	genus	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+75934	|	75932	|	species	|	UP	|	10	|	1	|	1	|	1	|	2	|	1	|	1	|	0	|	code compliant; specified	|
+76071	|	1489913	|	order	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+77658	|	116561	|	family	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+78060	|	157822	|	family	|		|	4	|	1	|	1	|	1	|	4	|	1	|	0	|	0	|	code compliant	|
+78516	|	118021	|	family	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+78536	|	58023	|	clade	|		|	4	|	1	|	1	|	1	|	1	|	1	|	1	|	0	|		|
+83204	|	8206	|	genus	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+84337	|	116557	|	order	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+84644	|	2743697	|	genus	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+85418	|	45204	|	species	|	GP	|	10	|	1	|	1	|	1	|	2	|	1	|	1	|	0	|	code compliant; specified	|
+85512	|	50557	|	clade	|		|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|		|
+88770	|	1206794	|	clade	|		|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|		|
+89443	|	4751	|	no rank	|		|	4	|	1	|	1	|	1	|	4	|	1	|	1	|	0	|		|
+89564	|	182229	|	genus	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+89575	|	89564	|	species	|	GP	|	10	|	1	|	1	|	1	|	2	|	1	|	1	|	0	|	code compliant; specified	|
+89593	|	7711	|	subphylum	|		|	10	|	0	|	1	|	1	|	2	|	0	|	0	|	0	|	code compliant	|
+91827	|	71240	|	clade	|		|	4	|	1	|	1	|	1	|	1	|	1	|	0	|	0	|		|
+91836	|	71275	|	clade	|		|	4	|	1	|	1	|	1	|	1	|	1	|	0	|	0	|		|
+92425	|	7422	|	family	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+95145	|	8067	|	species	|	OB	|	10	|	1	|	1	|	1	|	2	|	1	|	1	|	0	|	code compliant; specified	|
+95749	|	28000	|	species	|	PQ	|	1	|	1	|	1	|	1	|	4	|	1	|	1	|	0	|	code compliant; specified	|
+96672	|	2639372	|	species	|	HS	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|		|
+96674	|	46682	|	family	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+96675	|	96674	|	genus	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+96676	|	2622001	|	species	|	PS	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|		|
+101147	|	43277	|	superfamily	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+101148	|	43277	|	superfamily	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+101149	|	3053345	|	superfamily	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+101153	|	3053344	|	superfamily	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+101155	|	3053344	|	superfamily	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+101158	|	43278	|	superfamily	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+101165	|	43271	|	clade	|		|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|		|
+105390	|	6341	|	subclass	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+109299	|	1365975	|	family	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+109716	|	30862	|	genus	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+115365	|	7568	|	subphylum	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+115366	|	115365	|	class	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+115405	|	7540	|	subclass	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+115407	|	115405	|	clade	|		|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|		|
+116557	|	6658	|	subclass	|		|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|	code compliant	|
+116561	|	6665	|	infraorder	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+116722	|	118021	|	family	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+116723	|	116722	|	genus	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+116724	|	116723	|	species	|	AC	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|	code compliant; specified	|
+116755	|	109299	|	genus	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+116756	|	116755	|	species	|	AM	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|	code compliant; specified	|
+116766	|	36660	|	genus	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+116767	|	116766	|	species	|	BC	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|	code compliant; specified	|
+116775	|	118021	|	family	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+116778	|	36660	|	family	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+116779	|	116778	|	genus	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+116780	|	116779	|	species	|	CF	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|	code compliant; specified	|
+116838	|	118021	|	family	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+116839	|	116838	|	genus	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+116840	|	116839	|	species	|	DL	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|	code compliant; specified	|
+116852	|	118021	|	family	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+116875	|	36660	|	family	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+116876	|	73038	|	species	|	LC	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|	code compliant; specified	|
+116877	|	74485	|	species	|	LE	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|	code compliant; specified	|
+116884	|	116838	|	genus	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+116885	|	116884	|	species	|	MP	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|	code compliant; specified	|
+116909	|	36660	|	family	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+116910	|	116909	|	genus	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+116920	|	118021	|	family	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+116921	|	73084	|	species	|	OC	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|	code compliant; specified	|
+116930	|	118021	|	family	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+116958	|	116778	|	genus	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+116959	|	116958	|	species	|	TH	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|	code compliant; specified	|
+117240	|	2626476	|	species	|	OS	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|		|
+117570	|	7776	|	clade	|		|	10	|	1	|	1	|	1	|	2	|	1	|	1	|	0	|		|
+117571	|	117570	|	clade	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|		|
+118021	|	36660	|	superfamily	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+118146	|	7933	|	family	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+118589	|	101153	|	family	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+118591	|	101155	|	family	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+118630	|	101147	|	family	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+119070	|	72435	|	species	|	CJ	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|	code compliant; specified	|
+119089	|	6231	|	class	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+119397	|	6448	|	subclass	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+121199	|	43292	|	genus	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+121200	|	121199	|	species	|	BL	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|	code compliant; specified	|
+123365	|	1489388	|	clade	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|		|
+123366	|	123365	|	clade	|		|	10	|	1	|	1	|	1	|	2	|	1	|	1	|	0	|		|
+123367	|	123366	|	clade	|		|	10	|	1	|	1	|	1	|	2	|	1	|	1	|	0	|		|
+123368	|	123367	|	clade	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|		|
+123369	|	123368	|	clade	|		|	10	|	1	|	1	|	1	|	2	|	1	|	1	|	0	|		|
+125895	|	70636	|	species	|	ES	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|	code compliant; specified	|
+125901	|	28843	|	genus	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+125903	|	2647421	|	species	|	BS	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|		|
+125907	|	2627577	|	species	|	PS	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|		|
+126955	|	60154	|	family	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+126956	|	126955	|	genus	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+129918	|	43697	|	suborder	|		|	10	|	1	|	1	|	1	|	2	|	1	|	1	|	0	|	code compliant	|
+130264	|	51241	|	family	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+130269	|	130264	|	subfamily	|		|	10	|	1	|	1	|	1	|	2	|	1	|	1	|	0	|	code compliant	|
+131221	|	35493	|	subphylum	|		|	4	|	1	|	1	|	1	|	1	|	1	|	1	|	0	|	code compliant	|
+131567	|	1	|	cellular root	|	CO	|	8	|	1	|	1	|	1	|	0	|	1	|	1	|	0	|		|
+133550	|	7586	|	clade	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|		|
+133551	|	7586	|	clade	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|		|
+134362	|	451867	|	order	|		|	4	|	1	|	1	|	1	|	4	|	1	|	0	|	0	|	code compliant	|
+135513	|	1697566	|	species	|	SA	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|	code compliant; specified	|
+135769	|	8162	|	genus	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+135771	|	135769	|	species	|	NO	|	10	|	1	|	1	|	1	|	2	|	1	|	1	|	0	|	code compliant; specified	|
+135772	|	135769	|	species	|	NO	|	10	|	1	|	1	|	1	|	2	|	1	|	1	|	0	|	code compliant; specified	|
+137562	|	56201	|	genus	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+137564	|	137562	|	species	|	AT	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|	code compliant; specified	|
+139720	|	118146	|	genus	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+139721	|	139720	|	species	|	KH	|	10	|	1	|	1	|	1	|	2	|	1	|	1	|	0	|	code compliant; specified	|
+147100	|	6157	|	subphylum	|		|	1	|	1	|	1	|	1	|	9	|	0	|	0	|	0	|	code compliant	|
+147538	|	716545	|	subphylum	|		|	4	|	1	|	1	|	1	|	4	|	1	|	0	|	0	|	code compliant	|
+147541	|	715962	|	class	|		|	4	|	1	|	1	|	1	|	4	|	1	|	0	|	0	|	code compliant	|
+147547	|	716546	|	class	|		|	4	|	1	|	1	|	1	|	4	|	1	|	0	|	0	|	code compliant	|
+147550	|	715989	|	class	|		|	4	|	1	|	1	|	1	|	4	|	1	|	0	|	0	|	code compliant	|
+157822	|	5197	|	suborder	|		|	4	|	1	|	1	|	1	|	4	|	1	|	0	|	0	|	code compliant	|
+158449	|	270602	|	subfamily	|		|	10	|	1	|	1	|	1	|	2	|	1	|	1	|	0	|	code compliant	|
+158455	|	158449	|	genus	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+159715	|	83204	|	species	|	PB	|	10	|	1	|	1	|	1	|	2	|	1	|	1	|	0	|	code compliant; specified	|
+161657	|	5498	|	species	|	CI	|	4	|	1	|	1	|	1	|	4	|	1	|	1	|	0	|	code compliant; specified	|
+162484	|	29000	|	class	|		|	4	|	1	|	1	|	1	|	4	|	1	|	0	|	0	|	code compliant	|
+164588	|	56201	|	no rank	|		|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|		|
+164595	|	56201	|	genus	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+164596	|	164595	|	species	|	PP	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|	code compliant; specified	|
+168172	|	27350	|	forma specialis	|		|	4	|	1	|	1	|	1	|	4	|	1	|	1	|	0	|	specified	|
+172634	|	78060	|	genus	|		|	4	|	1	|	1	|	1	|	4	|	1	|	0	|	0	|	code compliant	|
+172918	|	2743707	|	genus	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+173680	|	30083	|	subfamily	|		|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|	code compliant	|
+177219	|	6744	|	family	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+177282	|	177219	|	genus	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+177283	|	177282	|	species	|	BL	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|	code compliant; specified	|
+182229	|	130269	|	tribe	|		|	10	|	1	|	1	|	1	|	2	|	1	|	1	|	0	|	code compliant	|
+186623	|	7898	|	class	|		|	10	|	1	|	1	|	1	|	2	|	1	|	1	|	0	|	code compliant	|
+186624	|	1489340	|	clade	|		|	10	|	1	|	1	|	1	|	2	|	1	|	1	|	0	|		|
+186625	|	1489341	|	clade	|		|	10	|	1	|	1	|	1	|	2	|	1	|	1	|	0	|		|
+186626	|	32519	|	clade	|		|	10	|	1	|	1	|	1	|	2	|	1	|	1	|	0	|		|
+186627	|	186626	|	superorder	|		|	10	|	1	|	1	|	1	|	2	|	1	|	1	|	0	|	code compliant	|
+186628	|	186626	|	superorder	|		|	10	|	1	|	1	|	1	|	2	|	1	|	1	|	0	|	code compliant	|
+186634	|	186625	|	cohort	|		|	10	|	1	|	1	|	1	|	2	|	1	|	1	|	0	|	code compliant	|
+191323	|	236907	|	genus	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+193246	|	558764	|	superfamily	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+195601	|	30943	|	genus	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+195602	|	195601	|	species	|	CM	|	10	|	1	|	1	|	1	|	2	|	1	|	1	|	0	|	code compliant; specified	|
+195633	|	8256	|	genus	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+197562	|	197563	|	clade	|		|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|		|
+197563	|	6656	|	clade	|		|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|		|
+197616	|	51799	|	superfamily	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+198675	|	5296	|	species	|	PM	|	4	|	1	|	1	|	1	|	4	|	1	|	1	|	0	|	code compliant; specified	|
+198676	|	5296	|	species	|	PP	|	4	|	1	|	1	|	1	|	4	|	1	|	1	|	0	|	code compliant; specified	|
+205134	|	27707	|	species	|	PS	|	10	|	1	|	1	|	1	|	2	|	1	|	1	|	0	|	code compliant; specified	|
+209221	|	158455	|	species	|	BP	|	10	|	1	|	1	|	1	|	2	|	1	|	1	|	0	|	code compliant; specified	|
+216272	|	977767	|	superfamily	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+222543	|	147550	|	subclass	|		|	4	|	1	|	1	|	1	|	4	|	1	|	0	|	0	|	code compliant	|
+222544	|	147550	|	subclass	|		|	4	|	1	|	1	|	1	|	4	|	1	|	0	|	0	|	code compliant	|
+232607	|	116766	|	species	|	BU	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|	code compliant; specified	|
+232608	|	116766	|	species	|	BF	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|	code compliant; specified	|
+232609	|	116778	|	genus	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+232610	|	232609	|	species	|	PS	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|	code compliant; specified	|
+232611	|	78516	|	no rank	|		|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|		|
+232612	|	232611	|	species	|	DS	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|		|
+232622	|	116875	|	genus	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+232623	|	232622	|	species	|	MC	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|	code compliant; specified	|
+236348	|	30083	|	subfamily	|		|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|	code compliant	|
+236436	|	30083	|	subfamily	|		|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|	code compliant	|
+236454	|	33355	|	family	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+236634	|	30083	|	subfamily	|		|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|	code compliant	|
+236635	|	30083	|	subfamily	|		|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|	code compliant	|
+236639	|	236436	|	tribe	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+236640	|	236635	|	tribe	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+236659	|	173680	|	tribe	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+236907	|	236348	|	tribe	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+236912	|	236634	|	tribe	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+236934	|	236640	|	genus	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+237167	|	236934	|	species	|	PP	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|	code compliant; specified	|
+237245	|	236640	|	genus	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+237246	|	2631993	|	species	|	TS	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|		|
+237365	|	236912	|	genus	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+244455	|	195633	|	species	|	PC	|	10	|	1	|	1	|	1	|	2	|	1	|	1	|	0	|	code compliant; specified	|
+248453	|	236659	|	genus	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+251507	|	56201	|	genus	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+251508	|	251507	|	species	|	CC	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|	code compliant; specified	|
+254666	|	5296	|	species	|	PC	|	4	|	1	|	1	|	1	|	4	|	1	|	1	|	0	|	code compliant; specified	|
+256429	|	2008651	|	genus	|		|	4	|	1	|	1	|	1	|	4	|	1	|	0	|	0	|	code compliant	|
+259652	|	28000	|	species	|	PM	|	1	|	1	|	1	|	1	|	4	|	1	|	1	|	0	|	code compliant; specified	|
+270602	|	50370	|	family	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+272231	|	92425	|	subfamily	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+272814	|	109299	|	genus	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+272815	|	272814	|	species	|	MH	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|	code compliant; specified	|
+278169	|	7982	|	subfamily	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+290551	|	59249	|	genus	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+297725	|	57970	|	genus	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+303001	|	27707	|	species	|	PC	|	10	|	1	|	1	|	1	|	2	|	1	|	1	|	0	|	code compliant; specified	|
+307025	|	197616	|	family	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+307955	|	75365	|	species	|	SA	|	10	|	1	|	1	|	1	|	2	|	1	|	1	|	0	|	code compliant; specified	|
+315768	|	2230673	|	species	|	PO	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|	code compliant; specified	|
+330153	|	28000	|	species	|	PC	|	1	|	1	|	1	|	1	|	4	|	1	|	1	|	0	|	code compliant; specified	|
+331382	|	5296	|	species	|	PH	|	4	|	1	|	1	|	1	|	4	|	1	|	1	|	0	|	code compliant; specified	|
+333523	|	5296	|	species	|	PA	|	4	|	1	|	1	|	1	|	4	|	1	|	1	|	0	|	code compliant; specified	|
+336668	|	74971	|	superfamily	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+336669	|	336668	|	family	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+336681	|	336669	|	genus	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+337026	|	297725	|	species	|	FS	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|	code compliant; specified	|
+347963	|	58007	|	subgenus	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+347965	|	347963	|	species	|	NF	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|	code compliant; specified	|
+367879	|	5296	|	species	|	PV	|	4	|	1	|	1	|	1	|	4	|	1	|	1	|	0	|	code compliant; specified	|
+367882	|	5296	|	species	|	PP	|	4	|	1	|	1	|	1	|	4	|	1	|	1	|	0	|	code compliant; specified	|
+367884	|	5296	|	species	|	PS	|	4	|	1	|	1	|	1	|	4	|	1	|	1	|	0	|	code compliant; specified	|
+368072	|	116838	|	genus	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+368073	|	368072	|	species	|	BP	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|	code compliant; specified	|
+368074	|	116838	|	genus	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+368075	|	2641999	|	species	|	SS	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|		|
+368076	|	116838	|	genus	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+368077	|	368076	|	species	|	RA	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|	code compliant; specified	|
+368081	|	2676992	|	species	|	AS	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|		|
+383926	|	118630	|	genus	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+383927	|	2636371	|	species	|	HS	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|		|
+383981	|	118630	|	genus	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+388435	|	1520881	|	subclass	|		|	4	|	1	|	1	|	1	|	4	|	1	|	0	|	0	|	code compliant	|
+397503	|	435718	|	family	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+406050	|	109299	|	genus	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+406051	|	406050	|	species	|	AH	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|	code compliant; specified	|
+406052	|	109299	|	genus	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+406053	|	406052	|	species	|	AC	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|	code compliant; specified	|
+406054	|	109299	|	genus	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+406055	|	406054	|	species	|	BR	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|	code compliant; specified	|
+406056	|	109299	|	genus	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+406057	|	406056	|	species	|	BB	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|	code compliant; specified	|
+406061	|	109299	|	genus	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+406062	|	406061	|	species	|	EW	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|	code compliant; specified	|
+406063	|	28842	|	family	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+406064	|	406063	|	genus	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+406065	|	406064	|	species	|	PS	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|	code compliant; specified	|
+406066	|	406063	|	genus	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+406067	|	406066	|	species	|	PJ	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|	code compliant; specified	|
+406068	|	109299	|	genus	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+406069	|	406068	|	species	|	PS	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|	code compliant; specified	|
+406070	|	56201	|	genus	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+406071	|	406070	|	species	|	PB	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|	code compliant; specified	|
+406072	|	56556	|	species	|	TC	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|	code compliant; specified	|
+435718	|	6249	|	superfamily	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+435719	|	435718	|	family	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+435720	|	435719	|	genus	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+435732	|	96674	|	genus	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+435733	|	2621519	|	species	|	AS	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|		|
+435745	|	6267	|	genus	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+435746	|	435745	|	species	|	SS	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|	code compliant; specified	|
+435747	|	41424	|	genus	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+435748	|	435747	|	species	|	DW	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|	code compliant; specified	|
+436486	|	8492	|	clade	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|		|
+436489	|	436486	|	clade	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|		|
+436491	|	436489	|	clade	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|		|
+436492	|	436491	|	clade	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|		|
+451864	|	4751	|	subkingdom	|		|	4	|	1	|	1	|	1	|	4	|	1	|	0	|	0	|	code compliant	|
+451867	|	147541	|	subclass	|		|	4	|	1	|	1	|	1	|	4	|	1	|	0	|	0	|	code compliant	|
+452563	|	2726946	|	family	|		|	4	|	1	|	1	|	1	|	4	|	1	|	0	|	0	|	code compliant	|
+466799	|	558182	|	genus	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+466800	|	466799	|	species	|	SS	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|	code compliant; specified	|
+466865	|	50623	|	subfamily	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+474942	|	5125	|	family	|		|	4	|	1	|	1	|	1	|	4	|	1	|	0	|	0	|	code compliant	|
+476020	|	43289	|	genus	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+476021	|	476020	|	species	|	FD	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|	code compliant; specified	|
+487634	|	2614628	|	species	|	CS	|	4	|	1	|	1	|	1	|	4	|	1	|	1	|	0	|		|
+487641	|	2614628	|	species	|	CS	|	4	|	1	|	1	|	1	|	4	|	1	|	1	|	0	|		|
+497223	|	8220	|	subfamily	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+498257	|	27337	|	strain	|		|	4	|	1	|	1	|	1	|	4	|	1	|	1	|	0	|		|
+504568	|	8015	|	subfamily	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+526221	|	1051613	|	strain	|		|	4	|	1	|	1	|	1	|	4	|	1	|	1	|	0	|		|
+528086	|	57993	|	subfamily	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+534804	|	307025	|	genus	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+535058	|	2649877	|	species	|	PS	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|		|
+536342	|	2635787	|	species	|	CS	|	4	|	1	|	1	|	1	|	4	|	1	|	1	|	0	|		|
+553538	|	56201	|	genus	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+558182	|	466865	|	tribe	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+558754	|	558762	|	genus	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+558755	|	558754	|	species	|	CP	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|	code compliant; specified	|
+558762	|	193246	|	family	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+558764	|	10207	|	suborder	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+564059	|	172918	|	species	|	TP	|	10	|	1	|	1	|	1	|	2	|	1	|	1	|	0	|	code compliant; specified	|
+567286	|	236659	|	genus	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+567610	|	236639	|	genus	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+586240	|	8079	|	subfamily	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+634895	|	2614628	|	species	|	CS	|	4	|	1	|	1	|	1	|	4	|	1	|	1	|	0	|		|
+657292	|	435719	|	genus	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+657293	|	657292	|	species	|	CR	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|	code compliant; specified	|
+684838	|	5296	|	species	|	PP	|	4	|	1	|	1	|	1	|	4	|	1	|	1	|	0	|	code compliant; specified	|
+715962	|	716546	|	clade	|		|	4	|	1	|	1	|	1	|	4	|	1	|	1	|	0	|		|
+715989	|	716546	|	clade	|		|	4	|	1	|	1	|	1	|	4	|	1	|	1	|	0	|		|
+716545	|	4890	|	clade	|		|	4	|	1	|	1	|	1	|	4	|	1	|	1	|	0	|		|
+716546	|	147538	|	clade	|		|	4	|	1	|	1	|	1	|	4	|	1	|	1	|	0	|		|
+742188	|	6250	|	genus	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+742190	|	742188	|	species	|	KS	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|	code compliant; specified	|
+757223	|	6179	|	no rank	|		|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|		|
+763194	|	248453	|	species	|	AH	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|	code compliant; specified	|
+763209	|	191323	|	species	|	DP	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|	code compliant; specified	|
+763212	|	567286	|	species	|	EL	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|	code compliant; specified	|
+863808	|	191323	|	species	|	DC	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|	code compliant; specified	|
+863811	|	567610	|	species	|	DM	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|	code compliant; specified	|
+863816	|	237365	|	species	|	MK	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|	code compliant; specified	|
+863843	|	236454	|	no rank	|		|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|		|
+863844	|	863843	|	species	|	LS	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|		|
+864013	|	118591	|	genus	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+864014	|	2631449	|	species	|	HS	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|		|
+909768	|	469	|	species group	|		|	0	|	1	|	11	|	1	|	0	|	1	|	0	|	0	|		|
+911672	|	73066	|	species	|	HG	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|	code compliant; specified	|
+977767	|	119397	|	order	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+1006698	|	118589	|	genus	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+1006699	|	2637261	|	species	|	ES	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|		|
+1006705	|	1277271	|	genus	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+1006706	|	2685587	|	species	|	ZS	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|		|
+1028384	|	222543	|	order	|		|	4	|	1	|	1	|	1	|	4	|	1	|	0	|	0	|	code compliant	|
+1033978	|	1028384	|	family	|		|	4	|	1	|	1	|	1	|	4	|	1	|	0	|	0	|	code compliant	|
+1036719	|	1033978	|	genus	|		|	4	|	1	|	1	|	1	|	4	|	1	|	0	|	0	|	code compliant	|
+1038896	|	383981	|	species	|	NV	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|	code compliant; specified	|
+1049326	|	397503	|	genus	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+1049327	|	1049326	|	species	|	PA	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|	code compliant; specified	|
+1051613	|	1036719	|	species	|	VA	|	4	|	1	|	1	|	1	|	4	|	1	|	1	|	0	|	code compliant; specified	|
+1076220	|	6267	|	genus	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+1076221	|	1076220	|	species	|	PR	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|	code compliant; specified	|
+1076403	|	657292	|	species	|	CD	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|	code compliant; specified	|
+1076404	|	435719	|	genus	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+1085071	|	89443	|	species	|	FS	|	4	|	1	|	1	|	1	|	4	|	1	|	1	|	0	|		|
+1086729	|	29910	|	strain	|		|	4	|	1	|	1	|	1	|	4	|	1	|	1	|	0	|		|
+1097598	|	65463	|	genus	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+1119489	|	272231	|	genus	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+1119490	|	2623519	|	species	|	SS	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|		|
+1161365	|	59255	|	species	|	HD	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|	code compliant; specified	|
+1165715	|	116852	|	no rank	|		|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|		|
+1165861	|	168172	|	strain	|		|	4	|	1	|	1	|	1	|	4	|	1	|	1	|	0	|		|
+1169766	|	59255	|	species	|	HL	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|	code compliant; specified	|
+1201065	|	56201	|	genus	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+1201066	|	1201065	|	species	|	II	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|	code compliant; specified	|
+1201068	|	1206076	|	species	|	KG	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|	code compliant; specified	|
+1201070	|	56201	|	genus	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+1201071	|	1201070	|	species	|	TC	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|	code compliant; specified	|
+1202531	|	27337	|	strain	|		|	4	|	1	|	1	|	1	|	4	|	1	|	1	|	0	|		|
+1206076	|	56201	|	genus	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+1206794	|	33317	|	clade	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|		|
+1206795	|	2697495	|	clade	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|		|
+1224679	|	6200	|	order	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+1261581	|	2008651	|	genus	|		|	4	|	1	|	1	|	1	|	4	|	1	|	0	|	0	|	code compliant	|
+1262393	|	168172	|	strain	|		|	4	|	1	|	1	|	1	|	4	|	1	|	1	|	0	|		|
+1274508	|	116852	|	genus	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+1277271	|	101153	|	family	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+1278288	|	2743705	|	genus	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+1320711	|	35072	|	genus	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+1320712	|	1320711	|	species	|	HT	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|	code compliant; specified	|
+1329799	|	32561	|	clade	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|		|
+1338369	|	8287	|	clade	|		|	10	|	1	|	1	|	1	|	2	|	1	|	1	|	0	|		|
+1338630	|	5498	|	species	|	CA	|	4	|	1	|	1	|	1	|	4	|	1	|	1	|	0	|	code compliant; specified	|
+1365975	|	6200	|	order	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+1365976	|	1365975	|	family	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+1365978	|	2562292	|	species	|	NA	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|	code compliant; specified	|
+1437183	|	3398	|	clade	|		|	4	|	1	|	1	|	1	|	1	|	1	|	1	|	0	|		|
+1437201	|	91827	|	clade	|		|	4	|	1	|	1	|	1	|	1	|	1	|	0	|	0	|		|
+1489100	|	41665	|	infraclass	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+1489340	|	32443	|	clade	|		|	10	|	1	|	1	|	1	|	2	|	1	|	1	|	0	|		|
+1489341	|	32443	|	clade	|		|	10	|	1	|	1	|	1	|	2	|	1	|	1	|	0	|		|
+1489388	|	186625	|	cohort	|		|	10	|	1	|	1	|	1	|	2	|	1	|	1	|	0	|	code compliant	|
+1489739	|	7991	|	suborder	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+1489838	|	123368	|	clade	|		|	10	|	1	|	1	|	1	|	2	|	1	|	1	|	0	|		|
+1489841	|	1489838	|	clade	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|		|
+1489843	|	1489841	|	clade	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|		|
+1489845	|	8043	|	suborder	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+1489872	|	123369	|	clade	|		|	10	|	1	|	1	|	1	|	2	|	1	|	1	|	0	|		|
+1489874	|	1489872	|	clade	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|		|
+1489875	|	1489872	|	clade	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|		|
+1489878	|	1489875	|	order	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+1489892	|	1489872	|	clade	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|		|
+1489900	|	1489892	|	order	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+1489904	|	1489872	|	clade	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|		|
+1489905	|	1489904	|	no rank	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|		|
+1489908	|	1489872	|	clade	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|		|
+1489913	|	1489908	|	superorder	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+1489922	|	1489872	|	clade	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|		|
+1489923	|	1489922	|	no rank	|		|	10	|	1	|	1	|	1	|	2	|	1	|	1	|	0	|		|
+1489928	|	1489922	|	order	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+1489940	|	1489922	|	order	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+1498348	|	1498386	|	genus	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+1498386	|	75054	|	family	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+1520512	|	435747	|	species	|	DG	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|	code compliant; specified	|
+1520881	|	147547	|	clade	|		|	4	|	1	|	1	|	1	|	4	|	1	|	0	|	0	|		|
+1539455	|	116838	|	no rank	|		|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|		|
+1539456	|	1539455	|	species	|	HS	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|		|
+1539458	|	1539455	|	species	|	HS	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|		|
+1539459	|	1539455	|	species	|	HS	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|		|
+1545901	|	1489940	|	superfamily	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|		|
+1619336	|	435719	|	no rank	|		|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|		|
+1619337	|	1619336	|	species	|	CG	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|		|
+1642924	|	1076404	|	species	|	DR	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|	code compliant; specified	|
+1642951	|	6267	|	genus	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+1642953	|	1642951	|	species	|	RM	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|	code compliant; specified	|
+1649074	|	59248	|	genus	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+1649075	|	1649074	|	species	|	SS	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|	code compliant; specified	|
+1660386	|	46684	|	species	|	AN	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|	code compliant; specified	|
+1666953	|	73076	|	species	|	LM	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|	code compliant; specified	|
+1671731	|	2637918	|	species	|	MS	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|		|
+1671751	|	2637918	|	species	|	MS	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|		|
+1671758	|	2637918	|	species	|	MS	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|		|
+1680563	|	109716	|	species	|	AG	|	10	|	1	|	1	|	1	|	2	|	1	|	1	|	0	|	code compliant; specified	|
+1684386	|	56202	|	species	|	BC	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|	code compliant; specified	|
+1684388	|	56202	|	species	|	BA	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|	code compliant; specified	|
+1684392	|	56202	|	species	|	BT	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|	code compliant; specified	|
+1684393	|	56202	|	species	|	BT	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|	code compliant; specified	|
+1684396	|	70636	|	species	|	EF	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|	code compliant; specified	|
+1684397	|	70636	|	species	|	ET	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|	code compliant; specified	|
+1684398	|	272814	|	species	|	MP	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|	code compliant; specified	|
+1684399	|	406064	|	species	|	PG	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|	code compliant; specified	|
+1684401	|	553538	|	species	|	SL	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|	code compliant; specified	|
+1684402	|	56556	|	species	|	TS	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|	code compliant; specified	|
+1684415	|	109299	|	genus	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+1684416	|	1684415	|	species	|	GN	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|	code compliant; specified	|
+1684421	|	109299	|	genus	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+1684422	|	1684421	|	species	|	PB	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|	code compliant; specified	|
+1684423	|	56201	|	genus	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+1684424	|	1684423	|	species	|	PG	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|	code compliant; specified	|
+1685787	|	2625533	|	species	|	AS	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|		|
+1685789	|	56202	|	species	|	BC	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|		|
+1685793	|	2644016	|	species	|	IS	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|		|
+1685795	|	164588	|	species	|	BG	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|		|
+1685796	|	1685797	|	species	|	TG	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|		|
+1685797	|	109299	|	no rank	|		|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|		|
+1697565	|	553538	|	species	|	SM	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|	code compliant; specified	|
+1697566	|	56201	|	genus	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+1697567	|	1697566	|	species	|	SN	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|	code compliant; specified	|
+1709941	|	89443	|	species	|	FS	|	4	|	1	|	1	|	1	|	4	|	1	|	1	|	0	|		|
+1715297	|	1076404	|	species	|	DC	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|	code compliant; specified	|
+1715298	|	1076404	|	species	|	DR	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|	code compliant; specified	|
+1715299	|	435720	|	species	|	TC	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|	code compliant; specified	|
+1715301	|	2621977	|	species	|	CS	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|		|
+1715302	|	397503	|	genus	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+1715303	|	2648946	|	species	|	PS	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|		|
+1766097	|	43289	|	genus	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+1766106	|	43289	|	genus	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+1766109	|	1766106	|	species	|	NR	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|	code compliant; specified	|
+1766110	|	1766109	|	subspecies	|	NR	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|	code compliant; specified	|
+1766212	|	2622076	|	species	|	HS	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|		|
+1814254	|	1097598	|	species	|	SC	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|	code compliant; specified	|
+1881014	|	73076	|	species	|	LS	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|	code compliant; specified	|
+1891225	|	1891226	|	species	|	AM	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|	code compliant; specified	|
+1891226	|	116838	|	genus	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+1903129	|	657292	|	species	|	CO	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|	code compliant; specified	|
+1903130	|	657292	|	species	|	CG	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|	code compliant; specified	|
+1905337	|	290551	|	species	|	RL	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|	code compliant; specified	|
+1933046	|	126956	|	species	|	ST	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|	code compliant; specified	|
+1955251	|	7400	|	infraorder	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+1983760	|	2644338	|	species	|	OS	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|		|
+2008651	|	2803	|	subfamily	|		|	4	|	1	|	1	|	1	|	4	|	1	|	0	|	0	|	code compliant	|
+2028122	|	1165715	|	species	|	DS	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|		|
+2045261	|	2806	|	subclass	|		|	4	|	1	|	1	|	1	|	4	|	1	|	0	|	0	|	code compliant	|
+2052886	|	33256	|	family	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+2052887	|	2052886	|	subfamily	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+2052888	|	2052887	|	genus	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+2069633	|	5296	|	species	|	PT	|	4	|	1	|	1	|	1	|	4	|	1	|	1	|	0	|	code compliant; specified	|
+2082677	|	78516	|	genus	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+2082678	|	2082677	|	species	|	NS	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|	code compliant; specified	|
+2083204	|	46682	|	no rank	|		|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|		|
+2083205	|	2083204	|	species	|	HS	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|		|
+2094712	|	172634	|	species	|	PD	|	4	|	1	|	1	|	1	|	4	|	1	|	1	|	0	|	code compliant; specified	|
+2161848	|	2052888	|	species	|	MZ	|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|	code compliant; specified	|
+2230673	|	55016	|	genus	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+2259642	|	2622546	|	species	|	PS	|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|		|
+2497438	|	33630	|	phylum	|		|	1	|	1	|	1	|	1	|	4	|	1	|	0	|	0	|	code compliant	|
+2562292	|	1365976	|	genus	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+2614628	|	5498	|	no rank	|		|	4	|	1	|	1	|	1	|	4	|	1	|	1	|	0	|		|
+2621519	|	435732	|	no rank	|		|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|		|
+2621977	|	657292	|	no rank	|		|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|		|
+2622001	|	96675	|	no rank	|		|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|		|
+2622076	|	1766097	|	no rank	|		|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|		|
+2622546	|	164595	|	no rank	|		|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|		|
+2623519	|	1119489	|	no rank	|		|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|		|
+2625533	|	137562	|	no rank	|		|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|		|
+2626476	|	116910	|	no rank	|		|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|		|
+2627577	|	125901	|	no rank	|		|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|		|
+2631449	|	864013	|	no rank	|		|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|		|
+2631993	|	237245	|	no rank	|		|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|		|
+2635787	|	5149	|	no rank	|		|	4	|	1	|	1	|	1	|	4	|	1	|	1	|	0	|		|
+2636371	|	383926	|	no rank	|		|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|		|
+2637261	|	1006698	|	no rank	|		|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|		|
+2637918	|	336681	|	no rank	|		|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|		|
+2639372	|	65464	|	no rank	|		|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|		|
+2641999	|	368074	|	no rank	|		|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|		|
+2644016	|	1201065	|	no rank	|		|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|		|
+2644338	|	1498348	|	no rank	|		|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|		|
+2647421	|	56202	|	no rank	|		|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|		|
+2648946	|	1715302	|	no rank	|		|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|		|
+2649877	|	534804	|	no rank	|		|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|		|
+2676992	|	73099	|	no rank	|		|	1	|	1	|	1	|	1	|	9	|	1	|	1	|	0	|		|
+2685587	|	1006705	|	no rank	|		|	1	|	1	|	1	|	1	|	5	|	1	|	1	|	0	|		|
+2697495	|	33317	|	clade	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|		|
+2698737	|	2759	|	clade	|		|	1	|	1	|	1	|	1	|	1	|	1	|	0	|	0	|		|
+2726946	|	451867	|	order	|		|	4	|	1	|	1	|	1	|	4	|	1	|	0	|	0	|	code compliant	|
+2743694	|	7953	|	subfamily	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+2743695	|	7953	|	subfamily	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+2743697	|	2743695	|	tribe	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+2743705	|	7953	|	subfamily	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+2743707	|	7953	|	subfamily	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+2743709	|	30727	|	family	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+2743711	|	2743709	|	subfamily	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+2759735	|	27998	|	family	|		|	1	|	1	|	1	|	1	|	4	|	1	|	0	|	0	|	code compliant	|
+2759743	|	2759735	|	genus	|		|	1	|	1	|	1	|	1	|	4	|	1	|	0	|	0	|	code compliant	|
+2759754	|	2759743	|	species	|	GG	|	1	|	1	|	1	|	1	|	4	|	1	|	0	|	0	|	code compliant; specified	|
+2887326	|	1236	|	order	|		|	0	|	1	|	11	|	1	|	0	|	1	|	0	|	0	|	code compliant	|
+2979306	|	6267	|	genus	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+3053344	|	43288	|	infraorder	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+3053345	|	43288	|	infraorder	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant	|
+3073812	|	3078114	|	clade	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|		|
+3078114	|	8825	|	clade	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|		|
+3306957	|	2979306	|	species	|	NC	|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|	code compliant; specified	|
+3317798	|	1274508	|	species	|	HM	|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant; specified	|
+3332784	|	56201	|	genus	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+3334681	|	3332784	|	species	|	BC	|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant; specified	|
+3379134	|	2	|	kingdom	|		|	0	|	1	|	11	|	1	|	0	|	1	|	0	|	0	|		|
+3391093	|	1489739	|	family	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+3391113	|	3391093	|	subfamily	|		|	10	|	1	|	1	|	1	|	2	|	1	|	0	|	0	|	code compliant	|
+3695485	|	147100	|	superclass	|		|	1	|	1	|	1	|	1	|	9	|	1	|	0	|	0	|	code compliant	|
+3701028	|	197562	|	clade	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|		|
+3701029	|	3701028	|	clade	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|		|
+3701030	|	3701028	|	clade	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|		|
+3701045	|	72041	|	clade	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|		|
+3701061	|	33340	|	clade	|		|	1	|	1	|	1	|	1	|	5	|	1	|	0	|	0	|		|

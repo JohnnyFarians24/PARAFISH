@@ -453,6 +453,66 @@ def cmd_refs(args) -> int:
     return 0
 
 
+# ── taxdump ─────────────────────────────────────────────────────────────────
+
+
+def cmd_taxdump(args) -> int:
+    """A minimal NCBI taxdump for the names of the public references (plan 1.3).
+
+    Every name of every lineage in the minimal SILVA and PR2 references is looked up in the
+    full taxdump; every taxon carrying that name (so homonyms stay homonyms) and all their
+    ancestors are kept, with all their name rows. The spine then resolves the public runs
+    exactly as it would against the full dump.
+    """
+    import gzip as _gzip
+
+    from core.utils import is_placeholder_name, is_pr2_placeholder, strip_common_name
+    from databases.taxonomy_spine import Spine, spine_db_for
+
+    names = set()
+    for header, _ in read_fasta(REFS / "silva_mini.fasta.gz"):
+        for level in _silva_lineage(header):
+            names.add(strip_common_name(level))
+    with _gzip.open(REFS / "pr2_mini_mothur.tax.gz", "rt", encoding="utf-8") as handle:
+        for line in handle:
+            for level in line.rstrip("\n").partition("\t")[2].split(";"):
+                if level and not is_pr2_placeholder(level):
+                    names.add(level.replace("_", " "))
+    names = {name for name in names if name and not is_placeholder_name(name)}
+
+    source = Path(args.taxdump)
+    spine = Spine(spine_db_for(source))
+    keep = set()
+    for name in sorted(names):
+        for taxid, _ in spine.candidates(name):
+            keep.update(node for node, _ in spine.full_path(taxid))
+    spine.close()
+
+    out = REFS / "taxdump_mini"
+    out.mkdir(parents=True, exist_ok=True)
+    written = []
+    for member in ("nodes.dmp", "names.dmp"):
+        target = out / member
+        with (source / member).open(encoding="utf-8", errors="replace") as src, target.open("w", encoding="utf-8") as dst:
+            for line in src:
+                if int(line.split("\t", 1)[0]) in keep:
+                    dst.write(line)
+        written.append(target)
+
+    manifest = load_manifest()
+    manifest["parts"]["taxdump"] = {
+        "source": f"NCBI Taxonomy taxdump ({source.name}), downloaded from https://ftp.ncbi.nlm.nih.gov/pub/taxonomy/",
+        "licence": "Public domain (information created by or for the US government; NLM acknowledgment requested): https://www.ncbi.nlm.nih.gov/home/about/policies/",
+        "selection": "every taxon named in a lineage of the minimal SILVA and PR2 references (homonyms included) and all its ancestors",
+        "names_looked_up": len(names),
+        "taxa": len(keep),
+        "outputs": _outputs(written),
+    }
+    save_manifest(manifest)
+    print(f"taxdump: {len(keep)} taxa from {len(names)} names")
+    return 0
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = parser.add_subparsers(dest="command", required=True)
@@ -478,6 +538,10 @@ def main(argv=None) -> int:
     refs.add_argument("--per-family", type=int, default=40)
     refs.add_argument("--seed", type=int, default=SEED)
     refs.set_defaults(func=cmd_refs)
+
+    taxdump = sub.add_parser("taxdump")
+    taxdump.add_argument("--taxdump", required=True, help="folder with the full names.dmp and nodes.dmp")
+    taxdump.set_defaults(func=cmd_taxdump)
 
     args = parser.parse_args(argv)
     return args.func(args)
