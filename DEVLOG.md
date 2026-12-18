@@ -1,5 +1,27 @@
 # DEVLOG
 
+## 2026-12-18 — Plan task 1.7, part 1: a detections table with thresholds, beside an untouched abundance table
+
+`databases/<set>/metrics/detections.csv` lists every feature x sample with reads: reads,
+sample total, relative abundance, deepest consensus rank and taxon, whether it counts as a
+detection and, if not, why. Thresholds: `detection_min_reads` (default 3) and
+`detection_min_relative_abundance` (default 0, off), in Setup and in the run record. The
+abundance table is never altered (tested byte for byte).
+
+**Why these defaults.** 3 reads removes the 1-2 read detections, 58 of the 167 parasite
+detections in the 141 survey samples. The relative floor stays off: the thesis positive
+control detected the nematode spiked at 0.01% with 8 reads of about 100,000, and a 0.01%
+floor would remove exactly that true detection. Whether 3 reads removes *Neogobius* and
+*Hypostomus* from the Guadiana (the plan's acceptance check) needs the full runs on the server.
+
+**Public set.** OTU4, the single merged digenean read, is listed with 1 read and "fewer than 3
+reads"; every other feature is a detection. detections.csv joins the taxonomy golden contract
+(new files only; nothing else changed in the re-freeze).
+
+**Still in #25:** sample types beyond `is_control` (they come with the sample sheet, 5.2),
+replacing the Fisher test with decontam's prevalence method (needs `bioconductor-decontam` in
+the locked environment, a lock change of its own), LULU and the expected-taxa list (optional).
+
 ## 2026-12-18 — Plan task 1.2: a SINTAX name needs an alignment behind it
 
 **Why.** SINTAX's confidence is the share of k-mer bootstraps that predict the same taxon:
