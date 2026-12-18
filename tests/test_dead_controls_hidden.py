@@ -14,13 +14,21 @@ from ui.pages import page_results, page_setup
 
 HIDDEN_IN_SETUP = (
     "setup-vsearch-sintax",  # the cutoff that takes effect is setup-sintax-cutoff
-    "setup-species-threshold",
     "setup-workers",
     "setup-mafft-mode",
     "setup-adjust-direction",
 )
 HIDDEN_IN_RESULTS = ("results-alpha-table", "results-taxonomy-table", "results-tracking-table")
-SHOWN_IN_SETUP = ("setup-sintax-cutoff", "setup-vsearch-minsize", "setup-raxml-bootstraps", "setup-threads")
+SHOWN_IN_SETUP = (
+    "setup-sintax-cutoff",
+    "setup-vsearch-minsize",
+    "setup-raxml-bootstraps",
+    "setup-threads",
+    # Plan 1.2: the species threshold now takes effect (the identity floor), with genus and family.
+    "setup-species-threshold",
+    "setup-genus-threshold",
+    "setup-family-threshold",
+)
 
 
 def _path_to(node, target, trail=()):

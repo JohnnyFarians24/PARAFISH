@@ -358,9 +358,10 @@ class GoldenLayoutTests(unittest.TestCase):
         golden/real lives on one machine only, so this used to skip everywhere else. The
         public 18S run (tests/data/public) reaches species and is committed, so the anchor
         now holds on every clone. Numbers read from golden/public_18s_otu: chimera_stats
-        total_reads 3683; species-level consensus on OTU1 (host, 3316), OTU2 (the nematode,
-        187) and OTU4 (the single merged digenean read, named after the host, 1) = 3504;
-        alpha_diversity observed 1 (blank) and 4 (spiked).
+        total_reads 3683; species-level consensus on OTU1 (host, 3316) and OTU2 (the
+        nematode, 187) = 3503 (OTU4, the single merged digenean read, was named after the host
+        until plan 1.2 removed a species name no alignment supports); alpha_diversity observed
+        1 (blank) and 4 (spiked).
         """
         from analysis.results_summary import clustered_read_total, sample_dashboard, species_classified_total
 
@@ -371,7 +372,7 @@ class GoldenLayoutTests(unittest.TestCase):
             rows = {row["sample"]: row for row in sample_dashboard(root)}
 
         self.assertEqual(clustered, 3683)
-        self.assertEqual(classified, 3504)
+        self.assertEqual(classified, 3503)
         self.assertEqual(rows["syn18s_blank_01"]["richness"], 1)
         self.assertEqual(rows["syn18s_spiked_02"]["richness"], 4)
 

@@ -25,6 +25,18 @@ def _samples_list(samples_store):
     return []
 
 
+
+def identity_floor_from_setup(current, species=None, genus=None, family=None) -> dict:
+    """Plan 1.2: the identity a SINTAX call needs at each rank, from the three Setup fields.
+
+    An empty field keeps that rank's current value (the default, 97 / 95 / 90).
+    """
+    floor = dict(current or {})
+    for rank, value in (("species", species), ("genus", genus), ("family", family)):
+        if value not in (None, ""):
+            floor[rank] = float(value)
+    return floor
+
 def register_callbacks(app: Any) -> None:
     """Register setup page callbacks."""
 
@@ -332,6 +344,8 @@ def register_callbacks(app: Any) -> None:
         State("setup-threads", "value"),
         State("setup-workers", "value"),
         State("store-custom-db", "data"),
+        State("setup-genus-threshold", "value"),
+        State("setup-family-threshold", "value"),
         prevent_initial_call=True,
     )
     def _run_pipeline(n_clicks,
@@ -376,6 +390,8 @@ def register_callbacks(app: Any) -> None:
                       threads,
                       workers,
                       custom_db_store,
+                      genus_threshold=None,
+                      family_threshold=None,
     ):
         import sys
         import traceback
@@ -424,6 +440,8 @@ def register_callbacks(app: Any) -> None:
                 threads,
                 workers,
                 custom_db_store,
+                genus_threshold,
+                family_threshold,
             )
         except PreventUpdate:
             raise
@@ -474,6 +492,8 @@ def register_callbacks(app: Any) -> None:
                             threads,
                             workers,
                             custom_db_store=None,
+                            genus_threshold=None,
+                            family_threshold=None,
     ):
         if not n_clicks:
             raise PreventUpdate
@@ -578,6 +598,9 @@ def register_callbacks(app: Any) -> None:
         # Additional DB and worker settings
         run_config.vsearch_params["db_consensus"] = db_consensus
         run_config.vsearch_params["species_threshold"] = species_threshold
+        run_config.vsearch_params["identity_floor"] = identity_floor_from_setup(
+            run_config.vsearch_params.get("identity_floor"), species_threshold, genus_threshold, family_threshold
+        )
         run_config.analysis_method = analysis_method or run_config.analysis_method
         run_config.vsearch_params["workers"] = int(workers) if workers else None
 

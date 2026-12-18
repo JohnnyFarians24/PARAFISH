@@ -1120,6 +1120,19 @@ def _sintax_confidence_for(raw_field: str, rank: str) -> str:
 	return ""
 
 
+def _sintax_raw_predictions(table_path: Optional[Path]) -> Dict[str, str]:
+	"""``{feature_id: raw prediction field}`` (all ranks, with bootstraps) of a SINTAX table."""
+	raw: Dict[str, str] = {}
+	if not (table_path and table_path.exists()):
+		return raw
+	with table_path.open("r", encoding="utf-8", errors="replace") as handle:
+		for line in handle:
+			fields = line.rstrip("\n").split("\t")
+			if len(fields) > 1 and fields[0].strip():
+				raw[fields[0].split(";")[0].strip()] = fields[1]
+	return raw
+
+
 def _collect_sintax_records(source: str, table_path: Optional[Path]) -> Dict[str, List[dict]]:
 	"""Read a VSEARCH ``--tabbedout`` SINTAX table into normalized records.
 
@@ -1479,6 +1492,7 @@ def run_taxonomy_pipeline(
 	feature_set: str = "otu",
 	marker: str = "",
 	primers: tuple = ("", ""),
+	identity_floor: Optional[dict] = None,
 ) -> StepOutput:
 	"""Run all active taxonomy sources for ONE feature set and build its consensus.
 
@@ -1523,8 +1537,45 @@ def run_taxonomy_pipeline(
 	def _merge_records(source_name: str, table_path: Optional[Path]) -> None:
 		_merge_rows(_collect_source_records(source_name, table_path))
 
-	def _merge_sintax(source_name: str, table_path: Optional[Path]) -> None:
-		_merge_rows(_collect_sintax_records(source_name, table_path))
+	from databases import identity_floor as _identity
+
+	floor = _identity.identity_floor(identity_floor)
+
+	def _merge_sintax(source_name: str, table_path: Optional[Path], reference: Optional[Path] = None) -> None:
+		records = _collect_sintax_records(source_name, table_path)
+		if reference is not None and floor and records and table_path is not None:
+			_apply_identity_floor(source_name, records, Path(reference), Path(table_path))
+		_merge_rows(records)
+
+	def _apply_identity_floor(source_name: str, records: Dict[str, List[dict]], reference: Path, table_path: Path) -> None:
+		"""Plan 1.2: keep each SINTAX rank only where an alignment to the same reference supports it."""
+		stem = source_name.lower()
+		hits_path = _identity.run_identity_search(fasta_path, reference, table_path.parent / f"{stem}_identity_hits.tsv")
+		if hits_path is None:
+			# Said, not hidden: the calls stay as SINTAX made them and the log says they
+			# were not checked.
+			metrics[f"{stem}_identity_error"] = 1.0
+			log_lines.append(f"{source_name}: identity check failed (VSEARCH --usearch_global); SINTAX calls left unchecked.")
+			return
+		hits = _identity.read_hits(hits_path)
+		raw_predictions = _sintax_raw_predictions(table_path)
+		evidence = []
+		for asv_id, rows in records.items():
+			for record in rows:
+				row = _identity.apply_identity_floor(record, hits.get(asv_id, []), floor)
+				evidence.append(row)
+				if row["decision"] != "kept":
+					# The bootstrap shown must be the one SINTAX gave the rank that remains,
+					# not the one of the species that was removed.
+					kept = deepest_rank(record)
+					if kept != "unassigned":
+						record["confidence"] = _sintax_confidence_for(raw_predictions.get(asv_id, ""), kept) or record.get("confidence", "")
+		files[f"{stem}_identity_csv"] = _identity.write_evidence(evidence, table_path.parent / f"{stem}_identity.tsv")
+		moved = sum(1 for row in evidence if row["decision"] != "kept")
+		log_lines.append(
+			f"{source_name}: identity floors {floor} — {len(evidence) - moved} call(s) kept, {moved} moved up "
+			f"(see {stem}_identity.tsv)."
+		)
 
 	if silva_config is not None and _marker_incompatible("SILVA", marker):
 		# Before any of the work: sintax_ready_path() alone rewrites and caches a
@@ -1555,7 +1606,7 @@ def run_taxonomy_pipeline(
 			else:
 				silva_path = run_sintax(fasta_path, silva_db_path, sintax_cutoff, threads, output_dir=output_dir / "silva", prefix="silva_sintax")
 				files["silva_sintax_csv"] = silva_path
-				_merge_sintax("SILVA", silva_path)
+				_merge_sintax("SILVA", silva_path, reference=silva_db_path)
 				status, detail = _classify_sintax_source(silva_path, output_dir / "silva" / "silva_sintax.log")
 				if filter_note:
 					detail = f"{detail} · {filter_note}"
@@ -1591,7 +1642,7 @@ def run_taxonomy_pipeline(
 			else:
 				pr2_path = run_sintax(fasta_path, pr2_db_path, sintax_cutoff, threads, output_dir=output_dir / "pr2", prefix="pr2_sintax")
 				files["pr2_sintax_csv"] = pr2_path
-				_merge_sintax("PR2", pr2_path)
+				_merge_sintax("PR2", pr2_path, reference=pr2_db_path)
 				status, detail = _classify_sintax_source(pr2_path, output_dir / "pr2" / "pr2_sintax.log")
 				if filter_note:
 					detail = f"{detail} · {filter_note}"
@@ -1661,7 +1712,7 @@ def run_taxonomy_pipeline(
 			custom_reference = clean_sintax_reference(custom_db_path, output_dir / "custom")
 			custom_path = run_sintax(fasta_path, custom_reference, sintax_cutoff, threads, output_dir=output_dir / "custom", prefix="custom_sintax")
 			files["custom_sintax_csv"] = custom_path
-			_merge_sintax("CUSTOM", custom_path)
+			_merge_sintax("CUSTOM", custom_path, reference=custom_reference)
 			status, detail = _classify_sintax_source(custom_path, output_dir / "custom" / "custom_sintax.log")
 			source_status.append({"source": "Custom database (SINTAX)", "status": status, "detail": detail, "key": "CUSTOM", "raw": custom_path})
 

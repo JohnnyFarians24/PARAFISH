@@ -1,5 +1,42 @@
 # DEVLOG
 
+## 2026-12-18 — Plan task 1.2: a SINTAX name needs an alignment behind it
+
+**Why.** SINTAX's confidence is the share of k-mer bootstraps that predict the same taxon:
+stability, not closeness. In the thesis the 5%-divergent copy of *H. reliquens* got the
+species name at 0.86 to 1.00, and 7 of the 11 species names of the 141 survey samples sat
+under 97% identity; that identity was measured outside the platform.
+
+**What.** After each SINTAX source (SILVA, PR2, a SINTAX user reference) the features are
+aligned globally against the same reduced reference (`vsearch --usearch_global`, id 0.70,
+up to 100 accepted hits, both strands, one thread). A call keeps a rank only if the best
+identity to reference sequences OF THAT TAXON reaches the floor: species 97, genus 95,
+family 90, the values the reliability grid already uses. Below it the call moves up to the
+deepest rank that passes; a failed rank takes the deeper ones with it; ranks above family
+are not touched. When SILVA has no rank file (species but no genus) and the species fails,
+the genus of the binomial remains if it passes. The bootstrap shown becomes the one SINTAX
+gave the rank that remains. Every decision is in `<source>_identity.tsv` (called taxon and
+best identity per rank, kept rank, decision) and the floors are in the run record
+(`parameters.vsearch.identity_floor`). Setup: the hidden, unread "Species threshold" field is
+now live and visible, with genus and family next to it. A failed search is logged and leaves
+the calls unchecked, never silently "kept".
+
+**Public set, measured.** OTU1/ASV1 (host) and OTU2/ASV3 (nematode): 100% to the called
+species, kept. The divergent copy (OTU3/ASV2): PR2 called the genus at 95.0% identity, kept
+at genus, as the plan requires; the mini reference never gave it the species name, so the
+thesis over-classification itself is pinned by a unit test (95.2% -> genus) and by a real
+VSEARCH test on a 5%-divergent sequence (95.0%). OTU4, the single merged digenean read that
+PR2 named *Gadus morhua* at 0.95: no *Gadus* sequence above 70% identity, so the name goes and
+the consensus is `Platyhelminthes;Trematoda;Azygiida`, the fish removed from under the
+flatworm. Re-freeze diff: OTU4 only (consensus, hits, summary, assignments, tax table,
+genus/species tables, resolution: species 3 -> 2 features, 3504 -> 3503 reads, order 0 -> 1).
+No ASV changed.
+
+**Not done in this PR, still in #20:** the per-marker calibration of the floors (leave one
+species out on SILVA cut to V4 and BOLD cut to the Leray fragment, report in
+docs/validation/), and the check on the 141 samples that none of the 7 sub-97% species names
+survives, which needs the server data.
+
 ## 2026-12-18 — Plan task 1.4: species names cleaned before they reach a reference; the rank file is warned about
 
 **What changed.** The SILVA conversion now (a) removes the common name SILVA appends to an

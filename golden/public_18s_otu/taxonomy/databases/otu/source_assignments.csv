@@ -6,4 +6,4 @@ OTU2,PR2,species,Hysterothylacium_reliquens,,,0.84,low
 OTU3,SILVA,order,Ascaridida,,,1.00,high
 OTU3,PR2,genus,Hysterothylacium,,,1.00,high
 OTU4,SILVA,order,Azygiida,,,0.88,moderate
-OTU4,PR2,species,Gadus_morhua,,,0.95,high
+OTU4,PR2,kingdom,Eukaryota,,,1.00,high

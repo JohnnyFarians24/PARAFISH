@@ -390,13 +390,26 @@ def _databases_card():
                                         value="lca",
                                         clearable=False,
                                     ),
-                                    # Not read by the pipeline: hidden, kept because Setup reads it as State.
+                                    # Plan 1.2: a SINTAX name is kept at a rank only if a global alignment to
+                                    # the same reference reaches this identity to sequences of that taxon.
                                     html.Div(
                                         [
-                                            _param_label("Species threshold (%)", "Minimum percent identity to assign at species level. Default: 97%."),
-                                            dcc.Input(id="setup-species-threshold", type="number", value=97, min=50, max=100, step=1, className="dash-input"),
+                                            _param_label(
+                                                "Identity needed for a species / genus / family name (%)",
+                                                "A SINTAX call is kept at a rank only if the feature aligns to reference sequences "
+                                                "of that taxon with at least this identity; otherwise it moves up a rank. "
+                                                "SINTAX confidence measures how stable the prediction is, not how close the match is. "
+                                                "Defaults: 97 / 95 / 90.",
+                                            ),
+                                            html.Div(
+                                                [
+                                                    dcc.Input(id="setup-species-threshold", type="number", value=97, min=50, max=100, step=0.5, className="dash-input", style={"width": "80px"}),
+                                                    dcc.Input(id="setup-genus-threshold", type="number", value=95, min=50, max=100, step=0.5, className="dash-input", style={"width": "80px"}),
+                                                    dcc.Input(id="setup-family-threshold", type="number", value=90, min=50, max=100, step=0.5, className="dash-input", style={"width": "80px"}),
+                                                ],
+                                                style={"display": "flex", "gap": "8px"},
+                                            ),
                                         ],
-                                        style={"display": "none"},
                                     ),
                                 ],
                                 style={"display": "grid", "gap": "8px"},

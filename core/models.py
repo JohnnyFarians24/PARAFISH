@@ -143,6 +143,9 @@ class RunConfig:
 		# choice a study makes, not a constant of the code.
 		"min_unique_size": MIN_UNIQUE_SIZE,
 		"threads": 8,
+		# Plan 1.2: the identity a SINTAX call needs, per rank, against the reference it
+		# was classified with (databases.identity_floor). Recorded with the run.
+		"identity_floor": {"species": 97.0, "genus": 95.0, "family": 90.0},
 	})
 	dada2_params: Dict = field(default_factory=lambda: {
 		"truncLen_F": 0,
