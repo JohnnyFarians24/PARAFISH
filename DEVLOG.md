@@ -1,5 +1,49 @@
 # DEVLOG
 
+## 2026-12-18 — Plan task 1.3: a common taxonomic spine (NCBI Taxonomy, local taxdump)
+
+**What.** With `DB_TAXDUMP_PATH` set, every source call is translated to an NCBI taxid
+(`databases/taxonomy_spine.py`). The taxdump (3.47 M nodes, 6.07 M names in the dump of
+2026-12-18) is converted once, streaming, into SQLite beside it: 519 MB, 33 s here, no
+memory to speak of afterwards (scientific names, synonyms, equivalent names, GenBank
+synonyms and "includes"; authorities, acronyms and common names left out, which took the
+file from 756 MB to 519 MB). Lookups: scientific name first, then the secondary classes;
+a homonym goes to the candidate whose NCBI lineage shares the most names with the source's
+own lineage, and if that is not unique it stays "ambiguous" (Morus: Eukaryota alone matches
+both the bird and the plant, Eukaryota + Chordata only the bird); a species missing from
+NCBI goes through its genus ("genus of binomial"); merged taxids follow their replacement.
+The spine's kingdom slot holds NCBI's domain, so NCBI's kingdom (Metazoa, Fungi) is never
+compared with SILVA/PR2's Eukaryota.
+
+**Where it shows.** `spine_map.csv` (one row per source name: taxid, NCBI name and rank,
+how it matched) and four `spine_*` columns in `source_assignments.csv`, the source's own
+name untouched beside them. The conflict report compares the spine lineage when every call
+of a feature was translated, and the names as written otherwise. Without a taxdump nothing
+changes (same columns, same comparison) and the Setup preflight says so when two or more
+references are selected. The run record fingerprints the taxdump (names.dmp).
+
+**Measured on real names (full taxdump).** Gadus morhua (SILVA and PR2 spellings) -> 8049;
+Hysterothylacium reliquens -> 59258 with family Raphidascarididae, order Rhabditida, phylum
+Nematoda; SILVA's "Ascaridida" -> synonym of the infraorder Ascaridomorpha (6249); Nassarius
+reticulatus -> Tritia reticulata (1934738), so the thesis synonym pair is one taxon.
+
+**Public set.** A minimal taxdump (843 taxa: every taxon named in a lineage of the minimal
+SILVA and PR2, homonyms included, plus ancestors; 160 KB; NCBI Taxonomy is public domain)
+joins tests/data/public, and the public runs use it. It gives the same translations as the
+full dump. Re-freeze: `source_assignments.csv` gains the four columns and `spine_map.csv`
+joins the contract; no consensus, count or conflict changed (SILVA+PR2 had no conflict to
+remove). The conflict cases (Metazoa/Eukaryota, synonyms, a real disagreement, one
+untranslated call) are pinned by tests on a hand-built taxdump.
+
+**One bug the public set could not see, caught by the existing suite:** without a taxdump
+the assignment rows carried spine keys the file had no columns for. Fixed: the columns are
+added only with a spine.
+
+**Still in #21:** the acceptance check (faneca SILVA+PR2+GenBank: only the 4 host OTUs left
+in the conflict report) needs that run's NCBI results; Entrez remains the lineage source
+for NCBI hits (the plan keeps it as the alternative; moving the NCBI lineage to the local
+taxdump is a follow-up). The consensus itself moves to the spine in task 1.1.
+
 ## 2026-12-18 — Plan task 1.7, part 1: a detections table with thresholds, beside an untouched abundance table
 
 `databases/<set>/metrics/detections.csv` lists every feature x sample with reads: reads,
