@@ -46,7 +46,7 @@ from typing import Iterable, Optional, Sequence, Tuple
 from core.config import CUTADAPT_PATH
 
 # Bump to invalidate every cached reference built by an older version of this module.
-FILTER_FORMAT_VERSION = "v1"
+FILTER_FORMAT_VERSION = "v2"  # v2: second, looser primer pass (plan 2.2)
 
 # Which slice of life each marker addresses. SILVA SSU carries all three domains, but
 # an 18S primer pair only ever amplifies eukaryotes: the bacteria and archaea are 89%
@@ -70,6 +70,14 @@ AMPLICON_MAX_LENGTH = 800
 # sequences are imperfect; 0.15 (3 mismatches in a 20-mer) is the usual amplicon-region
 # extraction setting. Too strict here silently throws away good references.
 PRIMER_ERROR_RATE = 0.15
+# A second pass, on the records the first one could not cut, at a looser rate (4
+# mismatches in the 18-mer reverse TAReuk primer). The parasites are where the primer
+# sites diverge: SILVA's Bothriocephalus scorpii has 4 mismatches in the reverse site and
+# Derogenes varicus 3, so at 0.15 both were dropped from the cut reference and SINTAX
+# could not name the organisms the public 18S set spikes in (plan 2.2). The PCR still
+# amplifies them, so the reference must keep them. The linked, required primer pair and
+# the length bounds still guard against matches in the wrong place.
+PRIMER_RESCUE_ERROR_RATE = 0.25
 
 # If the primer step keeps less than this share of the lineage-filtered records, the
 # primers do not belong to this reference (wrong marker, wrong database) and the result
@@ -275,23 +283,28 @@ def _extract_amplicon(source: Path, dest: Path, forward: str, reverse: str, thre
     if not cutadapt_available() or not (forward and reverse):
         return None
     linked = f"{forward.strip()};required...{reverse_complement(reverse.strip())};required"
-    command = [
-        CUTADAPT_PATH,
-        "-g", linked,
-        "-e", str(PRIMER_ERROR_RATE),
-        "--match-read-wildcards",
-        "--discard-untrimmed",
-        "-m", str(AMPLICON_MIN_LENGTH),
-        "-M", str(AMPLICON_MAX_LENGTH),
-        "-j", str(max(1, int(threads))),
-        "-o", str(dest),
-        str(source),
-    ]
+
+    def run(arguments: list) -> None:
+        subprocess.run([CUTADAPT_PATH, "-j", str(max(1, int(threads))), *arguments], capture_output=True, text=True, check=True)
+
+    untrimmed = dest.parent / f"{dest.name}.untrimmed.tmp"
+    first = dest.parent / f"{dest.name}.first.tmp"
+    rescued = dest.parent / f"{dest.name}.rescued.tmp"
+    cut = ["-g", linked, "--match-read-wildcards"]
     try:
-        subprocess.run(command, capture_output=True, text=True, check=True)
+        # The length bounds are applied last: cutadapt applies them to untrimmed records
+        # too, and a 2 kb untrimmed reference would never reach the second pass.
+        run([*cut, "-e", str(PRIMER_ERROR_RATE), "--untrimmed-output", str(untrimmed), "-o", str(first), str(source)])
+        run([*cut, "-e", str(PRIMER_RESCUE_ERROR_RATE), "--discard-untrimmed", "-o", str(rescued), str(untrimmed)])
+        with rescued.open("r", encoding="utf-8") as extra, first.open("a", encoding="utf-8") as handle:
+            shutil.copyfileobj(extra, handle)
+        run(["-m", str(AMPLICON_MIN_LENGTH), "-M", str(AMPLICON_MAX_LENGTH), "-o", str(dest), str(first)])
     except (subprocess.CalledProcessError, OSError):
         dest.unlink(missing_ok=True)
         return None
+    finally:
+        for path in (untrimmed, first, rescued):
+            path.unlink(missing_ok=True)
     return _count_records(dest)
 
 

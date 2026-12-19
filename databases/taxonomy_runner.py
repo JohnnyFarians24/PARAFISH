@@ -388,9 +388,12 @@ def _build_consensus_row(
 		method_name = "lca"
 	result = coherent_consensus(records, method_name, _consensus_floor(identity_floor))
 	consensus = result.lineage
+	from core.utils import is_joined_feature
+
 	row = {
 		"feature_id": asv_id,
-		"feature_type": feature_type,
+		# Plan 2.2: a feature made of a pair that did not overlap says so.
+		"feature_type": f"{feature_type} (joined)" if feature_type and is_joined_feature(asv_id) else feature_type,
 		"Consensus_Kingdom": consensus.get("kingdom", ""),
 		"Consensus_Phylum": consensus.get("phylum", ""),
 		"Consensus_Class": consensus.get("class_", ""),

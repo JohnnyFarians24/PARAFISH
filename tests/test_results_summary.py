@@ -371,13 +371,13 @@ class GoldenLayoutTests(unittest.TestCase):
             classified = species_classified_total(root)
             rows = {row["sample"]: row for row in sample_dashboard(root)}
 
-        # Since plan 2.1 (VSEARCH merging): 3680 reads in 3 OTUs; the single-read digenean
-        # OTU4 was a PEAR misassembly and is gone, and the EE filter keeps 3 fewer reads
-        # of VSEARCH's merged qualities.
-        self.assertEqual(clustered, 3680)
-        self.assertEqual(classified, 3501)
+        # Plan 2.1 then 2.2: 3680 reads in the 3 merged OTUs (the single-read digenean OTU
+        # was a PEAR misassembly), plus 370 reads in the 2 joined features of the pairs
+        # that cannot overlap (Derogenes 183, Bothriocephalus 187), both named to species.
+        self.assertEqual(clustered, 4050)
+        self.assertEqual(classified, 3871)
         self.assertEqual(rows["syn18s_blank_01"]["richness"], 1)
-        self.assertEqual(rows["syn18s_spiked_02"]["richness"], 3)
+        self.assertEqual(rows["syn18s_spiked_02"]["richness"], 5)
 
     def test_the_fixture_layout_matches_the_pipeline_layout(self):
         """The hand-written fixture must not drift back to a layout nothing writes.
