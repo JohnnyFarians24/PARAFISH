@@ -1,2 +1,3 @@
 feature_id,conflict_levels,sources
+JOTU2,"genus,family","NCBI-SSU-MINI,PR2,SILVA"
 OTU1,"genus,family,order,class,phylum","NCBI-SSU-MINI,PR2,SILVA"

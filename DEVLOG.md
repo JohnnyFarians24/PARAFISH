@@ -1,5 +1,61 @@
 # DEVLOG
 
+## 2026-12-19 — Plan task 2.2: a path for pairs that do not overlap
+
+**OTU branch** (`analysis/vsearch_runner.py`, `run_joined_path`). The pairs the merger left
+(`unassembled_fwd/rev`, kept since 2.1) are cut to one forward and one reverse length per
+run (the 20th percentile of the unmerged reads; shorter pairs are counted and left out, so
+the spacer always falls in the same place) and joined R1 + 10 N (Q40) + revcomp(R2). They
+go through the same quality filter (minimum length scaled to the joined read). A joined
+read whose forward half matches a merged OTU (identity threshold, 95% of the half) belongs
+to that amplicon and leaves the path (its pair failed on errors in the overlap, not on
+length). The rest are dereplicated and clustered apart (`--qmask none`, or dust masking
+lowercases the spacer; no UCHIME, whose parent/child model assumes continuous sequences),
+relabelled JOTU1..., mapped back per sample and appended to `otus.fasta` and
+`otu_table.tsv`, so taxonomy, detections, host marking and phylo see them.
+
+**ASV branch** (`analysis/dada2_runner.py`). `mergePairs(..., minOverlap = 12,
+returnRejects = TRUE)`; a rejected pair whose best overlap had fewer than 12 matching
+bases did not overlap at all and is taken from `mergePairs(justConcatenate = TRUE)`
+(Callahan et al., 2016); a pair that overlapped with mismatches stays rejected. ASVs with
+the 10-N spacer are JASV1... (`dada2_params["join_unmerged"]`, on by default).
+
+**Everywhere.** `core.utils.is_joined_feature` (JOTU/JASV). The consensus `feature_type`
+reads "OTU (joined)" / "ASV (joined)". The identity floor (1.2) scores a joined feature on
+its read bases only (`read_base_identity`: spacer and gaps left out; VSEARCH counted the N
+as matches and the unread middle as one long gap). Tree tips keep the feature ids (JOTU1
+in the tree, not OTU5). `read_tracking.csv` gets `joined_reads`, apart from the merged
+reads.
+
+**Found on the way: the cut reference lost the parasites.** SILVA's Bothriocephalus
+scorpii has 4 mismatches in the 18-mer TAReuk reverse site and Derogenes varicus 3, so at
+cutadapt `-e 0.15` both were dropped from the 18S cut reference and SINTAX could not name
+the organisms the public set spikes in. `_extract_amplicon` now makes a second pass at
+0.25 on the records the first could not cut (linked, required primer pair; length bounds
+applied after both passes). FILTER_FORMAT_VERSION v2, so cached references are rebuilt.
+
+**Numbers, public set.**
+
+| | OTU branch (VSEARCH join) | ASV branch (justConcatenate) |
+|---|---|---|
+| Unmerged / non-overlapping pairs | 578 | 2 unique pairs |
+| Joined, after length cut | 399 (179 too short) | — |
+| Back to a merged OTU | 23 | — |
+| Reads in joined features | 370 | 390 |
+| Joined features | 2 (JOTU1 Derogenes 183, JOTU2 Bothriocephalus 187) | 2 (JASV1 Bothriocephalus, JASV2 Derogenes) |
+| Named | both to species (Derogenes 3/3, Bothriocephalus 2/2) | both to species |
+| New detections in the blank | none | none |
+
+Both approaches meet the criterion (digenean and cestode reach a feature, assigned at
+least to the right class; nothing new in the sample without spikes), so each branch keeps
+its own: the VSEARCH join for OTUs, justConcatenate for ASVs. The 18S OTU set has 5 OTUs
+again and freezes phylo (HYBRID, RAxML) again. On the COI set the path yields 6 single-read
+JOTUs from the 116 unmerged pairs (64 go back to their OTU); below the 3-read detection
+threshold, they are noise, not detections.
+
+**Pending in #28.** The thesis positive control (digenean 452 bp, cestode 520 bp) on the
+real data; whether SINTAX through the spacer holds on the full references.
+
 ## 2026-12-18 — Plan task 2.1: VSEARCH merges, PEAR leaves the image
 
 **Why.** PEAR is CC BY-NC-SA 3.0 (no commercial use; H-ITS's academic terms require

@@ -1,5 +1,7 @@
 sample,rank,relative_abundance
 syn18s_blank_01,1,1.0
-syn18s_spiked_02,1,0.80021834
-syn18s_spiked_02,2,0.10207424
-syn18s_spiked_02,3,0.09770742
+syn18s_spiked_02,1,0.6657584
+syn18s_spiked_02,2,0.0849228
+syn18s_spiked_02,3,0.0849228
+syn18s_spiked_02,4,0.08310627
+syn18s_spiked_02,5,0.08128974

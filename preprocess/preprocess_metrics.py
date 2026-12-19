@@ -54,6 +54,7 @@ TRACKING_COLUMNS = [
     "filter_discarded_reads",
     "mapped_reads",
     "unmapped_reads",
+    "joined_reads",
     "surviving_reads",
     "pct_trimmed",
     "pct_assembled",
@@ -180,8 +181,11 @@ def parse_vsearch_filter_log(log_path) -> dict:
     return {"filtered_reads": int(match.group(1)), "filter_discarded_reads": int(match.group(2))}
 
 
-def mapped_reads_per_sample(otu_table_path) -> dict[str, int]:
+def mapped_reads_per_sample(otu_table_path, joined: bool = False) -> dict[str, int]:
     """``{sample: reads assigned to some OTU}`` — each column's sum in the OTU table.
+
+    Merged-read OTUs only, by default; ``joined=True`` sums the joined features (JOTU*,
+    plan 2.2) instead, which come from the unmerged pairs and not from the filtered reads.
 
     The OTU table is the canonical abundance basis (see DEVLOG, "Single source of
     abundance truth"), so the waterfall's last step is read from it rather than
@@ -195,7 +199,11 @@ def mapped_reads_per_sample(otu_table_path) -> dict[str, int]:
         return {}
     samples = [name.strip() for name in rows[0][1:]]
     totals = {sample: 0 for sample in samples}
+    from core.utils import is_joined_feature
+
     for row in rows[1:]:
+        if is_joined_feature(row[0]) != joined:
+            continue
         for index, value in enumerate(row[1:]):
             if index < len(samples):
                 try:
@@ -261,6 +269,9 @@ def build_preprocess_metrics(preprocess_dir, analysis_dir=None) -> dict[str, Pat
 
     analysis_dir = Path(analysis_dir) if analysis_dir else None
     mapped_by_sample = mapped_reads_per_sample(analysis_dir / "pooled" / "otu_table.tsv") if analysis_dir else {}
+    joined_by_sample = mapped_reads_per_sample(analysis_dir / "pooled" / "otu_table.tsv", joined=True) if analysis_dir else {}
+    if not any(joined_by_sample.values()):
+        joined_by_sample = {}
 
     tracking: list[dict] = []
     lengths: list[dict] = []
@@ -309,6 +320,8 @@ def build_preprocess_metrics(preprocess_dir, analysis_dir=None) -> dict[str, Pat
             "filter_discarded_reads": filt.get("filter_discarded_reads", ""),
             "mapped_reads": mapped if mapped is not None else "",
             "unmapped_reads": unmapped if unmapped is not None else "",
+            # Plan 2.2: reads of the joined features (unmerged pairs), on top of the merged.
+            "joined_reads": joined_by_sample.get(sample_dir.name, "") if joined_by_sample else "",
             "pct_trimmed": _pct(trim["trimmed_reads"], trim["input_reads"]),
             "pct_assembled": _pct(pear.get("assembled_reads"), trim["trimmed_reads"]),
             "pct_filtered": _pct(filtered_reads, pear.get("assembled_reads") or trim["trimmed_reads"]),

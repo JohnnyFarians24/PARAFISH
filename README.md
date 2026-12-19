@@ -409,8 +409,11 @@ outputs; that diff goes into a pull request of its own.
 - **One primer pair per run**, so primer cocktails are only partly supported.
 - **A FASTA uploaded in Setup** is still compared with BLAST outside the consensus; to
   make a local reference count, build a reference package instead.
-- **Long amplicons:** the OTU branch uses only merged pairs, so amplicons too long for the
-  reads to overlap are lost (the pairs are kept in `preprocess/<sample>/merge/`).
+- **Long amplicons:** pairs whose reads cannot overlap are joined end to end with 10 N
+  between them and become features of their own (`JOTU…` / `JASV…`, type "joined" in the
+  tables). Their sequence is not continuous: the middle of the amplicon was never read, so
+  their identity is computed over the read bases only, and UCHIME does not check them for
+  chimeras.
 - **PEAR** is no longer in the image: its licence (CC BY-NC-SA 3.0) forbids commercial use.
   To use it, install it yourself (`micromamba install -c bioconda pear=0.9.11`) and pick
   PEAR as the merger in Setup.

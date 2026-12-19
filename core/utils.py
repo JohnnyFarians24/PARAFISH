@@ -471,3 +471,12 @@ def prefix_fasta_ids(fasta_text: str, prefix: str) -> str:
 		else:
 			lines.append(line)
 	return "\n".join(lines) + "\n"
+
+
+# Plan 2.2: features built from pairs that did not overlap, joined end to end with a 10-N
+# spacer. Their ids start with J (JOTU1, JASV1) in every table.
+JOINED_FEATURE_PREFIXES = ("JOTU", "JASV")
+
+
+def is_joined_feature(feature_id) -> bool:
+    return str(feature_id or "").strip().upper().startswith(JOINED_FEATURE_PREFIXES)

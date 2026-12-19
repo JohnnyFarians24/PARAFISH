@@ -1,8 +1,16 @@
 feature_id,feature_type,reads,sample_pct,hit_rank,source,rank,taxon,species,genus,family,identity,coverage,confidence,reliability,subject,evalue,bitscore
-ASV1,ASV,3492,89.93,1,NCBI-SSU-MINI,species,Derogenes varicus,Derogenes varicus,Derogenes,Derogenidae,77.97,58.00,,low,AJ287511.1,6.05e-33,130
-ASV1,ASV,3492,89.93,2,SILVA,species,Gadus_morhua,Gadus_morhua,,,,,1.00,high,,,
-ASV1,ASV,3492,89.93,3,PR2,species,Gadus_morhua,Gadus_morhua,Gadus,,,,1.00,high,,,
-ASV2,ASV,197,5.07,1,SILVA,order,Ascaridida,,,,,,1.00,high,,,
-ASV2,ASV,197,5.07,2,PR2,genus,Hysterothylacium,,Hysterothylacium,,,,1.00,high,,,
-ASV3,ASV,194,5.00,1,SILVA,species,Hysterothylacium_reliquens,Hysterothylacium_reliquens,,,,,0.93,moderate,,,
-ASV3,ASV,194,5.00,2,PR2,species,Hysterothylacium_reliquens,Hysterothylacium_reliquens,Hysterothylacium,,,,0.86,moderate,,,
+ASV1,ASV,3492,81.72,1,NCBI-SSU-MINI,species,Derogenes varicus,Derogenes varicus,Derogenes,Derogenidae,77.97,58.00,,low,AJ287511.1,6.05e-33,130
+ASV1,ASV,3492,81.72,2,SILVA,species,Gadus_morhua,Gadus_morhua,,,,,1.00,high,,,
+ASV1,ASV,3492,81.72,3,PR2,species,Gadus_morhua,Gadus_morhua,Gadus,,,,1.00,high,,,
+ASV2,ASV,197,4.61,1,SILVA,order,Ascaridida,,,,,,1.00,high,,,
+ASV2,ASV,197,4.61,2,PR2,genus,Hysterothylacium,,Hysterothylacium,,,,1.00,high,,,
+JASV1,ASV,196,4.59,1,SILVA,species,Bothriocephalus_scorpii,Bothriocephalus_scorpii,,,,,1.00,high,,,
+JASV1,ASV,196,4.59,2,PR2,species,Bothriocephalus_scorpii,Bothriocephalus_scorpii,Bothriocephalus,,,,1.00,high,,,
+ASV3,ASV,194,4.54,1,SILVA,species,Hysterothylacium_reliquens,Hysterothylacium_reliquens,,,,,0.88,moderate,,,
+ASV3,ASV,194,4.54,2,PR2,species,Hysterothylacium_reliquens,Hysterothylacium_reliquens,Hysterothylacium,,,,0.86,moderate,,,
+JASV2,ASV,194,4.54,1,NCBI-SSU-MINI,species,Derogenes varicus,Derogenes varicus,Derogenes,Derogenidae,96.58,100.00,,low,AJ287511.1,0.0,761
+JASV2,ASV,194,4.54,2,NCBI-SSU-MINI,species,Hysterolecithoides guangdongensis,Hysterolecithoides guangdongensis,Hysterolecithoides,Lecithasteridae,84.32,100.00,,low,HM545901.1,1.44e-124,435
+JASV2,ASV,194,4.54,3,NCBI-SSU-MINI,species,Merlucciotrema praeclarum,Merlucciotrema praeclarum,Merlucciotrema,Hemiuridae,83.75,100.00,,low,AJ287535.1,1.87e-118,414
+JASV2,ASV,194,4.54,4,NCBI-SSU-MINI,species,Otodistomum cestoides,Otodistomum cestoides,Otodistomum,Azygiidae,82.99,100.00,,low,AJ287553.1,4.05e-115,403
+JASV2,ASV,194,4.54,5,SILVA,species,Derogenes_varicus,Derogenes_varicus,,,,,1.00,high,,,
+JASV2,ASV,194,4.54,6,PR2,species,Derogenes_varicus,Derogenes_varicus,Derogenes,,,,1.00,high,,,
