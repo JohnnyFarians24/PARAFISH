@@ -29,7 +29,7 @@ The interface has ten pages, in the order of an analysis.
 | 2 | **Samples** | | Upload, paired-end detection from `_R1`/`_R2`, sample groups, control flags |
 | 3 | **Setup** | | Marker, primers, method, reference sources, tree mode, and a memory preflight |
 | 4 | **QC** | FastQC | Per-file quality reports, read depth and FastQC module status |
-| 5 | **Preprocess** | cutadapt, Trimmomatic, PEAR | Primer removal, quality trimming, read merging, reads kept per step |
+| 5 | **Preprocess** | cutadapt, Trimmomatic, VSEARCH | Primer removal, quality trimming, read merging, reads kept per step |
 | 6 | **Analysis** | VSEARCH (OTUs), DADA2 (ASVs) | Feature table, chimera statistics, alpha diversity, ordination |
 | 7 | **Databases** | SINTAX, BLAST, BOLDigger3 | Per-source assignments, consensus, evidence, conflicts |
 | 8 | **Phylo** | MAFFT, FastTree 2, RAxML-NG | Alignment and tree with branch support |
@@ -150,7 +150,7 @@ run. `docs/setup_docker.md` has the longer setup notes.
 | FastQC | 0.13.0 | DADA2 (R 4.5) | 1.38.0 |
 | cutadapt | 5.2 | BLAST+ | 2.17.0 |
 | Trimmomatic | 0.39 | MAFFT | 7.526 |
-| PEAR | 0.9.11 | FastTree | 2.2.0 |
+| PEAR (optional, not in the image) | 0.9.11 | FastTree | 2.2.0 |
 | BOLDigger3 | 3.0.3 | RAxML-NG | 2.0.3 |
 
 ---
@@ -258,7 +258,7 @@ cannot pass silently.
 | Reads without a primer (`PARAFISH_DISCARD_UNTRIMMED`) | discarded |
 | SINTAX confidence cutoff | 0.8 |
 | Identity a SINTAX name needs: species / genus / family (Setup) | 97 / 95 / 90 % against reference sequences of that taxon, from a global alignment to the same reference; below it the call moves up a rank (`<source>_identity.tsv` shows each decision) |
-| PEAR minimum overlap | 10 bp |
+| Read merger | VSEARCH `--fastq_mergepairs` (minimum overlap 10 bp, at most 10 differences, staggered reads allowed) |
 | Trimmomatic `MINLEN` | 50 |
 
 ### Runtime
@@ -409,8 +409,11 @@ outputs; that diff goes into a pull request of its own.
 - **One primer pair per run**, so primer cocktails are only partly supported.
 - **A FASTA uploaded in Setup** is still compared with BLAST outside the consensus; to
   make a local reference count, build a reference package instead.
-- **Long amplicons:** the OTU branch uses only pairs merged by PEAR, so amplicons too long
-  for the reads to overlap are lost.
+- **Long amplicons:** the OTU branch uses only merged pairs, so amplicons too long for the
+  reads to overlap are lost (the pairs are kept in `preprocess/<sample>/merge/`).
+- **PEAR** is no longer in the image: its licence (CC BY-NC-SA 3.0) forbids commercial use.
+  To use it, install it yourself (`micromamba install -c bioconda pear=0.9.11`) and pick
+  PEAR as the merger in Setup.
 - **Species names from SINTAX** can be given at low identity when the true species is
   missing from the reference; check them against the identity of the best BLAST hit.
 - **A consensus rank named by a single source is accepted** by the default rule (`lca`),
@@ -431,7 +434,7 @@ Released under the MIT License. See [LICENSE](LICENSE).
 ## Citation
 
 Please cite the dissertation and this repository, and cite the underlying tools according
-to their own publications: FastQC, cutadapt, Trimmomatic, PEAR, VSEARCH, DADA2, SINTAX,
+to their own publications: FastQC, cutadapt, Trimmomatic, VSEARCH (and PEAR, if used), DADA2, SINTAX,
 BLAST+, BOLDigger3, MAFFT, FastTree 2, RAxML-NG, SILVA, PR2, BOLD and scikit-bio.
 
 > Faria, J. F. F. (2026). *Development of a Cross-Platform Graphical Interface for

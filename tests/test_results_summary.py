@@ -371,12 +371,13 @@ class GoldenLayoutTests(unittest.TestCase):
             classified = species_classified_total(root)
             rows = {row["sample"]: row for row in sample_dashboard(root)}
 
-        self.assertEqual(clustered, 3683)
-        # 3504 since plan 1.5: OTU4 (1 read) is named Derogenes varicus by the minimal NCBI
-        # SSU package, the digenean the synthetic set spiked in.
-        self.assertEqual(classified, 3504)
+        # Since plan 2.1 (VSEARCH merging): 3680 reads in 3 OTUs; the single-read digenean
+        # OTU4 was a PEAR misassembly and is gone, and the EE filter keeps 3 fewer reads
+        # of VSEARCH's merged qualities.
+        self.assertEqual(clustered, 3680)
+        self.assertEqual(classified, 3501)
         self.assertEqual(rows["syn18s_blank_01"]["richness"], 1)
-        self.assertEqual(rows["syn18s_spiked_02"]["richness"], 4)
+        self.assertEqual(rows["syn18s_spiked_02"]["richness"], 3)
 
     def test_the_fixture_layout_matches_the_pipeline_layout(self):
         """The hand-written fixture must not drift back to a layout nothing writes.

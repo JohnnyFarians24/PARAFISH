@@ -1,6 +1,5 @@
 feature,sample,is_control,reads,sample_reads,relative_abundance,consensus_rank,consensus_taxon,detected,reason
-OTU1,syn18s_blank_01,no,1849,1849,1.000000,species,Gadus_morhua,yes,
-OTU1,syn18s_spiked_02,no,1467,1834,0.799891,species,Gadus_morhua,yes,
-OTU2,syn18s_spiked_02,no,187,1834,0.101963,species,Hysterothylacium_reliquens,yes,
-OTU3,syn18s_spiked_02,no,179,1834,0.097601,genus,Hysterothylacium,yes,
-OTU4,syn18s_spiked_02,no,1,1834,0.000545,species,Derogenes_varicus,no,fewer than 3 reads
+OTU1,syn18s_blank_01,no,1848,1848,1.000000,species,Gadus_morhua,yes,
+OTU1,syn18s_spiked_02,no,1466,1832,0.800218,species,Gadus_morhua,yes,
+OTU2,syn18s_spiked_02,no,187,1832,0.102074,species,Hysterothylacium_reliquens,yes,
+OTU3,syn18s_spiked_02,no,179,1832,0.097707,genus,Hysterothylacium,yes,

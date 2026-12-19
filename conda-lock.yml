@@ -13,7 +13,7 @@
 version: 1
 metadata:
   content_hash:
-    linux-64: 4ef5ab95daf8f7d11aa912a0b054bb37247db5cf737bac1c4f673b714cadc136
+    linux-64: 87a58463a4545ee5c49dd1120a1b3c68e90ca7bcd648ecd2efc281efd6de0eb7
   channels:
   - url: conda-forge
     used_env_vars: []
@@ -1966,21 +1966,6 @@ package:
   hash:
     md5: db724d35be3a1c7b6cd49b7a03de4027
     sha256: 63784a2dd0231cf8944b31a781b4ebab48954a94cd455d13585874370e46b658
-  category: main
-  optional: false
-- name: pear
-  version: 0.9.11
-  manager: conda
-  platform: linux-64
-  dependencies:
-    __glibc: '>=2.17,<3.0.a0'
-    bzip2: '>=1.0.8,<2.0a0'
-    libgcc: '>=14'
-    libzlib: '>=1.3.2,<2.0a0'
-  url: https://conda.anaconda.org/bioconda/linux-64/pear-0.9.11-h256906f_0.conda
-  hash:
-    md5: b84d21c45e781bd74b28972922f0084c
-    sha256: ea1f784a0b57f234e7fb6ebd9b30ca7793ece36d77fb25d60310624838382abb
   category: main
   optional: false
 - name: perl

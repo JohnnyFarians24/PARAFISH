@@ -94,12 +94,16 @@ class DetectionTableTests(unittest.TestCase):
 
 
 class PublicRunDetectionTests(unittest.TestCase):
-    def test_the_single_read_of_the_digenean_is_not_a_detection(self):
+    def test_the_public_detections_are_the_spiked_taxa(self):
         table = ROOT / "golden" / "public_18s_otu" / "taxonomy" / "databases" / "otu" / "metrics" / "detections.csv"
         with table.open(encoding="utf-8") as handle:
             rows = {row["feature"]: row for row in csv.DictReader(handle) if row["sample"] == "syn18s_spiked_02"}
-        self.assertEqual((rows["OTU4"]["reads"], rows["OTU4"]["detected"]), ("1", "no"))
         self.assertEqual(rows["OTU2"]["detected"], "yes")
+        # The single-read digenean OTU this test used to check (below 3 reads, not a
+        # detection) was a PEAR misassembly: 227 + 106 bases of a 452 bp insert. VSEARCH
+        # does not merge that pair (plan 2.1), so the OTU no longer exists; the threshold
+        # itself is tested on constructed tables above.
+        self.assertNotIn("OTU4", rows)
 
 
 class SetupTests(unittest.TestCase):

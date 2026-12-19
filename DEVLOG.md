@@ -1,5 +1,52 @@
 # DEVLOG
 
+## 2026-12-18 — Plan task 2.1: VSEARCH merges, PEAR leaves the image
+
+**Why.** PEAR is CC BY-NC-SA 3.0 (no commercial use; H-ITS's academic terms require
+publishing data and analyses) and the MIT image redistributed it.
+
+**What.** `preprocess/merge_runner.py`: `run_merge` runs VSEARCH `--fastq_mergepairs` by
+default, PEAR when `pear_params["merger"] == "pear"` (Setup -> Preprocess -> Merger).
+Same files (`<sample>.assembled.fastq`, unmerged forward/reverse kept for 2.2) and the same
+counts in `merge_stats.json` (pairs, assembled, not assembled, discarded = overlapped but
+rejected for length/Ns/EE). VSEARCH: minimum overlap and lengths from the PEAR fields,
+`--fastq_maxdiffs` 10 (new Setup field), `--fastq_maxns` from PEAR's `-u`,
+`--fastq_allowmergestagger` (Leray COI: 2x300 reads overrun a 313 bp amplicon; the overhang
+is cut, as PEAR did), `--fastq_qmax 42`. Output in `preprocess/<sample>/merge/`; the step
+keeps its "pear" slot in the stored outputs so older runs still read. PEAR removed from
+environment.yml and conda-lock.yml (leaf package; content hash recomputed with conda-lock
+4.1.0's own function, which reproduces the previous hash on the previous file).
+`scripts/compare_mergers.py` compares two runs (or the public sets) as a Markdown table.
+
+**Comparison, public set** (same reads, same parameters otherwise):
+
+| | 18S PEAR | 18S VSEARCH | COI PEAR | COI VSEARCH |
+|---|---|---|---|---|
+| Merge rate (%) | 86.5 | 86.5 | 96.9 | 96.8 |
+| Merged reads | 3697 | 3695 | 3516 | 3513 |
+| OTUs | 4 | 3 | 252 | 252 |
+| Reads in the table | 3683 | 3680 | 3459 | 3457 |
+| Species in the consensus | 3 | 2 | 0 (no reference) | 0 |
+
+COI: every read VSEARCH merged is byte-identical to PEAR's, and the 252 OTU sequences are
+identical; PEAR merged 3 more pairs (313 bp). 18S: the 4th OTU, *Derogenes varicus* (1
+read), exists only with PEAR, and it is a misassembly: the pair is 227 + 106 bases of a
+452 bp insert, which cannot overlap; PEAR returned a 314 bp "merge", VSEARCH refuses
+("too few kmers found on same diagonal"). That one read was what 1.5's NCBI SSU package
+named at 97.8% over 72% of its length. **Decision: VSEARCH by default.** It loses nothing
+real here, and its only difference from PEAR was a false merge.
+
+**Consequences.** The public 18S OTU set has 3 OTUs, and a tree needs 4: 18s_otu no longer
+freezes phylo (golden/public_18s_otu/phylo removed); it comes back with 2.2, when the
+unmerged Derogenes and Bothriocephalus pairs become features. The HYBRID (RAxML) path keeps
+its static fixture golden. Re-freeze: 18S and COI preprocess/analysis/taxonomy/export, COI
+phylo (OTU order shifts by a few reads: VSEARCH's merged qualities move 1-3 reads across
+the EE filter).
+
+**Pending in #27.** The same table on MiCOI, FishATL_Cocktail2 and faneca 18S
+(`scripts/compare_mergers.py --runs <PEAR run> <VSEARCH run>`), and the image rebuilt
+without PEAR.
+
 ## 2026-12-18 — Plan task 1.5 (without BOLD): reference packages as consensus sources
 
 **Format** (`databases/reference_package.py`). A folder with `sequences.fasta[.gz]`,

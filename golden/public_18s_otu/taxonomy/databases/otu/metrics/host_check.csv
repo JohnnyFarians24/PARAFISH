@@ -1,2 +1,2 @@
 sample_id,declared_host,declared_family,dominant_feature,dominant_pct_reads,dominant_taxon,dominant_family,dominant_is_host,status,warning
-syn18s_spiked_02,Gadus morhua,Gadidae,OTU1,79.99,Gadus_morhua,Gadidae,yes,ok,
+syn18s_spiked_02,Gadus morhua,Gadidae,OTU1,80.02,Gadus_morhua,Gadidae,yes,ok,

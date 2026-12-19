@@ -49,7 +49,7 @@ STAGES = {
     },
     "preprocess": {
         "copy": ["preprocess/metrics/read_tracking.csv", "preprocess/metrics/assembled_length_distribution.csv"],
-        "checksum": ["preprocess/*/pear/*.assembled.fastq"],
+        "checksum": ["preprocess/*/merge/*.assembled.fastq", "preprocess/*/pear/*.assembled.fastq"],
     },
     "analysis": {
         # Feature-set-adaptive: freeze() skips absent files, so a VSEARCH/OTU run freezes

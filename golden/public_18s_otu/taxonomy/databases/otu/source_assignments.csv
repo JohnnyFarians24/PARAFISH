@@ -6,6 +6,3 @@ OTU2,SILVA,species,Hysterothylacium_reliquens,,,0.90,moderate,Hysterothylacium r
 OTU2,PR2,species,Hysterothylacium_reliquens,,,0.84,low,Hysterothylacium reliquens,species,59258,exact
 OTU3,SILVA,order,Ascaridida,,,1.00,high,Ascaridomorpha,infraorder,6249,synonym
 OTU3,PR2,genus,Hysterothylacium,,,1.00,high,Hysterothylacium,genus,59255,exact
-OTU4,SILVA,order,Azygiida,,,0.88,moderate,Azygiida,order,36660,exact
-OTU4,PR2,kingdom,Eukaryota,,,1.00,high,Eukaryota,kingdom,2759,exact
-OTU4,NCBI-SSU-MINI,species,Derogenes varicus,97.80,72.00,,moderate,Derogenes varicus,species,73052,taxid

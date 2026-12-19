@@ -107,7 +107,11 @@ class RunConfig:
 	enabled_stages: Dict = field(default_factory=dict)
 	phylo_mode: Optional[PhyloMode] = None
 	output_dir: Path = Path("./output")
+	# The merge step's parameters, whatever the merger (plan 2.1: VSEARCH by default, PEAR
+	# only on request: its licence forbids commercial use).
 	pear_params: Dict = field(default_factory=lambda: {
+		"merger": "vsearch",
+		"max_diffs": 10,
 		"min_overlap": 10,
 		"min_length": 200,
 		"max_length": 500,

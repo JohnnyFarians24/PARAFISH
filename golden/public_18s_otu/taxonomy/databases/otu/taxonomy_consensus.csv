@@ -2,4 +2,3 @@ feature_id,feature_type,Consensus_Kingdom,Consensus_Phylum,Consensus_Class,Conse
 OTU1,OTU,Eukaryota,Chordata,Actinopteri,Gadiformes,Gadidae,Gadus,Gadus_morhua,,,SILVA,NCBI-SSU-MINI|PR2|SILVA,2/2,high,,,,Gadus_morhua,1.00,lca,
 OTU2,OTU,Eukaryota,Nematoda,Chromadorea,Rhabditida,Raphidascarididae,Hysterothylacium,Hysterothylacium_reliquens,,,SILVA,PR2|SILVA,2/2,moderate,,,,Hysterothylacium_reliquens,0.84,lca,
 OTU3,OTU,Eukaryota,Nematoda,Chromadorea,Rhabditida,Raphidascarididae,Hysterothylacium,,,,SILVA,PR2|SILVA,1/2,high,,,,,1.00,lca,"genus from a single source (PR2, 1/2)"
-OTU4,OTU,Eukaryota,Platyhelminthes,Trematoda,Azygiida,Derogenidae,Derogenes,Derogenes_varicus,97.80,72.00,NCBI-SSU-MINI,NCBI-SSU-MINI|PR2|SILVA,1/3,moderate,,,,,1.00,lca,"species from a single source (NCBI-SSU-MINI, 1/3)"

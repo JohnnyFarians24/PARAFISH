@@ -130,6 +130,16 @@ def parse_pear_log(log_path) -> dict:
     }
 
 
+def _merge_counts(merge_dir: Path) -> dict:
+    """assembled/discarded/not-assembled counts of a merge step, whichever merger ran."""
+    from preprocess.merge_runner import read_stats
+
+    stats = read_stats(merge_dir)
+    if stats.get("assembled_reads") is not None:
+        return {key: int(stats.get(key) or 0) for key in ("assembled_reads", "discarded_reads", "not_assembled_reads")}
+    return parse_pear_log(merge_dir / "pear.log")
+
+
 def parse_cutadapt_report(json_path) -> dict:
     """Return ``{input, output_reads, reads_with_primer}`` from cutadapt's --json report.
 
@@ -262,8 +272,10 @@ def build_preprocess_metrics(preprocess_dir, analysis_dir=None) -> dict[str, Pat
         if not trim:
             continue
 
-        pear_dir = sample_dir / "pear"
-        pear = parse_pear_log(pear_dir / "pear.log") if pear_dir.is_dir() else {}
+        # Plan 2.1: the merge step writes to merge/ (VSEARCH) or pear/ (PEAR, and runs made
+        # before VSEARCH merged), with the counts in merge_stats.json either way.
+        pear_dir = next((sample_dir / name for name in ("merge", "pear") if (sample_dir / name).is_dir()), sample_dir / "pear")
+        pear = _merge_counts(pear_dir) if pear_dir.is_dir() else {}
 
         # cutadapt ran before Trimmomatic; report how many reads carried the primer.
         cut = parse_cutadapt_report(sample_dir / "cutadapt.json")

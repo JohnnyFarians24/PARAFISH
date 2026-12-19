@@ -20,7 +20,7 @@ from ui.components.log_viewer import log_viewer
 def layout():
 	return html.Div(
 		[
-			html.Div([html.Div("Preprocess", className="page-title"), html.Div("Trimmomatic and PEAR parameters with per-sample progress.", className="page-sub")], className="page-header"),
+			html.Div([html.Div("Preprocess", className="page-title"), html.Div("Trimmomatic and read-merging parameters with per-sample progress.", className="page-sub")], className="page-header"),
 			html.Div(id="preprocess-run-banner"),
 			html.Div([html.Button("Run Preprocess", id="btn-run-preprocess", className="btn-run")], className="control-row"),
 			html.Div(id="preprocess-summary", className="empty-state card"),
@@ -64,7 +64,7 @@ def layout():
 						html.Div("Adjust them in “Set up your run” before running the pipeline.", className="empty-state-sub", style={"marginTop": "8px"}),
 					]
 				),
-				subtitle="Trimmomatic and PEAR",
+				subtitle="Trimmomatic and read merging",
 			),
 			details("Pipeline log", html.Div(log_viewer([]), id="preprocess-log-viewer")),
 		],

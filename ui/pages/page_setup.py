@@ -108,7 +108,7 @@ def _preprocess_card():
             ),
             html.Div(
                 [
-                    html.Div("Trims adapters/low-quality bases (Trimmomatic) and merges paired reads (PEAR). Defaults work for most Illumina runs.", className="empty-state-sub"),
+                    html.Div("Trims adapters/low-quality bases (Trimmomatic) and merges paired reads (VSEARCH). Defaults work for most Illumina runs.", className="empty-state-sub"),
                     _advanced(
                         [
                             html.Div("Trimmomatic", className="param-section-title"),
@@ -121,11 +121,25 @@ def _preprocess_card():
                             _param_label("MINLEN", "Minimum read length after trimming. Reads shorter than this are discarded. Default: 50."),
                             dcc.Input(id="setup-trim-minlen", type="number", value=50, min=20, max=500, className="dash-input"),
                             html.Hr(),
-                            html.Div("PEAR (PE only)", className="param-section-title"),
-                            _param_label("Min overlap", "(PEAR) Minimum overlap between forward and reverse reads for merging. Default: 10."),
+                            html.Div("Read merging (PE only)", className="param-section-title"),
+                            _param_label(
+                                "Merger",
+                                "VSEARCH (--fastq_mergepairs, open licence) by default. PEAR only if it is installed: its "
+                                "licence (CC BY-NC-SA) forbids commercial use, so the image does not include it.",
+                            ),
+                            dcc.Dropdown(
+                                id="setup-merger",
+                                options=[{"label": "VSEARCH", "value": "vsearch"}, {"label": "PEAR (non-commercial licence)", "value": "pear"}],
+                                value="vsearch",
+                                clearable=False,
+                                className="dash-dropdown",
+                            ),
+                            _param_label("Min overlap", "Minimum overlap between forward and reverse reads for merging. Default: 10."),
                             dcc.Input(id="setup-pear-min-overlap", type="number", value=10, min=1, max=100, className="dash-input"),
-                            _param_label("Min length", "(PEAR) Minimum length of the merged read. Default: 200."),
+                            _param_label("Min length", "Minimum length of the merged read. Default: 200."),
                             dcc.Input(id="setup-pear-min-length", type="number", value=200, min=20, max=1000, className="dash-input"),
+                            _param_label("Max differences", "(VSEARCH) Most mismatches allowed in the overlap. Default: 10."),
+                            dcc.Input(id="setup-merge-max-diffs", type="number", value=10, min=0, max=100, className="dash-input"),
                             _param_label("P-value", "(PEAR) Statistical threshold for assembly acceptance. Lower = stricter. Default: 0.01."),
                             dcc.Input(id="setup-pear-pvalue", type="number", value=0.01, min=0.0, max=1.0, step=0.001, className="dash-input"),
                         ]
