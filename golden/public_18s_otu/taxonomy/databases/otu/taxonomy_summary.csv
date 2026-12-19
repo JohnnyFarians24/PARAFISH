@@ -1,4 +1,6 @@
 feature_id,feature_type,reads,sample_pct,consensus_taxon,consensus_rank,consensus_reliability,align_source,align_taxon,align_identity,sintax_source,sintax_taxon,sintax_confidence,sintax_status
-OTU1,OTU,3314,90.05,Gadus_morhua,species,high,NCBI-SSU-MINI,Derogenes varicus,77.97,SILVA,Gadus_morhua,1.00,ok
-OTU2,OTU,187,5.08,Hysterothylacium_reliquens,species,moderate,,,,SILVA,Hysterothylacium_reliquens,0.90,ok
-OTU3,OTU,179,4.86,Hysterothylacium,genus,high,,,,SILVA,Ascaridida,1.00,ok
+OTU1,OTU,3314,81.83,Gadus_morhua,species,high,NCBI-SSU-MINI,Derogenes varicus,77.97,SILVA,Gadus_morhua,1.00,ok
+JOTU2,OTU,187,4.62,Bothriocephalus_scorpii,species,high,NCBI-SSU-MINI,Anonchocephalus chilensis,89.38,SILVA,Bothriocephalus_scorpii,1.00,ok
+OTU2,OTU,187,4.62,Hysterothylacium_reliquens,species,moderate,,,,SILVA,Hysterothylacium_reliquens,0.90,ok
+JOTU1,OTU,183,4.52,Derogenes_varicus,species,moderate,NCBI-SSU-MINI,Derogenes varicus,100.00,SILVA,Derogenes_varicus,1.00,ok
+OTU3,OTU,179,4.42,Hysterothylacium,genus,high,,,,SILVA,Ascaridida,1.00,ok

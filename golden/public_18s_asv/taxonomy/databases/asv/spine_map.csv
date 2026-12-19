@@ -1,8 +1,12 @@
 source,rank,taxon,spine_taxid,spine_taxon,spine_rank,spine_match
 NCBI-SSU-MINI,species,Derogenes varicus,73052,Derogenes varicus,species,taxid
 PR2,genus,Hysterothylacium,59255,Hysterothylacium,genus,exact
+PR2,species,Bothriocephalus_scorpii,56203,Bothriocephalus scorpii,species,exact
+PR2,species,Derogenes_varicus,73052,Derogenes varicus,species,exact
 PR2,species,Gadus_morhua,8049,Gadus morhua,species,exact
 PR2,species,Hysterothylacium_reliquens,59258,Hysterothylacium reliquens,species,exact
 SILVA,order,Ascaridida,6249,Ascaridomorpha,infraorder,synonym
+SILVA,species,Bothriocephalus_scorpii,56203,Bothriocephalus scorpii,species,exact
+SILVA,species,Derogenes_varicus,73052,Derogenes varicus,species,exact
 SILVA,species,Gadus_morhua,8049,Gadus morhua,species,exact
 SILVA,species,Hysterothylacium_reliquens,59258,Hysterothylacium reliquens,species,exact
