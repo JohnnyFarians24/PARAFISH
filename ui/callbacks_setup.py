@@ -351,6 +351,7 @@ def register_callbacks(app: Any) -> None:
         State("setup-host-sequences", "value"),
         State("setup-merger", "value"),
         State("setup-merge-max-diffs", "value"),
+        State("setup-merge-order", "value"),
         prevent_initial_call=True,
     )
     def _run_pipeline(n_clicks,
@@ -402,6 +403,7 @@ def register_callbacks(app: Any) -> None:
                       host_sequences=None,
                       merger=None,
                       merge_max_diffs=None,
+                      merge_order=None,
     ):
         import sys
         import traceback
@@ -457,6 +459,7 @@ def register_callbacks(app: Any) -> None:
                 host_sequences,
                 merger,
                 merge_max_diffs,
+                merge_order,
             )
         except PreventUpdate:
             raise
@@ -514,6 +517,7 @@ def register_callbacks(app: Any) -> None:
                       host_sequences=None,
                       merger=None,
                       merge_max_diffs=None,
+                      merge_order=None,
     ):
         if not n_clicks:
             raise PreventUpdate
@@ -559,6 +563,9 @@ def register_callbacks(app: Any) -> None:
             run_config.pear_params["merger"] = merger
         if merge_max_diffs is not None:
             run_config.pear_params["max_diffs"] = int(merge_max_diffs)
+        # Plan 2.3: merge before or after quality trimming.
+        if merge_order in ("trim_first", "merge_first"):
+            run_config.pear_params["order"] = merge_order
         window_size, window_quality = run_config.trimmomatic_params.get("window_size", 4), run_config.trimmomatic_params.get("window_quality", 20)
         if trim_slidingwindow and ":" in str(trim_slidingwindow):
             raw_size, raw_quality = str(trim_slidingwindow).split(":", 1)

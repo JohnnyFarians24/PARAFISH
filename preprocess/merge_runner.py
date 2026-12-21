@@ -35,6 +35,11 @@ from core.models import AnalysisBranch, RunConfig, Sample, StepOutput
 
 DEFAULT_MERGER = "vsearch"
 MERGERS = ("vsearch", "pear")
+# Plan 2.3: the order of quality trimming and merging. "trim_first" is the thesis order
+# (Trimmomatic, then merge); "merge_first" merges the primer-trimmed pairs and leaves the
+# quality to the expected-error filter of the Analysis stage (--fastq_maxee).
+MERGE_ORDERS = ("trim_first", "merge_first")
+DEFAULT_MERGE_ORDER = "trim_first"
 DEFAULT_MAX_DIFFS = 10  # VSEARCH's own default
 STATS_FILE = "merge_stats.json"
 
@@ -51,6 +56,11 @@ _NOT_MERGED = re.compile(r"^\s*(\d+)\s+Not merged\b", re.MULTILINE)
 _REASON = re.compile(r"^\s*(\d+)\s+([a-z].*?)\s*$", re.MULTILINE)
 # Pairs that did overlap but were rejected afterwards: PEAR's "discarded" reads.
 _DISCARD_REASONS = ("merged too short", "merged too long", "too many ns", "expected error too high")
+
+
+def merge_order_of(config: RunConfig) -> str:
+    order = str((config.pear_params or {}).get("order") or DEFAULT_MERGE_ORDER).strip().lower()
+    return order if order in MERGE_ORDERS else DEFAULT_MERGE_ORDER
 
 
 def merger_of(config: RunConfig) -> str:
@@ -182,5 +192,7 @@ def run_merge(sample: Sample, config: RunConfig, trimmed_output: StepOutput) -> 
                 stats["pairs"] = int(result.metrics.get("total_reads") or 0) or sum(stats.get(key, 0) for key in ("assembled_reads", "discarded_reads", "not_assembled_reads"))
                 write_stats(Path(result.files["log"]).parent, "pear", stats)
             result.metrics["merger"] = "pear"
-        return result
-    return run_vsearch_merge(sample, config, trimmed_output)
+    else:
+        result = run_vsearch_merge(sample, config, trimmed_output)
+    return result
+

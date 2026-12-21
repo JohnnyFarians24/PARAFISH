@@ -1,5 +1,51 @@
 # DEVLOG
 
+## 2026-12-21 — Plan 2.3: merge first is an option; on Guadiana, PEAR against VSEARCH (2.1) and the MD5s (0.5)
+
+**0.5.** The 38 MiCOI runs of PRJNA1334324 downloaded from ENA: all 76 FASTQ have the MD5
+ENA publishes (`fastq_md5` of the read_run report).
+
+**Method.** One preprocessed run per data set (current code: cutadapt with the run's
+primers, then Trimmomatic), and four ways from there to a filtered read, all with the
+merge parameters of the platform and VSEARCH's `--fastq_maxee 1 --fastq_minlen 200`; then
+the reads of each way pooled, dereplicated (min unique size 2), clustered at 97% and
+checked with `--uchime3_denovo`:
+A Trimmomatic + VSEARCH (the default), A' Trimmomatic + PEAR (the thesis), B merge the
+primer-trimmed pairs with VSEARCH, then filter, C cutadapt `-q 20,20 -m 50`, then VSEARCH.
+
+| Data | Pairs after primers | A filtered | A' filtered (PEAR) | B filtered (merge first) | C (cutadapt) |
+|---|---|---|---|---|---|
+| FishATL_Cocktail2, 38 runs | 2,874,725 | 1,589,368 | 1,623,653 | 1,991,579 (+25.3%) | 1,992,320 |
+| MiCOI, 38 runs | 4,111,581 | 3,705,311 | 3,728,843 | 3,856,241 (+4.1%) | 3,859,845 |
+| 18S survey, 141 samples | 14,194,512 | 11,270,227 | — | 11,458,906 (+1.7%) | 11,472,211 |
+
+On FishATL_Cocktail2 (about 420 bp, 2 x 300 bp) Trimmomatic drops 19% of the pairs and
+VSEARCH merges 68.6% of the rest (the thesis: 70.0%); merged first, 82.2% of the pairs
+merge, close to the 83.7% of the original study. The thesis' hypothesis holds. Part of the
+gain is off-target: in the 410–439 bp window of the amplicon B keeps 14.8% more reads than
+A, and reads of 200–270 bp, nearly absent from A, are 8% of B (nine of the most abundant
+B-only OTUs have no megablast hit in core_nt; several are low-complexity). OTUs (non
+chimeric): 13,565 → 20,733 on FishATL_Cocktail2, 3,090 → 3,150 on MiCOI; chimeric OTUs
+4.7% → 3.6% and 21% → 22%. cutadapt quality trimming before merging gives B's numbers:
+trimming is not what loses the pairs, trimming *before* merging is.
+
+**2.1 on Guadiana.** PEAR keeps 2.2% (FishATL_Cocktail2) and 0.6% (MiCOI) more filtered
+reads than VSEARCH, and 2.6% and 0.6% more OTUs. Small against the licence; the decision
+of 2.1 stands. Species recovered stay to be compared once a COI reference package exists.
+
+**The joined path is the catch.** On the positive control (1%), merged first: the nematode
+OTUs gain (844 and 814 reads against 828 and 798), but the digenean and the cestode lose a
+third (549 and 578 against 888 and 891); at 0.01% 7 and 8 against 10 and 9. Untrimmed, the
+unmerged reads are joined at full length (228 + 229 bp instead of 138 + 100) and the joined
+read fails the expected-error filter over its whole length; quality-trimming the unmerged
+pairs afterwards with cutadapt did not change it (tested, not kept).
+
+**Decision.** `pear_params["order"]`: `trim_first` (default, unchanged) or `merge_first`
+(Setup: Preprocess → Order; `run_pipeline.py --merge-order`). Merged first, a paired sample
+skips Trimmomatic and `trim_skipped.json` says so; the read tracking counts it. The default
+moves when the joined path chooses its lengths by expected errors instead of by the 20th
+percentile of read lengths, so that merging first stops costing the long amplicons.
+
 ## 2026-12-21 — Host: the sources' own calls count, when no consensus column can hold them
 
 **Why.** In the 141 survey samples the host OTU (95.6% of reads) is 100% identical to

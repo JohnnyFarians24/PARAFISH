@@ -134,6 +134,22 @@ def _preprocess_card():
                                 clearable=False,
                                 className="dash-dropdown",
                             ),
+                            _param_label(
+                                "Order",
+                                "Trim first: Trimmomatic cuts low-quality ends, then the pairs are merged (the thesis order). "
+                                "Merge first: the pairs are merged as they come out of primer removal and filtered "
+                                "afterwards by expected errors, which keeps the overlap of long amplicons.",
+                            ),
+                            dcc.Dropdown(
+                                id="setup-merge-order",
+                                options=[
+                                    {"label": "Trim, then merge", "value": "trim_first"},
+                                    {"label": "Merge, then filter by expected errors", "value": "merge_first"},
+                                ],
+                                value="trim_first",
+                                clearable=False,
+                                className="dash-dropdown",
+                            ),
                             _param_label("Min overlap", "Minimum overlap between forward and reverse reads for merging. Default: 10."),
                             dcc.Input(id="setup-pear-min-overlap", type="number", value=10, min=1, max=100, className="dash-input"),
                             _param_label("Min length", "Minimum length of the merged read. Default: 200."),

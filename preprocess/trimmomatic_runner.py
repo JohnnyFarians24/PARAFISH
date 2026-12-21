@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import gzip
+import json
 import subprocess
 from pathlib import Path
 from typing import List
@@ -49,8 +50,63 @@ def _run_command(command: List[str], log_path: Path) -> subprocess.CompletedProc
     return completed
 
 
+SKIPPED_FILE = "trim_skipped.json"
+
+
+def quality_trim_skipped(sample: Sample, config: RunConfig) -> bool:
+    """Plan 2.3: paired reads merged first are not quality-trimmed before merging."""
+    from preprocess.merge_runner import merge_order_of
+
+    return sample.mode == AnalysisMode.PE and merge_order_of(config) == "merge_first"
+
+
+def _skip_trimming(sample: Sample, config: RunConfig) -> StepOutput:
+    """Pass the primer-trimmed pairs through, and say so in ``trim_skipped.json``.
+
+    Trimming before merging shortens the reads and with them the overlap: on the
+    FishATL_Cocktail2 runs of the thesis (about 420 bp, 2 x 300 bp) Trimmomatic dropped 19%
+    of the pairs and the merger 31% of the rest (DEVLOG 2026-12-21). Merged first, the
+    pairs are filtered afterwards by expected errors, which the Analysis stage already does.
+    """
+    output_dir = config.output_dir / "preprocess" / sample.internal_id
+    output_dir.mkdir(parents=True, exist_ok=True)
+    if sample.paths.r2 is None or not Path(sample.paths.r2).exists():
+        return StepOutput(
+            step_name="trimmomatic",
+            success=False,
+            files={},
+            error_message=f"Paired-end sample with no valid R2: {sample.internal_id}",
+        )
+    pairs = _count_fastq_reads(Path(sample.paths.r1))
+    record = {
+        "mode": "PE",
+        "input_reads": pairs,
+        "trimmed_reads": pairs,
+        "forward_only": 0,
+        "reverse_only": 0,
+        "dropped_reads": 0,
+        "reason": "merge_first: pairs are merged before any quality trimming and filtered afterwards by expected errors",
+    }
+    (output_dir / SKIPPED_FILE).write_text(json.dumps(record, indent=1), encoding="utf-8")
+    if pairs == 0:
+        return StepOutput(step_name="trimmomatic", success=False, files={}, error_message="No reads to merge.")
+    return StepOutput(
+        step_name="trimmomatic",
+        success=True,
+        files={"r1_trimmed": Path(sample.paths.r1), "r2_trimmed": Path(sample.paths.r2)},
+        log=output_dir / SKIPPED_FILE,
+        metrics={"trimmed_reads": float(pairs), "quality_trim_skipped": 1.0},
+    )
+
+
 def run_trimmomatic(sample: Sample, config: RunConfig) -> StepOutput:
-    """Run Trimmomatic for a single sample and return the standard step output."""
+    """Run Trimmomatic for a single sample and return the standard step output.
+
+    With ``pear_params["order"] == "merge_first"`` a paired sample is not trimmed: the
+    reads go to the merger as they came out of primer removal (plan 2.3).
+    """
+    if quality_trim_skipped(sample, config):
+        return _skip_trimming(sample, config)
     output_dir = config.output_dir / "preprocess" / sample.internal_id
     prefix = _build_output_prefix(sample, output_dir)
     log_path = output_dir / "trimlog.txt"

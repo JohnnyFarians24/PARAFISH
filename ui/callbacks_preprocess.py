@@ -358,7 +358,9 @@ def register_callbacks(app: Any) -> None:
             trim_result = run_trimmomatic(sample, run_config)
             outputs[sample.internal_id] = {"trimmomatic": serialize_step_output(trim_result)}
             if trim_result.success:
-                log_lines.append({"ts": utc_now_iso(), "level": "OK", "msg": f"Trimmomatic completed: {sample.internal_id}"})
+                skipped = (trim_result.metrics or {}).get("quality_trim_skipped")
+                message = f"Trimmomatic skipped (pairs merged first): {sample.internal_id}" if skipped else f"Trimmomatic completed: {sample.internal_id}"
+                log_lines.append({"ts": utc_now_iso(), "level": "OK", "msg": message})
                 next_sample = {
                     "internal_id": sample.internal_id,
                     "display_label": sample.display_label,
