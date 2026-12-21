@@ -84,6 +84,19 @@ def _pear_line(log_text: str, label: str) -> Optional[int]:
     return int(match.group(1).replace(",", "")) if match else None
 
 
+def parse_trim_skipped(sample_dir) -> dict:
+    """The pass-through record of a pair merged before trimming (plan 2.3), or ``{}``."""
+    import json
+
+    path = Path(sample_dir) / "trim_skipped.json"
+    try:
+        record = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    keys = ("mode", "input_reads", "trimmed_reads", "forward_only", "reverse_only", "dropped_reads")
+    return {key: record.get(key, 0) for key in keys}
+
+
 def parse_trimmomatic_log(log_path) -> dict:
     """Return the read accounting Trimmomatic printed, or ``{}``."""
     try:
@@ -279,7 +292,7 @@ def build_preprocess_metrics(preprocess_dir, analysis_dir=None) -> dict[str, Pat
     for sample_dir in sorted(path for path in preprocess_dir.iterdir() if path.is_dir()):
         if sample_dir.name == "metrics":
             continue
-        trim = parse_trimmomatic_log(sample_dir / "trimlog.txt")
+        trim = parse_trimmomatic_log(sample_dir / "trimlog.txt") or parse_trim_skipped(sample_dir)
         if not trim:
             continue
 

@@ -109,6 +109,7 @@ def build_stores(
     phylo_mode: str | None = None,
     hosts: dict | None = None,
     merger: str | None = None,
+    merge_order: str | None = None,
 ) -> tuple:
     samples_data = {
         "samples": [
@@ -143,7 +144,10 @@ def build_stores(
         run_config_data["phylo_mode"] = phylo_mode
     if merger:
         # Plan 2.1: default VSEARCH; "pear" to compare (scripts/compare_mergers.py).
-        run_config_data["pear_params"] = {"merger": merger}
+        run_config_data.setdefault("pear_params", {})["merger"] = merger
+    if merge_order:
+        # Plan 2.3: merge before or after quality trimming.
+        run_config_data.setdefault("pear_params", {})["order"] = merge_order
     return project_data, samples_data, run_config_data
 
 
@@ -158,6 +162,7 @@ def main() -> int:
     parser.add_argument("--db-sources", default="silva,pr2,bold,ncbi,custom")
     parser.add_argument("--keep", action="store_true", help="do not wipe the output dir first")
     parser.add_argument("--merger", choices=["vsearch", "pear"], default=None, help="paired-end merger (default: the app's, VSEARCH)")
+    parser.add_argument("--merge-order", choices=["trim_first", "merge_first"], default=None, help="quality trimming before or after merging (plan 2.3)")
     parser.add_argument(
         "--min-unique-size",
         type=int,
@@ -233,7 +238,7 @@ def main() -> int:
 
     project_data, samples_data, run_config_data = build_stores(
         inputs, out_dir, stages, db_sources, run_id, vsearch_params, marker=marker, analysis_method=args.method,
-        phylo_mode=args.phylo_mode, hosts=hosts, merger=args.merger,
+        phylo_mode=args.phylo_mode, hosts=hosts, merger=args.merger, merge_order=args.merge_order,
     )
     run_config = run_config_from_store(project_data, samples_data, run_config_data)
     run_config.run_id = run_id

@@ -523,7 +523,10 @@ def _run_pipeline_thread(run_config, run_config_data, progress_path):
                 entry = _log_entry(
                     utc_now_iso(),
                     "OK" if trim_res.success else "ERR",
-                    f"Trimmomatic {sample.internal_id}: {trim_res.error_message or 'OK'}" if not trim_res.success else f"Trimmomatic {sample.internal_id}: OK",
+                    f"Trimmomatic {sample.internal_id}: {trim_res.error_message or 'OK'}" if not trim_res.success else (
+                        f"Trimmomatic {sample.internal_id}: skipped, the pairs are merged first and filtered by expected errors"
+                        if (trim_res.metrics or {}).get("quality_trim_skipped") else f"Trimmomatic {sample.internal_id}: OK"
+                    ),
                 )
                 logs.append(entry)
                 append_log(progress_path, entry)
