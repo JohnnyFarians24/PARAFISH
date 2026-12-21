@@ -52,11 +52,16 @@ class OrderTests(unittest.TestCase):
         self.assertTrue(quality_trim_skipped(_sample(), config))
         self.assertFalse(quality_trim_skipped(_sample(AnalysisMode.SE), config))
         self.assertFalse(quality_trim_skipped(_sample(), _config(self.tmp, order="trim_first")))
+        for method in ("dada2", "both"):
+            config = _config(self.tmp, order="merge_first")
+            config.analysis_method = method
+            self.assertFalse(quality_trim_skipped(_sample(), config), method)
 
     def test_merge_first_passes_the_pairs_through_and_says_so(self):
         result = run_trimmomatic(_sample(), _config(self.tmp, order="merge_first"))
         self.assertTrue(result.success)
-        self.assertEqual(result.files["r1_trimmed"], READS / "SRR35620923_R1.fastq.gz")
+        self.assertEqual(result.files["r1_trimmed"].name, "s1_R1_trimmed.fastq.gz")
+        self.assertEqual(result.files["r1_trimmed"].resolve(), (READS / "SRR35620923_R1.fastq.gz").resolve())
         self.assertEqual(result.metrics["quality_trim_skipped"], 1.0)
         record = json.loads((self.tmp / "preprocess" / "s1" / "trim_skipped.json").read_text())
         self.assertEqual(record["input_reads"], record["trimmed_reads"])

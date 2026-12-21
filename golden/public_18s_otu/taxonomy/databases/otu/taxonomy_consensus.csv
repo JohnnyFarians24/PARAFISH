@@ -1,5 +1,5 @@
 feature_id,feature_type,Consensus_Kingdom,Consensus_Phylum,Consensus_Class,Consensus_Order,Consensus_Family,Consensus_Genus,Consensus_Species,Best_Identity,Best_Coverage,Best_Source,Consensus_Sources,Consensus_Support,Reliability,BOLD_species,BOLD_similarity,BOLD_flags,SINTAX_species,SINTAX_bootstrap,Source_of_consensus,Warnings
-JOTU1,OTU (joined),Eukaryota,Platyhelminthes,Trematoda,Azygiida,Derogenidae,Derogenes,Derogenes_varicus,100.00,59.00,NCBI-SSU-MINI,NCBI-SSU-MINI|PR2|SILVA,3/3,moderate,,,,Derogenes_varicus,1.00,lca,
+JOTU1,OTU (joined),Eukaryota,Platyhelminthes,Trematoda,Azygiida,Derogenidae,Derogenes,Derogenes_varicus,100.00,69.00,NCBI-SSU-MINI,NCBI-SSU-MINI|PR2|SILVA,3/3,moderate,,,,Derogenes_varicus,1.00,lca,
 JOTU2,OTU (joined),Eukaryota,Platyhelminthes,Cestoda,Bothriocephalidea,Bothriocephalidae,Bothriocephalus,Bothriocephalus_scorpii,,,SILVA,NCBI-SSU-MINI|PR2|SILVA,2/2,high,,,,Bothriocephalus_scorpii,1.00,lca,
 OTU1,OTU,Eukaryota,Chordata,Actinopteri,Gadiformes,Gadidae,Gadus,Gadus_morhua,,,SILVA,NCBI-SSU-MINI|PR2|SILVA,2/2,high,,,,Gadus_morhua,1.00,lca,
 OTU2,OTU,Eukaryota,Nematoda,Chromadorea,Rhabditida,Raphidascarididae,Hysterothylacium,Hysterothylacium_reliquens,,,SILVA,PR2|SILVA,2/2,moderate,,,,Hysterothylacium_reliquens,0.84,lca,

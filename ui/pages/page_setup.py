@@ -108,7 +108,7 @@ def _preprocess_card():
             ),
             html.Div(
                 [
-                    html.Div("Trims adapters/low-quality bases (Trimmomatic) and merges paired reads (VSEARCH). Defaults work for most Illumina runs.", className="empty-state-sub"),
+                    html.Div("Merges paired reads (VSEARCH) and leaves their quality to the expected-error filter; Trimmomatic trims single-end reads, and paired reads when the order is 'Trim, then merge'. Defaults work for most Illumina runs.", className="empty-state-sub"),
                     _advanced(
                         [
                             html.Div("Trimmomatic", className="param-section-title"),
@@ -146,7 +146,7 @@ def _preprocess_card():
                                     {"label": "Trim, then merge", "value": "trim_first"},
                                     {"label": "Merge, then filter by expected errors", "value": "merge_first"},
                                 ],
-                                value="trim_first",
+                                value="merge_first",
                                 clearable=False,
                                 className="dash-dropdown",
                             ),

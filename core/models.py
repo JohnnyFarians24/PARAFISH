@@ -111,8 +111,8 @@ class RunConfig:
 	# only on request: its licence forbids commercial use).
 	pear_params: Dict = field(default_factory=lambda: {
 		"merger": "vsearch",
-		# Plan 2.3: "trim_first" (Trimmomatic, then merge) or "merge_first".
-		"order": "trim_first",
+		# Plan 2.3: "merge_first" (default: merge, then filter by expected errors) or "trim_first" (Trimmomatic, then merge).
+		"order": "merge_first",
 		"max_diffs": 10,
 		"min_overlap": 10,
 		"min_length": 200,

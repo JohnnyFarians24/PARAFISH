@@ -58,6 +58,29 @@ class JoinTests(unittest.TestCase):
         # The spacer is Q40, so it does not count as expected errors in the quality filter.
         self.assertEqual(lines[3][102:112], "I" * 10)
 
+    def test_with_perfect_qualities_the_error_rule_gives_the_percentile(self):
+        forward = [(f"r{i}", "A" * (100 + i)) for i in range(10)]
+        reverse = [(f"r{i}", "C" * (80 + i)) for i in range(10)]
+        reverse[0] = ("r0", "C" * 30)
+        pairs = {"s1": (_fastq(self.tmp / "f.fq", forward), _fastq(self.tmp / "r.fq", reverse))}
+        _, info = join_unmerged_pairs(pairs, self.tmp / "out", max_ee=1.0)
+        self.assertEqual((info["forward_length"], info["reverse_length"], info["lengths_by_expected_errors"]), (102, 82, 1))
+
+    def test_bad_tails_are_cut_off_instead_of_failing_the_filter(self):
+        # Reads merged before trimming (plan 2.3): full length, the last 60 bases at Q10.
+        # The percentile rule joined them whole and the filter (maxee 1) dropped them all.
+        good, bad = "I" * 170, "+" * 60
+        lines_f = "".join(f"@r{i}\n{'A' * 230}\n+\n{good + bad}\n" for i in range(50))
+        lines_r = "".join(f"@r{i}\n{'C' * 230}\n+\n{good + bad}\n" for i in range(50))
+        (self.tmp / "f.fq").write_text(lines_f)
+        (self.tmp / "r.fq").write_text(lines_r)
+        pairs = {"s1": (self.tmp / "f.fq", self.tmp / "r.fq")}
+        _, by_length = join_unmerged_pairs(pairs, self.tmp / "a")
+        self.assertEqual((by_length["forward_length"], by_length["reverse_length"]), (230, 230))
+        _, by_errors = join_unmerged_pairs(pairs, self.tmp / "b", max_ee=1.0)
+        self.assertGreaterEqual(by_errors["forward_length"] + by_errors["reverse_length"], 250)
+        self.assertLessEqual(max(by_errors["forward_length"], by_errors["reverse_length"]), 179)  # at most 9 Q10 bases
+
     def test_reads_too_short_to_join_give_nothing(self):
         pairs = {"s1": (_fastq(self.tmp / "f.fq", [("r", "A" * 30)]), _fastq(self.tmp / "r.fq", [("r", "C" * 30)]))}
         joined, info = join_unmerged_pairs(pairs, self.tmp / "out")

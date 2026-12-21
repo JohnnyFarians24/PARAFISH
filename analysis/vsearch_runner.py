@@ -20,7 +20,7 @@ from __future__ import annotations
 import re
 import subprocess
 from pathlib import Path
-from typing import Dict
+from typing import Dict, Optional
 
 from core.config import MIN_UNIQUE_SIZE, VSEARCH_PATH
 from core.models import RunConfig, StepOutput
@@ -525,8 +525,14 @@ def run_vsearch_otus(input_fasta, output_dir, vsearch_path=None, identity=0.97):
 # * fixed lengths. Quality trimming leaves reads of every length, and a joined read
 #   R1(240)+N+R2(106) is not comparable with R1(227)+N+R2(120) of the same amplicon: the
 #   spacer lands elsewhere and they fall into different clusters. Every pair is cut to the
-#   same forward and reverse length, the 20th percentile of the run's unmerged reads, and
-#   shorter pairs are left out (counted);
+#   same forward and reverse length and shorter pairs are left out (counted). The lengths
+#   are chosen by expected errors (plan 2.3, in the spirit of FIGARO, Weinstein et al.
+#   2019): lengths that keep the most pairs under the run's --fastq_maxee, among those
+#   that give the joined read at least JOIN_MIN_BASES read bases (or as many as the 20th
+#   percentile of the read lengths gives, if fewer). Lengths that keep 99% of the best are allowed, the longest of
+#   them taken, and of equally long the most even split. A fixed percentile of lengths was blind to quality: on reads
+#   merged before trimming it cut at full length, and the expected-error filter then
+#   dropped a third of the digenean and cestode pairs of the positive control;
 # * known amplicons go home. Most unmerged pairs of a short amplicon failed only because of
 #   errors in the overlap. A joined read whose forward half matches a merged OTU (identity
 #   threshold, 95% of the half aligned) belongs to that OTU and is not a new feature; it is
@@ -536,6 +542,9 @@ JOIN_SPACER = "N" * 10
 JOINED_PREFIX = "J"
 JOIN_PERCENTILE = 0.20
 JOIN_MIN_LENGTH = 50
+JOIN_MIN_BASES = 250
+# Pairs looked at to choose the lengths (evenly spaced through the run's unmerged pairs).
+JOIN_SAMPLE = 10000
 
 
 def _fastq_records(path: Path):
@@ -564,18 +573,100 @@ def _percentile(values: list, fraction: float) -> int:
     return ordered[min(len(ordered) - 1, int(fraction * len(ordered)))]
 
 
-def join_unmerged_pairs(unmerged_pairs: Dict[str, tuple], output_dir: Path, fraction: float = JOIN_PERCENTILE) -> tuple:
+def _cumulative_errors(quality: str):
+    import numpy as np
+
+    errors = 10.0 ** (-(np.frombuffer(quality.encode("ascii", "replace"), dtype=np.uint8).astype(float) - 33.0) / 10.0)
+    return np.concatenate(([0.0], np.cumsum(errors)))
+
+
+def choose_join_lengths(sample_pairs: list, max_ee: float, minimum_total: int, keep: float = 0.99) -> Optional[tuple]:
+    """``(forward, reverse)`` lengths for joining, chosen by expected errors.
+
+    Among lengths of at least ``minimum_total`` bases together, those that keep at least
+    ``keep`` of the most pairs with expected errors <= ``max_ee`` over the joined read; of
+    these the longest, and of equally long the most even split (a short half aligns
+    poorly). ``sample_pairs`` is ``[(forward quality, reverse quality)]``. ``None`` when no
+    pair passes at any allowed length.
+    """
+    import numpy as np
+
+    if not sample_pairs:
+        return None
+    longest_f = max(len(q1) for q1, _ in sample_pairs)
+    longest_r = max(len(q2) for _, q2 in sample_pairs)
+    if longest_f < JOIN_MIN_LENGTH or longest_r < JOIN_MIN_LENGTH:
+        return None
+    # Cumulative expected errors at every length; past a read's end it cannot be cut there.
+    forward = np.full((len(sample_pairs), longest_f + 1), np.inf)
+    reverse = np.full((len(sample_pairs), longest_r + 1), np.inf)
+    for index, (q1, q2) in enumerate(sample_pairs):
+        forward[index, : len(q1) + 1] = _cumulative_errors(q1)
+        reverse[index, : len(q2) + 1] = _cumulative_errors(q2)
+    counts = np.zeros((longest_f + 1, longest_r + 1), dtype=int)
+    for cut_f in range(JOIN_MIN_LENGTH, longest_f + 1):
+        counts[cut_f, JOIN_MIN_LENGTH:] = ((forward[:, cut_f, None] + reverse[:, JOIN_MIN_LENGTH:]) <= max_ee).sum(axis=0)
+    cut_f, cut_r = np.meshgrid(np.arange(longest_f + 1), np.arange(longest_r + 1), indexing="ij")
+    allowed = (cut_f >= JOIN_MIN_LENGTH) & (cut_r >= JOIN_MIN_LENGTH) & (cut_f + cut_r >= minimum_total)
+    if not allowed.any() or counts[allowed].max() == 0:
+        return None
+    good = allowed & (counts >= keep * counts[allowed].max())
+    total = np.where(good, cut_f + cut_r, -1)
+    longest = total == total.max()
+    imbalance = np.where(longest, np.abs(cut_f - cut_r), np.iinfo(int).max)
+    best = np.unravel_index(int(np.argmin(imbalance)), imbalance.shape)
+    return int(best[0]), int(best[1])
+
+
+def join_unmerged_pairs(
+    unmerged_pairs: Dict[str, tuple],
+    output_dir: Path,
+    fraction: float = JOIN_PERCENTILE,
+    max_ee: Optional[float] = None,
+    min_bases: int = JOIN_MIN_BASES,
+) -> tuple:
     """Join every sample's unmerged pairs at one forward/reverse length.
 
+    With ``max_ee`` the lengths are chosen by expected errors (``choose_join_lengths``),
+    otherwise they are the ``fraction`` percentile of the read lengths.
     Returns ``({sample: joined.fastq}, info)``; ``info`` has the lengths chosen and the
     pairs kept and left out.
     """
-    forward_lengths, reverse_lengths = [], []
-    for fwd, rev in unmerged_pairs.values():
-        forward_lengths += [len(sequence) for _, sequence, _ in _fastq_records(fwd)]
-        reverse_lengths += [len(sequence) for _, sequence, _ in _fastq_records(rev)]
+    import random
+
+    forward_lengths, reverse_lengths, qualities = [], [], []
+    # A fixed-seed reservoir of quality pairs: the same run always gives the same lengths.
+    reservoir = random.Random(0)
+    seen = 0
+    for _, (fwd, rev) in sorted(unmerged_pairs.items()):
+        for (_, s1, q1), (_, s2, q2) in zip(_fastq_records(fwd), _fastq_records(rev)):
+            forward_lengths.append(len(s1))
+            reverse_lengths.append(len(s2))
+            seen += 1
+            if max_ee is None:
+                continue
+            if len(qualities) < JOIN_SAMPLE:
+                qualities.append((q1, q2))
+            else:
+                slot = reservoir.randrange(seen)
+                if slot < JOIN_SAMPLE:
+                    qualities[slot] = (q1, q2)
     forward_cut, reverse_cut = _percentile(forward_lengths, fraction), _percentile(reverse_lengths, fraction)
-    info = {"forward_length": forward_cut, "reverse_length": reverse_cut, "pairs": len(forward_lengths), "joined": 0, "too_short": 0}
+    method = "percentile"
+    if max_ee is not None and qualities:
+        chosen = choose_join_lengths(qualities, float(max_ee), min(int(min_bases), forward_cut + reverse_cut))
+        if chosen is not None:
+            forward_cut, reverse_cut = chosen
+            method = "expected_errors"
+    del qualities
+    info = {
+        "forward_length": forward_cut,
+        "reverse_length": reverse_cut,
+        "pairs": len(forward_lengths),
+        "joined": 0,
+        "too_short": 0,
+        "lengths_by_expected_errors": 1 if method == "expected_errors" else 0,
+    }
     if min(forward_cut, reverse_cut) < JOIN_MIN_LENGTH:
         info["too_short"] = len(forward_lengths)
         return {}, info
@@ -643,7 +734,7 @@ def run_joined_path(unmerged_pairs: Dict[str, tuple], merged_otus: Path, config:
     output_dir.mkdir(parents=True, exist_ok=True)
     identity = float(config.vsearch_params.get("id", 0.97))
     threads = str(config.vsearch_params.get("threads") or 8)
-    joined_fastq, info = join_unmerged_pairs(unmerged_pairs, output_dir)
+    joined_fastq, info = join_unmerged_pairs(unmerged_pairs, output_dir, max_ee=float(config.vsearch_params.get("fastq_maxee", 1.0)))
     metrics = {f"joined_{key}": float(value) for key, value in info.items()}
     result = {"otus": None, "table": None, "metrics": metrics}
 
