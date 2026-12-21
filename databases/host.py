@@ -11,6 +11,11 @@ will fill it in bulk). A feature is marked as host when
 * its consensus lineage falls within a declared host's NCBI lineage down to at least the
   host's class (every rank both name agrees down to family, and the consensus reaches
   class or deeper: no parasite of a fish is a fish), or
+* every source's call (its taxon on the NCBI spine, ``source_assignments.csv``) lies on
+  the host's own NCBI path and one of them below the host's phylum. This is the case of a
+  call at a rank no consensus column holds: in the 141 survey samples the host OTU (95.6%
+  of reads) is 100% identical to the unnamed teleost record FR874430, so SILVA says only
+  *Actinopterygii*, a superclass for NCBI, and the consensus stops at *Chordata*; or
 * it matches the host sequences the user supplied (global alignment, 97% identity by
   default).
 
@@ -127,6 +132,56 @@ def falls_in_host(lineage: Dict[str, str], host: Dict[str, str]) -> bool:
     return all(_key(lineage[rank]) == _key(host[rank]) for rank in shared)
 
 
+def host_taxid(name: str, spine=None):
+    """The host's NCBI taxid (the first eukaryotic candidate, as in ``host_lineage``)."""
+    if spine is None:
+        return None
+    candidates = [taxid for taxid, _ in spine.candidates(name)]
+    for taxid in sorted(candidates, key=lambda taxid: spine.lineage(taxid).get("kingdom") != "Eukaryota"):
+        if spine.lineage(taxid):
+            return taxid
+    return None
+
+
+def read_source_taxa(path) -> Dict[str, List[int]]:
+    """``{feature_id: [spine taxid of each source's call]}`` from ``source_assignments.csv``."""
+    taxa: Dict[str, List[int]] = {}
+    path = Path(path) if path else None
+    if not path or not path.exists():
+        return taxa
+    with path.open(encoding="utf-8", newline="") as handle:
+        for row in csv.DictReader(handle):
+            text = str(row.get("spine_taxid") or "").strip()
+            feature = str(row.get("feature_id") or "").strip()
+            if feature and text.isdigit():
+                taxa.setdefault(feature, []).append(int(text))
+    return taxa
+
+
+def _on_host_path(taxids: List[int], host: Optional[int], spine) -> bool:
+    """Every taxid lies on the host's NCBI path and one of them below the host's phylum."""
+    if spine is None or host is None or not taxids:
+        return False
+    path = [node for node, _ in spine.full_path(host)]
+    ranks = {node: rank for node, rank in spine.full_path(host)}
+    phylum = next((index for index, node in enumerate(path) if ranks[node] == "phylum"), None)
+    if phylum is None:
+        return False
+    positions = []
+    for taxid in taxids:
+        taxid = spine._current(taxid)
+        if taxid not in ranks:
+            return False
+        positions.append(path.index(taxid))
+    # The path runs from the host up to the root: below the phylum is a smaller index.
+    return min(positions) < phylum
+
+
+def _agrees(lineage: Dict[str, str], host: Dict[str, str]) -> bool:
+    """No rank both name disagrees (the consensus may name none, or only the domain)."""
+    return all(_key(lineage[rank]) == _key(host[rank]) for rank in RANKS if rank in lineage and rank in host)
+
+
 def _deepest_name(lineage: Dict[str, str]) -> str:
     for rank in reversed(RANKS):
         if lineage.get(rank):
@@ -176,10 +231,13 @@ def mark_host_features(
     hosts: Dict[str, str],
     spine=None,
     sequence_hits: Optional[Dict[str, float]] = None,
+    source_taxa: Optional[Dict[str, List[int]]] = None,
 ) -> List[dict]:
     """One row per host feature (``HOST_FEATURE_COLUMNS``)."""
     lineages = {name: host_lineage(name, spine) for name in sorted(set(hosts.values()))}
+    taxids = {name: host_taxid(name, spine) for name in lineages}
     sequence_hits = sequence_hits or {}
+    source_taxa = source_taxa or {}
     rows = []
     for row in consensus_rows:
         feature = (row.get("feature_id") or row.get("ASV_ID") or "").strip()
@@ -190,6 +248,14 @@ def mark_host_features(
         reasons = []
         if matched:
             reasons.append("lineage")
+        else:
+            matched = [
+                name
+                for name, host in lineages.items()
+                if _agrees(lineage, host) and _on_host_path(source_taxa.get(feature, []), taxids[name], spine)
+            ]
+            if matched:
+                reasons.append("source taxa")
         if feature in sequence_hits:
             reasons.append("sequence")
         if not reasons:
@@ -250,6 +316,10 @@ def host_check(
         if not declared_family:
             row["status"] = "host family unknown"
             row["warning"] = f"{host} is not in the taxonomy; configure DB_TAXDUMP_PATH to check the dominant feature"
+        elif not family and feature in host_features:
+            # Marked host from its sources' calls (Actinopterygii in the survey): the
+            # dominant feature is the host, which is what the check asks.
+            row["status"] = "ok"
         elif not family:
             row["status"] = "no consensus family"
             row["warning"] = (
