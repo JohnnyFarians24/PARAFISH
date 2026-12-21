@@ -657,6 +657,7 @@ def register_callbacks(app: Any) -> None:
 
         if run_vsearch_branch:
             filtered_fastas = {}
+            unmerged_pairs = {}
             for sample_record in (preprocess_record.get("next_samples") or []):
                 sample_id = sample_record["internal_id"]
                 pear_record = (preprocess_record.get("outputs") or {}).get(sample_id, {}).get("pear")
@@ -676,6 +677,11 @@ def register_callbacks(app: Any) -> None:
                     continue
                 filter_res = run_vsearch_filter_sample(assembled_path, run_config, run_config.output_dir / "analysis" / sample_id, sample_id)
                 outputs.setdefault(sample_id, {})["vsearch_filter"] = serialize_step_output(filter_res)
+                from ui.callbacks_progress import _unmerged_pair
+
+                unmerged = _unmerged_pair(pear_record)
+                if unmerged and filter_res.success:
+                    unmerged_pairs[sample_id] = unmerged
                 if filter_res.success:
                     filtered_fastas[sample_id] = filter_res.files["filtered_fasta"]
                     log_lines.append({"ts": utc_now_iso(), "level": "OK", "msg": f"VSEARCH filter completed: {sample_id}"})
@@ -684,7 +690,7 @@ def register_callbacks(app: Any) -> None:
                     log_lines.append({"ts": utc_now_iso(), "level": "ERR", "msg": f"VSEARCH filter failed: {sample_id} -> {filter_res.error_message or 'unknown error'}"})
 
             if filtered_fastas:
-                pool_res = run_vsearch_pool_and_cluster(filtered_fastas, run_config, run_config.output_dir / "analysis" / "pooled")
+                pool_res = run_vsearch_pool_and_cluster(filtered_fastas, run_config, run_config.output_dir / "analysis" / "pooled", unmerged_pairs=unmerged_pairs)
                 outputs["vsearch_pool"] = serialize_step_output(pool_res)
                 if pool_res.success:
                     outputs["combined_fasta_vsearch"] = str(pool_res.files["otus_fasta"])

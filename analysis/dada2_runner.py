@@ -148,6 +148,13 @@ err_nbases <- as.numeric(args[11])
 # is set immediately before each learnErrors() call, so nothing run earlier in the
 # script can shift the stream it draws from.
 dada2_seed <- as.integer(args[12])
+# Plan 2.2: pairs whose reads do not overlap are concatenated (justConcatenate, R1 + 10 N +
+# revcomp(R2)) instead of dropped. Optional argument, TRUE by default.
+join_unmerged <- if (length(args) >= 13) as.logical(args[13]) else TRUE
+# mergePairs' own minOverlap: a rejected pair with fewer matching bases than this in its
+# best overlap did not overlap at all. A pair that overlapped with mismatches is rejected
+# for a reason (a real disagreement) and stays rejected.
+min_overlap <- 12
 
 if (!dir.exists(input_dir)) {
     stop("Input directory not found: ", input_dir)
@@ -186,7 +193,12 @@ write_outputs <- function(seqtab_nochim, taxa, track, output_dir) {
 
     asv_seqs <- colnames(seqtab_nochim)
     n_asv <- length(asv_seqs)
-    asv_ids <- if (n_asv > 0) paste0("ASV", seq_len(n_asv)) else character(0)
+    # Plan 2.2: concatenated pairs (10 N between the reads) are JASV1, JASV2...; the
+    # continuous ASVs keep ASV1, ASV2... in their own order.
+    joined <- grepl("NNNNNNNNNN", asv_seqs, fixed = TRUE)
+    asv_ids <- character(n_asv)
+    asv_ids[!joined] <- paste0("ASV", seq_len(sum(!joined)))
+    asv_ids[joined] <- paste0("JASV", seq_len(sum(joined)))
     sizes <- if (n_asv > 0) colSums(seqtab_nochim) else numeric(0)
 
     # ASV x sample abundance, keyed by ASV id. Mirrors the OTU branch's
@@ -332,7 +344,19 @@ if (mode == "PE") {
         dada_f <- dada(derep_f, err = errF, multithread = FALSE)
         derep_r <- derepFastq(filtRs[[i]])
         dada_r <- dada(derep_r, err = errR, multithread = FALSE)
-        merger <- mergePairs(dada_f, derep_f, dada_r, derep_r, verbose = TRUE)
+        merger <- mergePairs(dada_f, derep_f, dada_r, derep_r, minOverlap = min_overlap, returnRejects = join_unmerged, verbose = TRUE)
+        if (join_unmerged) {
+            no_overlap <- !merger$accept & merger$nmatch < min_overlap
+            if (any(no_overlap)) {
+                concat <- mergePairs(dada_f, derep_f, dada_r, derep_r, justConcatenate = TRUE)
+                wanted <- paste(merger$forward[no_overlap], merger$reverse[no_overlap])
+                joined <- concat[paste(concat$forward, concat$reverse) %in% wanted, , drop = FALSE]
+                cat("Joined (no overlap):", nrow(joined), "pairs,", sum(joined$abundance), "reads\n")
+                merger <- rbind(merger[merger$accept, colnames(joined), drop = FALSE], joined)
+            } else {
+                merger <- merger[merger$accept, , drop = FALSE]
+            }
+        }
 
         mergers[[sam]] <- merger
         denoised_f[i] <- getN(dada_f)
@@ -518,6 +542,7 @@ def run_dada2(samples: List[Sample], config: RunConfig, output_dir: Optional[Pat
         "false",
         str(int(err_nbases)),
         str(dada2_seed(config)),
+        "true" if config.dada2_params.get("join_unmerged", True) else "false",
     ]
 
     preamble = ("\n".join(warnings) + "\n\n") if warnings else ""

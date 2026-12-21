@@ -24,18 +24,16 @@ ROOT = Path(__file__).resolve().parent.parent
 
 # name -> (run_pipeline arguments, stages frozen, golden dataset)
 DATASETS = {
-    # No phylo since plan 2.1: VSEARCH does not merge the Derogenes pair that PEAR
-    # misassembled (227 + 106 bases of a 452 bp insert), so the set has 3 OTUs and a tree
-    # needs 4. Phylo comes back with task 2.2, when the unmerged Derogenes and
-    # Bothriocephalus pairs become features. Until then the HYBRID path (RAxML) is covered
-    # by the static fixture golden only.
-    "18s_otu": (["--public", "18s", "--method", "vsearch", "--stages", "qc,preprocess,analysis,databases"],
-                ["qc", "preprocess", "analysis", "taxonomy", "export"], "public_18s_otu"),
+    # Five OTUs since plan 2.2: the Derogenes and Bothriocephalus pairs, which cannot
+    # overlap, come back as the joined features JOTU1/JOTU2, so the tree (4 tips at least)
+    # and the HYBRID path (RAxML) are exercised again.
+    "18s_otu": (["--public", "18s", "--method", "vsearch", "--stages", "qc,preprocess,analysis,databases,phylo"],
+                ["qc", "preprocess", "analysis", "taxonomy", "export", "phylo"], "public_18s_otu"),
     "18s_asv": (["--public", "18s", "--method", "dada2", "--stages", "qc,preprocess,analysis,databases"],
                 ["qc", "preprocess", "analysis", "taxonomy", "export"], "public_18s_asv"),
     # FastTree only: RAxML-NG on the ~250 COI OTUs takes about five minutes, half the CI
-    # budget. The hybrid path (RAxML included) was exercised by 18s_otu until plan 2.1 (see
-    # above). This way the FAST mode is covered too.
+    # budget, and the hybrid path (RAxML included) is exercised by 18s_otu. This way the FAST
+    # mode is covered too.
     "coi_otu": (["--public", "coi", "--method", "vsearch", "--stages", "qc,preprocess,analysis,phylo", "--phylo-mode", "fasttree"],
                 ["qc", "preprocess", "analysis", "phylo"], "public_coi_otu"),
 }

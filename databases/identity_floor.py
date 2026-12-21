@@ -27,6 +27,7 @@ from pathlib import Path
 from typing import Dict, Iterable, List, Optional, Tuple
 
 from core.config import VSEARCH_PATH
+from core.utils import is_joined_feature
 
 DEFAULT_IDENTITY_FLOOR = {"species": 97.0, "genus": 95.0, "family": 90.0}
 
@@ -98,7 +99,8 @@ def run_identity_search(query_fasta: Path, db_fasta: Path, out_path: Path) -> Op
         "--maxrejects", str(SEARCH_MAX_REJECTS),
         "--strand", "both",
         "--userout", str(out_path),
-        "--userfields", "query+target+id",
+        # The aligned rows let a joined feature (plan 2.2) be scored on its read bases only.
+        "--userfields", "query+target+id+qrow+trow",
         "--threads", "1",
         "--quiet",
     ]
@@ -109,6 +111,23 @@ def run_identity_search(query_fasta: Path, db_fasta: Path, out_path: Path) -> Op
     if not out_path.exists():
         out_path.write_text("", encoding="utf-8")
     return out_path
+
+
+def read_base_identity(query_row: str, target_row: str) -> float:
+    """Identity over the columns where the query has a read base and the target a base.
+
+    A joined feature (JOTU/JASV, plan 2.2) is R1 + 10 N + R2: VSEARCH counts its N as
+    matches and the missing middle of the amplicon as one long gap, so its own identity
+    says nothing about how well the reads match. Here the spacer and every gap are left
+    out, which is the identity of the bases that were actually read.
+    """
+    compared = matches = 0
+    for q, t in zip(query_row.upper(), target_row.upper()):
+        if q in "-N" or t == "-":
+            continue
+        compared += 1
+        matches += q == t
+    return round(100.0 * matches / compared, 1) if compared else 0.0
 
 
 def read_hits(path: Optional[Path]) -> Dict[str, List[Tuple[Dict[str, str], float]]]:
@@ -125,7 +144,10 @@ def read_hits(path: Optional[Path]) -> Dict[str, List[Tuple[Dict[str, str], floa
                 identity = float(fields[2])
             except ValueError:
                 continue
-            hits[fields[0].split(";")[0].strip()].append((reference_taxonomy(fields[1]), identity))
+            feature = fields[0].split(";")[0].strip()
+            if is_joined_feature(feature) and len(fields) >= 5:
+                identity = read_base_identity(fields[3], fields[4])
+            hits[feature].append((reference_taxonomy(fields[1]), identity))
     return hits
 
 

@@ -1,3 +1,3 @@
 sample,reads,observed,chao1,shannon,simpson,pielou,hill_q0,hill_q1,hill_q2
-syn18s_blank_01,1935,1,1.0,0.0,0.0,0.0,1.0,1.0,1.0
-syn18s_spiked_02,1935,3,3.0,0.6433,0.3429,0.5856,3.0,1.903,1.522
+syn18s_blank_01,1948,1,1.0,0.0,0.0,0.0,1.0,1.0,1.0
+syn18s_spiked_02,1948,5,5.0,1.1099,0.5341,0.6896,5.0,3.034,2.146

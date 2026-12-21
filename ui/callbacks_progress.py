@@ -200,6 +200,15 @@ def _recorded_tool_versions(run_config):
     return versions
 
 
+def _unmerged_pair(merge_record: dict):
+    """Plan 2.2: the (forward, reverse) FASTQ of the pairs the merger left, if non-empty."""
+    files = (merge_record or {}).get("files") or {}
+    pair = tuple(Path(str(files.get(key) or "")) for key in ("unassembled_fwd", "unassembled_rev"))
+    if all(str(path) not in ("", ".") and path.is_file() and path.stat().st_size > 0 for path in pair):
+        return pair
+    return None
+
+
 def _recorded_references(run_config, requested_sources, db_paths, ncbi_local: bool) -> list:
     """Name, size, mtime and sha256 of each LOCAL reference this run will use.
 
@@ -627,6 +636,7 @@ def _run_pipeline_thread(run_config, run_config_data, progress_path):
             dropped_samples: list[str] = []
             if run_vsearch_branch:
                 filtered_fastas: dict[str, Path] = {}
+                unmerged_pairs: dict[str, tuple] = {}
                 for sample_record in next_samples:
                     sample_id = sample_record["internal_id"]
                     sample_mode = str(sample_record.get("mode") or "SE").upper()
@@ -636,6 +646,9 @@ def _run_pipeline_thread(run_config, run_config_data, progress_path):
                             assembled_value = sample_record.get("r1_path")
                         else:
                             assembled_value = (pear_record.get("files") or {}).get("assembled")
+                            unmerged = _unmerged_pair(pear_record)
+                            if unmerged:
+                                unmerged_pairs[sample_id] = unmerged
                     else:
                         assembled_value = sample_record.get("r1_path")
 
@@ -674,7 +687,12 @@ def _run_pipeline_thread(run_config, run_config_data, progress_path):
                     append_log(progress_path, entry)
 
                 if filtered_fastas:
-                    pool_res = run_vsearch_pool_and_cluster(filtered_fastas, run_config, run_config.output_dir / "analysis" / "pooled")
+                    pool_res = run_vsearch_pool_and_cluster(
+                        filtered_fastas,
+                        run_config,
+                        run_config.output_dir / "analysis" / "pooled",
+                        unmerged_pairs={key: value for key, value in unmerged_pairs.items() if key in filtered_fastas},
+                    )
                     analysis_outputs["vsearch_pool"] = serialize_step_output(pool_res)
                     if pool_res.success:
                         combined_fasta = pool_res.files["otus_fasta"]

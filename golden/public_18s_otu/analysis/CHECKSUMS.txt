@@ -1,1 +1,1 @@
-0f67c4c40cb3e55d5666e4bcc0d0260c  analysis/pooled/otus.fasta
+5a8e3e507490a18571a5f93ff7092bcf  analysis/pooled/otus.fasta
