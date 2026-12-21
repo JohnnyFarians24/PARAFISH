@@ -36,7 +36,7 @@ PUBLIC_REFS = ROOT / "tests" / "data" / "public" / "references"
 TAXDUMP = PUBLIC_REFS / "taxdump_mini"
 
 sys.path.insert(0, str(ROOT / "scripts"))
-from build_reference_package import parse_midori2_header  # noqa: E402
+from build_reference_package import clean_bold_sequence, parse_midori2_header  # noqa: E402
 
 HEADER = "id\tkingdom\tphylum\tclass\torder\tfamily\tgenus\tspecies\ttaxid\n"
 
@@ -164,6 +164,68 @@ class BuilderTests(unittest.TestCase):
         self.assertEqual([(row["id"], row["species"]) for row in rows], [("A1", "Gadus morhua"), ("A2", "")])  # placeholder dropped
         with gzip.open(package.sequences, "rt") as handle:
             self.assertEqual(handle.read().splitlines()[:2], [">A1", "ACGTACGT"])
+
+
+COI = "ACTTTATATTTTATTTTTGGTGCATGAGCAGGAATAGTGGGAACTGCCCTAAGCCTTCTCATTCGAGCAGAACTAAGCCAACCAGGAGCCCTTCTTGGAGACGACCAGATTTATAATGTAATTGTTACAGCCCATGCC"
+
+
+class BoldBuilderTests(unittest.TestCase):
+    def _run(self, *arguments):
+        return subprocess.run(
+            [sys.executable, str(ROOT / "scripts" / "build_reference_package.py"), "bold", "--version", "2026-10-06", "--marker", "COI", *arguments],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+
+    def test_sequences_are_cleaned_like_the_thesis_export(self):
+        self.assertEqual(clean_bold_sequence("nnacgu-ACGT" + "A" * 100 + "NN"), "ACGTACGT" + "A" * 100)
+        self.assertEqual(clean_bold_sequence("ACGT" * 10), "")  # under 100 bp
+        self.assertEqual(clean_bold_sequence("N" * 60 + "A" + "N" * 60 + "C"), "")  # mostly N
+
+    def test_open_nomenclature_is_not_a_species(self):
+        from core.utils import is_open_nomenclature
+
+        for name in ("Gadus sp.", "Gadus_cf._morhua", "Apicomplexa sp.", "Eimeria sp. BOLD:AAA1234", "Lepeophtheirus 1XYZ", "Gadus"):
+            self.assertTrue(is_open_nomenclature(name), name)
+        for name in ("Gadus morhua", "Hysterothylacium_reliquens", ""):
+            self.assertFalse(is_open_nomenclature(name), name)
+
+    def test_a_data_package_tsv_keeps_coi_of_the_chosen_taxa_once(self):
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp, True)
+        header = "processid\tkingdom\tphylum\tclass\torder\tfamily\tgenus\tspecies\tmarker_code\tnuc\n"
+        rows = [
+            "P1\tAnimalia\tChordata\tActinopterygii\tGadiformes\tGadidae\tGadus\tGadus morhua\tCOI-5P\t" + COI,
+            "P2\tAnimalia\tChordata\tActinopterygii\tGadiformes\tGadidae\tGadus\tGadus morhua\tCOI-5P\t" + COI,  # same: collapsed
+            "P3\tAnimalia\tChordata\tActinopterygii\tGadiformes\tGadidae\tGadus\tGadus sp.\tCOI-5P\t" + COI[::-1],
+            "P4\tAnimalia\tArthropoda\tInsecta\tDiptera\tCulicidae\tAedes\tAedes aegypti\tCOI-5P\t" + COI,  # other taxon
+            "P5\tAnimalia\tPlatyhelminthes\tTrematoda\t\tDerogenidae\tDerogenes\tDerogenes varicus\tCOI-3P\t" + COI,  # other marker
+            "P6\tAnimalia\tPlatyhelminthes\tTrematoda\t\tDerogenidae\tDerogenes\tDerogenes varicus\tCOI-5P\tACGT",  # too short
+        ]
+        (tmp / "BOLD_Public.tsv").write_text(header + "\n".join(rows) + "\n")
+        result = self._run("--tsv", str(tmp / "BOLD_Public.tsv"), "--taxon", "actinopterygii", "--taxon", "Platyhelminthes", "--out", str(tmp / "pkg"))
+        self.assertIn("2 sequences", result.stdout)
+        package = load_package(tmp / "pkg")
+        self.assertEqual((package.name, package.markers), ("BOLD-COI", ["COI"]))
+        self.assertIn("issue #68", package.licence)
+        with gzip.open(package.taxonomy, "rt") as handle:
+            rows = list(csv.DictReader(handle, delimiter="\t"))
+        self.assertEqual([(row["id"], row["family"], row["species"]) for row in rows], [("P1", "Gadidae", "Gadus morhua"), ("P3", "Gadidae", "")])
+
+    def test_the_boldcurator_export_of_the_thesis_server_reads(self):
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp, True)
+        (tmp / "bold_coi.fasta").write_text(f">ABC123-21 Gadus morhua\n{COI}\n>XYZ9-19 Aedes aegypti\n{COI[::-1]}\n")
+        (tmp / "bold_coi_taxonomy.tsv").write_text(
+            "id\tn_records\tkingdom\tphylum\tclass\torder\tfamily\tgenus\tspecies\tbins\n"
+            "ABC123-21\t4\tAnimalia\tChordata\tActinopterygii\tGadiformes\tGadidae\tGadus\tGadus morhua\tBOLD:AAA1\n"
+            "XYZ9-19\t1\tAnimalia\tArthropoda\tInsecta\tDiptera\tCulicidae\tAedes\tAedes aegypti\t\n"
+        )
+        result = self._run("--export", str(tmp / "bold_coi"), "--out", str(tmp / "pkg"))
+        self.assertIn("2 sequences", result.stdout)
+        with gzip.open(load_package(tmp / "pkg").sequences, "rt") as handle:
+            self.assertEqual(handle.read().splitlines()[0], ">ABC123-21")
 
 
 class SpineByTaxidTests(unittest.TestCase):
