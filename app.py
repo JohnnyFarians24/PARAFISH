@@ -132,6 +132,9 @@ def create_app() -> Any:
 	register_ordination(app, prefix="ord-phylo")
 	register_project_callbacks(app)
 	register_samples_callbacks(app)
+	from ui.host_import import register_callbacks as register_host_import_callbacks
+
+	register_host_import_callbacks(app)
 	register_setup_callbacks(app)
 	register_progress_callbacks(app)
 	register_results_callbacks(app)

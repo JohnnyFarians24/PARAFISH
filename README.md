@@ -63,7 +63,10 @@ once and rebuilt only when its checksum changes, and its best hit votes in the c
 like any alignment (by taxid on the NCBI spine). Build one with
 `scripts/build_reference_package.py` (`ncbi-blastdb`, `midori2`, `from-tsv`).
 
-**The host, declared.** Each sample can name its host species (Samples table). Features
+**The host, declared.** Each sample can name its host species (Samples table), one by
+one or from the lab's sample sheet (Excel/CSV), whose host codes are translated by a
+dictionary written once (`APTL = Trisopterus luscus`); a preview shows what will be filled
+and why before anything is written. Features
 whose consensus falls in the host's lineage, down to its class at least, or that match host
 sequences given in Setup (97% identity), are marked as host (`host_features.csv`) and left
 out of the composition and the ordination by default. When the most abundant feature of a

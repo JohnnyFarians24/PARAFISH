@@ -5,6 +5,7 @@ from __future__ import annotations
 from dash import dcc, html
 
 from ui.components.sample_table import render_sample_table
+from ui.host_import import host_card
 
 
 def layout():
@@ -36,6 +37,8 @@ def layout():
 			),
 			html.Div(id="samples-upload-status", className="chip-list"),
 			html.Div(id="samples-table", children=render_sample_table([], selectable=True)),
+			# Plan 1.6 / 5.2: the host of many samples at once, from the lab's sample sheet.
+			host_card(),
 		],
 		className="page-stack",
 	)
