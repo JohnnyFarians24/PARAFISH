@@ -9,8 +9,8 @@ Each sample may now declare its host species (sample table; the sample sheet of 
 will fill it in bulk). A feature is marked as host when
 
 * its consensus lineage falls within a declared host's NCBI lineage down to at least the
-  host's class (every rank both name agrees, and the consensus reaches class or deeper:
-  no parasite of a fish is a fish), or
+  host's class (every rank both name agrees down to family, and the consensus reaches
+  class or deeper: no parasite of a fish is a fish), or
 * it matches the host sequences the user supplied (global alignment, 97% identity by
   default).
 
@@ -18,6 +18,13 @@ will fill it in bulk). A feature is marked as host when
 ordination leave them out by default. ``host_check.csv`` gives, for each sample with a
 declared host, the feature with most reads and whether its consensus family is the
 declared host's family; a different family is a warning (the SAC samples of the thesis).
+
+Below family the names are not compared when the host's family is known. V4 rarely tells
+the genera of a fish family apart and the reference holds few of them: in the thesis
+survey every pouting (*Trisopterus luscus*) host OTU was named *Gadus morhua*, a cod of
+the same family, and a genus rule left the host unmarked in all its samples. A consensus
+of the host's family is the host or a confamilial prey that V4 cannot tell from it.
+Without a taxonomy only the binomial is known, so genus and species must agree.
 
 With no declared host and no host sequences nothing is written, and the old name list
 still decides in the interface.
@@ -42,6 +49,8 @@ CONSENSUS_COLUMN = {
 }
 # The consensus must reach this rank, inside the host's lineage, to be called host.
 HOST_MIN_RANK = "class_"
+# Deepest rank compared when the host's family is known; below it V4 overclassifies.
+HOST_DEEPEST_COMPARED = "family"
 DEFAULT_HOST_SEQUENCE_IDENTITY = 0.97
 
 HOST_FEATURE_COLUMNS = ["feature_id", "host", "reason", "consensus_taxon", "sequence_identity"]
@@ -100,14 +109,19 @@ def consensus_lineage(row: dict) -> Dict[str, str]:
 
 
 def falls_in_host(lineage: Dict[str, str], host: Dict[str, str]) -> bool:
-    """The consensus agrees with the host at every rank both name, compares at one rank at
-    least, and reaches the host's class or deeper."""
+    """The consensus agrees with the host at every rank both name down to the host's family
+    (all ranks when the family is unknown), compares at one rank at least, and reaches the
+    host's class or deeper."""
     if not lineage or not host:
         return False
     deepest = max(RANKS.index(rank) for rank in lineage)
     if deepest < RANKS.index(HOST_MIN_RANK):
         return False
     shared = [rank for rank in RANKS if rank in lineage and rank in host]
+    if host.get("family"):
+        upper = [rank for rank in shared if RANKS.index(rank) <= RANKS.index(HOST_DEEPEST_COMPARED)]
+        # A consensus with only genus and species still has to name the host's.
+        shared = upper or shared
     if not shared:
         return False
     return all(_key(lineage[rank]) == _key(host[rank]) for rank in shared)
