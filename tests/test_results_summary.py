@@ -371,11 +371,13 @@ class GoldenLayoutTests(unittest.TestCase):
             classified = species_classified_total(root)
             rows = {row["sample"]: row for row in sample_dashboard(root)}
 
-        # Plan 2.1 then 2.2: 3680 reads in the 3 merged OTUs (the single-read digenean OTU
-        # was a PEAR misassembly), plus 370 reads in the 2 joined features of the pairs
-        # that cannot overlap (Derogenes 183, Bothriocephalus 187), both named to species.
-        self.assertEqual(clustered, 4050)
-        self.assertEqual(classified, 3871)
+        # Plan 2.1 then 2.2: the merged OTUs, plus the 2 joined features of the pairs that
+        # cannot overlap, both named to species. Plan 2.3 (pairs merged before trimming,
+        # joined lengths by expected errors): 3811 reads in the 3 merged OTUs (host 3427,
+        # nematode 193, divergent copy 191, at the genus) and 389 joined (Derogenes 194,
+        # Bothriocephalus 195), against 3680 + 370 before.
+        self.assertEqual(clustered, 4200)
+        self.assertEqual(classified, 4009)
         self.assertEqual(rows["syn18s_blank_01"]["richness"], 1)
         self.assertEqual(rows["syn18s_spiked_02"]["richness"], 5)
 

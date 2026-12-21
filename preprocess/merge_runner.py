@@ -39,7 +39,7 @@ MERGERS = ("vsearch", "pear")
 # (Trimmomatic, then merge); "merge_first" merges the primer-trimmed pairs and leaves the
 # quality to the expected-error filter of the Analysis stage (--fastq_maxee).
 MERGE_ORDERS = ("trim_first", "merge_first")
-DEFAULT_MERGE_ORDER = "trim_first"
+DEFAULT_MERGE_ORDER = "merge_first"
 DEFAULT_MAX_DIFFS = 10  # VSEARCH's own default
 STATS_FILE = "merge_stats.json"
 

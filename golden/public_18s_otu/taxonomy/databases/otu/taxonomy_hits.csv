@@ -1,14 +1,20 @@
 feature_id,feature_type,reads,sample_pct,hit_rank,source,rank,taxon,species,genus,family,identity,coverage,confidence,reliability,subject,evalue,bitscore
-OTU1,OTU,3314,81.83,1,NCBI-SSU-MINI,species,Derogenes varicus,Derogenes varicus,Derogenes,Derogenidae,77.97,58.00,,low,AJ287511.1,6.05e-33,130
-OTU1,OTU,3314,81.83,2,SILVA,species,Gadus_morhua,Gadus_morhua,,,,,1.00,high,,,
-OTU1,OTU,3314,81.83,3,PR2,species,Gadus_morhua,Gadus_morhua,Gadus,,,,1.00,high,,,
-JOTU2,OTU,187,4.62,1,NCBI-SSU-MINI,species,Anonchocephalus chilensis,Anonchocephalus chilensis,Anonchocephalus,Triaenophoridae,89.38,58.00,,low,DQ925304.1,1.26e-79,285
-JOTU2,OTU,187,4.62,2,SILVA,species,Bothriocephalus_scorpii,Bothriocephalus_scorpii,,,,,1.00,high,,,
-JOTU2,OTU,187,4.62,3,PR2,species,Bothriocephalus_scorpii,Bothriocephalus_scorpii,Bothriocephalus,,,,1.00,high,,,
-OTU2,OTU,187,4.62,1,SILVA,species,Hysterothylacium_reliquens,Hysterothylacium_reliquens,,,,,0.90,moderate,,,
-OTU2,OTU,187,4.62,2,PR2,species,Hysterothylacium_reliquens,Hysterothylacium_reliquens,Hysterothylacium,,,,0.84,low,,,
-JOTU1,OTU,183,4.52,1,NCBI-SSU-MINI,species,Derogenes varicus,Derogenes varicus,Derogenes,Derogenidae,100.00,59.00,,moderate,AJ287511.1,9.20e-121,422
-JOTU1,OTU,183,4.52,2,SILVA,species,Derogenes_varicus,Derogenes_varicus,,,,,1.00,high,,,
-JOTU1,OTU,183,4.52,3,PR2,species,Derogenes_varicus,Derogenes_varicus,Derogenes,,,,1.00,high,,,
-OTU3,OTU,179,4.42,1,SILVA,order,Ascaridida,,,,,,1.00,high,,,
-OTU3,OTU,179,4.42,2,PR2,genus,Hysterothylacium,,Hysterothylacium,,,,1.00,high,,,
+OTU1,OTU,3427,81.60,1,NCBI-SSU-MINI,species,Derogenes varicus,Derogenes varicus,Derogenes,Derogenidae,77.97,58.00,,low,AJ287511.1,6.05e-33,130
+OTU1,OTU,3427,81.60,2,SILVA,species,Gadus_morhua,Gadus_morhua,,,,,1.00,high,,,
+OTU1,OTU,3427,81.60,3,PR2,species,Gadus_morhua,Gadus_morhua,Gadus,,,,1.00,high,,,
+JOTU2,OTU,195,4.64,1,NCBI-SSU-MINI,species,Anonchocephalus chilensis,Anonchocephalus chilensis,Anonchocephalus,Triaenophoridae,89.59,68.00,,low,DQ925304.1,1.35e-78,281
+JOTU2,OTU,195,4.64,2,NCBI-SSU-MINI,species,Abothrium gadi,Abothrium gadi,Abothrium,Triaenophoridae,87.95,68.00,,low,AJ228773.2,6.35e-72,259
+JOTU2,OTU,195,4.64,3,NCBI-SSU-MINI,species,Ptychobothrium belones,Ptychobothrium belones,Ptychobothrium,Bothriocephalidae,86.52,69.00,,low,DQ925317.1,4.94e-68,246
+JOTU2,OTU,195,4.64,4,NCBI-SSU-MINI,species,Bothriocestus claviceps,Bothriocestus claviceps,Bothriocestus,Bothriocephalidae,84.65,69.00,,low,AF267288.1,8.33e-61,222
+JOTU2,OTU,195,4.64,5,NCBI-SSU-MINI,species,Eubothrium salvelini,Eubothrium salvelini,Eubothrium,Triaenophoridae,82.96,68.00,,low,AF267291.1,5.05e-53,196
+JOTU2,OTU,195,4.64,6,SILVA,species,Bothriocephalus_scorpii,Bothriocephalus_scorpii,,,,,1.00,high,,,
+JOTU2,OTU,195,4.64,7,PR2,species,Bothriocephalus_scorpii,Bothriocephalus_scorpii,Bothriocephalus,,,,1.00,high,,,
+JOTU1,OTU,194,4.62,1,NCBI-SSU-MINI,species,Derogenes varicus,Derogenes varicus,Derogenes,Derogenidae,100.00,69.00,,moderate,AJ287511.1,4.60e-118,412
+JOTU1,OTU,194,4.62,2,NCBI-SSU-MINI,species,Hysterolecithoides guangdongensis,Hysterolecithoides guangdongensis,Hysterolecithoides,Lecithasteridae,80.61,50.00,,low,HM545901.1,8.69e-31,122
+JOTU1,OTU,194,4.62,3,NCBI-SSU-MINI,species,Otodistomum cestoides,Otodistomum cestoides,Otodistomum,Azygiidae,79.78,53.00,,low,AJ287553.1,3.12e-30,121
+JOTU1,OTU,194,4.62,4,SILVA,species,Derogenes_varicus,Derogenes_varicus,,,,,1.00,high,,,
+JOTU1,OTU,194,4.62,5,PR2,species,Derogenes_varicus,Derogenes_varicus,Derogenes,,,,1.00,high,,,
+OTU2,OTU,193,4.60,1,SILVA,species,Hysterothylacium_reliquens,Hysterothylacium_reliquens,,,,,0.90,moderate,,,
+OTU2,OTU,193,4.60,2,PR2,species,Hysterothylacium_reliquens,Hysterothylacium_reliquens,Hysterothylacium,,,,0.84,low,,,
+OTU3,OTU,191,4.55,1,SILVA,order,Ascaridida,,,,,,1.00,high,,,
+OTU3,OTU,191,4.55,2,PR2,genus,Hysterothylacium,,Hysterothylacium,,,,1.00,high,,,

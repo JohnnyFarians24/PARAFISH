@@ -54,10 +54,19 @@ SKIPPED_FILE = "trim_skipped.json"
 
 
 def quality_trim_skipped(sample: Sample, config: RunConfig) -> bool:
-    """Plan 2.3: paired reads merged first are not quality-trimmed before merging."""
+    """Plan 2.3: paired reads merged first are not quality-trimmed before merging.
+
+    Only on the OTU branch alone: DADA2 reads the same trimmed files and, without a
+    truncation length, its expected-error filter drops untrimmed tails (the public 18S ASV
+    run lost 3% of its reads), so a run with the ASV branch keeps the trimming.
+    """
     from preprocess.merge_runner import merge_order_of
 
-    return sample.mode == AnalysisMode.PE and merge_order_of(config) == "merge_first"
+    return (
+        sample.mode == AnalysisMode.PE
+        and merge_order_of(config) == "merge_first"
+        and str(getattr(config, "analysis_method", "vsearch") or "vsearch").lower() == "vsearch"
+    )
 
 
 def _skip_trimming(sample: Sample, config: RunConfig) -> StepOutput:
@@ -90,10 +99,25 @@ def _skip_trimming(sample: Sample, config: RunConfig) -> StepOutput:
     (output_dir / SKIPPED_FILE).write_text(json.dumps(record, indent=1), encoding="utf-8")
     if pairs == 0:
         return StepOutput(step_name="trimmomatic", success=False, files={}, error_message="No reads to merge.")
+    # Under Trimmomatic's own names, so every consumer (the DADA2 branch reads the folder
+    # by file pattern) finds the pairs where it always did.
+    prefix = _build_output_prefix(sample, output_dir)
+    files = {}
+    for key, source in (("r1_trimmed", Path(sample.paths.r1)), ("r2_trimmed", Path(sample.paths.r2))):
+        target = Path(f"{prefix}_{key[:2].upper()}_trimmed.fastq.gz" if str(source).endswith(".gz") else f"{prefix}_{key[:2].upper()}_trimmed.fastq")
+        if target.resolve() != source.resolve():
+            target.unlink(missing_ok=True)
+            try:
+                target.symlink_to(source.resolve())
+            except OSError:
+                import shutil
+
+                shutil.copyfile(source, target)
+        files[key] = target
     return StepOutput(
         step_name="trimmomatic",
         success=True,
-        files={"r1_trimmed": Path(sample.paths.r1), "r2_trimmed": Path(sample.paths.r2)},
+        files=files,
         log=output_dir / SKIPPED_FILE,
         metrics={"trimmed_reads": float(pairs), "quality_trim_skipped": 1.0},
     )

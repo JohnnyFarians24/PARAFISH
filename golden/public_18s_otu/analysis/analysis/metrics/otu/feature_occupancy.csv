@@ -1,6 +1,6 @@
 feature,n_samples_present,samples_present,total_reads,max_sample,max_sample_reads,is_shared,is_unique
-OTU1,2,syn18s_blank_01;syn18s_spiked_02,3314,syn18s_blank_01,1848,1,0
-OTU2,1,syn18s_spiked_02,187,syn18s_spiked_02,187,0,1
-JOTU2,1,syn18s_spiked_02,187,syn18s_spiked_02,187,0,1
-JOTU1,1,syn18s_spiked_02,183,syn18s_spiked_02,183,0,1
-OTU3,1,syn18s_spiked_02,179,syn18s_spiked_02,179,0,1
+OTU1,2,syn18s_blank_01;syn18s_spiked_02,3427,syn18s_blank_01,1911,1,0
+JOTU2,1,syn18s_spiked_02,195,syn18s_spiked_02,195,0,1
+JOTU1,1,syn18s_spiked_02,194,syn18s_spiked_02,194,0,1
+OTU2,1,syn18s_spiked_02,193,syn18s_spiked_02,193,0,1
+OTU3,1,syn18s_spiked_02,191,syn18s_spiked_02,191,0,1

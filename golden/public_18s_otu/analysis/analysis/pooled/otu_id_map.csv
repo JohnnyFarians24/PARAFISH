@@ -1,6 +1,6 @@
 otu_id,size,cluster_size,representative_read
-OTU1,3314,3314,SYN18S_BLANK:1:host;sample=syn18s_blank_01;size=3314
-OTU2,187,187,SYN18S_SPIKED:16:Hysterothylacium_reliquens;sample=syn18s_spiked_02;size=187
-OTU3,179,179,SYN18S_SPIKED:9:H_reliquens_divergent;sample=syn18s_spiked_02;size=179
-JOTU1,183,183,SYN18S_SPIKED:19:Derogenes_varicus;sample=syn18s_spiked_02;size=168
-JOTU2,187,187,SYN18S_SPIKED:52:Bothriocephalus_scorpii;sample=syn18s_spiked_02;size=155
+OTU1,3427,3427,SYN18S_BLANK:1:host;sample=syn18s_blank_01;size=3427
+OTU2,193,193,SYN18S_SPIKED:16:Hysterothylacium_reliquens;sample=syn18s_spiked_02;size=193
+OTU3,191,191,SYN18S_SPIKED:9:H_reliquens_divergent;sample=syn18s_spiked_02;size=191
+JOTU1,194,194,SYN18S_SPIKED:19:Derogenes_varicus;sample=syn18s_spiked_02;size=181
+JOTU2,195,195,SYN18S_SPIKED:52:Bothriocephalus_scorpii;sample=syn18s_spiked_02;size=170

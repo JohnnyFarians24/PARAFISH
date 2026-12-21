@@ -1,5 +1,62 @@
 # DEVLOG
 
+## 2026-12-21 — Plan 2.3 closed: joined lengths chosen by expected errors, and pairs merged first by default
+
+**The problem left open.** Merged before trimming, the unmerged pairs reached the joined
+path at full length; the 20th percentile of their lengths cut them at 228 + 229 bp and the
+expected-error filter (maxee 1 over the joined read) dropped a third of the digenean and
+cestode pairs of the positive control.
+
+**Strategies tried** (positive control 1%, on the unmerged pairs of a merge-first run;
+Derogenes / Bothriocephalus pairs kept, APTL64F spikes):
+- percentile of lengths (the rule then): 228 + 229 bp, 550 / 578, 0;
+- Trimmomatic-like window on the unmerged pairs, then the percentile: 28 + 21 bp, 924 / 927
+  (the percentile falls on the many poor host pairs: lengths too short to classify);
+- each half truncated at 0.5 expected errors, then the percentile: 31 + 28 bp, 922 / 929;
+- lengths maximising pairs x read bases: 210 + 180 bp, 749 / 758;
+- lengths keeping the most pairs under maxee among those with ≥250 read bases: 130 + 120
+  bp, 885 / 892 (trim first, same rule: 884 / 886; the old percentile: 888 / 891).
+
+**Rule kept** (`analysis/vsearch_runner.choose_join_lengths`, in the spirit of FIGARO,
+Weinstein et al. 2019): from a fixed-seed reservoir of 10,000 unmerged pairs, the
+cumulative expected errors of every read; among forward/reverse lengths giving at least
+250 read bases (or the old percentile's total, if smaller), those keeping ≥99% of the most
+pairs under the run's `--fastq_maxee`; of these the longest, and of equally long the most
+even split (a 58-bp half aligned badly and cost the public cestode its species). With
+perfect qualities it is the old percentile. `info["lengths_by_expected_errors"]` records it.
+
+**Positive control, full runs** (reads at 1% / 0.1% / 0.01%, APTL64F always 0):
+
+| | Derogenes | Bothriocephalus | H. reliquens | divergent copy |
+|---|---|---|---|---|
+| trim first | 894 / 89 / 10 | 893 / 88 / 9 | 828 / 76 / 6 | 798 / 85 / 9 |
+| merge first | 885 / 88 / 10 | 887 / 89 / 9 | 844 / 76 / 6 | 814 / 86 / 9 |
+
+All named as before (the three to species, the copy at the genus).
+
+**Survey, 141 samples, merged first** (against trimmed first): 13,894,096 pairs merged
+(12,259,503), 300,416 left unmerged (1,141,956); 11,449,246 reads in the table
+(11,260,789, +1.7%); 533 + 337 joined features (468 + 295); host 99.6% of the reads and
+host_check ok in 141 samples either way. Parasite groups hold or gain: nematodes 32,828
+reads (32,361), Myxozoa 3,152 (3,086), copepods 174 (168), Apicomplexa 65 (62),
+Platyhelminthes 13 reads in 6 features (11 in 4: *Grillotia erinaceus* in APTL274
+intestine, a trypanorhynch in APTL181 muscle, a trematode read in APTL83, and in APTL64
+muscle *Diclidophora denticulata* plus two more monogenean features). (This survey run
+used the first version of the length rule, without the 99% and the even split.)
+
+**Default.** `pear_params["order"]` is now `merge_first` when the run uses the OTU branch
+alone: FishATL_Cocktail2 +25% filtered reads (+15% in the amplicon's window), MiCOI +4%,
+18S survey +2%, and the positive control intact. A run with the ASV branch keeps the
+trimming: DADA2 reads the same files and, with no truncation length, its expected-error
+filter dropped 3% of the public 18S ASV reads untrimmed. Merged first, the pass-through
+pairs carry Trimmomatic's file names (symlinks) so every consumer finds them.
+
+**Golden re-frozen** (`scripts/refreeze.py`, all three public sets). public_18s_otu: 4,050
+→ 4,200 reads in 5 features (host 3,427, nematode 193, divergent copy 191, Derogenes 194,
+Bothriocephalus 195; species-level reads 3,871 → 4,009); public_coi_otu: 258 → 260 OTUs,
+3,463 → 3,615 reads; public_18s_asv unchanged. Read tracking: trimmed = input when merged
+first.
+
 ## 2026-12-21 — Plan 2.3: merge first is an option; on Guadiana, PEAR against VSEARCH (2.1) and the MD5s (0.5)
 
 **0.5.** The 38 MiCOI runs of PRJNA1334324 downloaded from ENA: all 76 FASTQ have the MD5
