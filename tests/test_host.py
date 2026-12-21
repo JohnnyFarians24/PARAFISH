@@ -33,6 +33,15 @@ TAXDUMP = Path(__file__).parent / "data" / "public" / "references" / "taxdump_mi
 
 # NCBI lineages of the thesis taxa (spine form: kingdom = domain).
 LINEAGES = {
+    "Trisopterus luscus": {
+        "kingdom": "Eukaryota",
+        "phylum": "Chordata",
+        "class_": "Actinopteri",
+        "order": "Gadiformes",
+        "family": "Gadidae",
+        "genus": "Trisopterus",
+        "species": "Trisopterus luscus",
+    },
     "Aphanopus carbo": {
         "kingdom": "Eukaryota",
         "phylum": "Chordata",
@@ -118,6 +127,25 @@ class LineageRuleTests(unittest.TestCase):
         self.assertFalse(falls_in_host(LINEAGES["Labrus bergylta"], host))
         self.assertFalse(falls_in_host({"kingdom": "Eukaryota", "phylum": "Chordata"}, host))  # above class
         self.assertFalse(falls_in_host({"kingdom": "Eukaryota"}, host))
+
+    def test_a_confamilial_name_is_the_host_when_the_family_is_known(self):
+        # Thesis survey: every pouting host OTU was named Gadus morhua by SILVA and PR2.
+        host = LINEAGES["Trisopterus luscus"]
+        cod = {
+            "kingdom": "Eukaryota",
+            "phylum": "Chordata",
+            "class_": "Actinopteri",
+            "order": "Gadiformes",
+            "family": "Gadidae",
+            "genus": "Gadus",
+            "species": "Gadus_morhua",
+        }
+        self.assertTrue(falls_in_host(cod, host))
+        # Another family of the same order is not.
+        self.assertFalse(falls_in_host(dict(cod, family="Merlucciidae", genus="Merluccius", species="Merluccius_merluccius"), host))
+        # Genus and species alone still have to be the host's.
+        self.assertFalse(falls_in_host({"genus": "Gadus", "species": "Gadus_morhua"}, host))
+        self.assertTrue(falls_in_host({"genus": "Trisopterus", "species": "Trisopterus_luscus"}, host))
 
     def test_without_a_taxonomy_the_binomial_still_decides_at_genus_and_species(self):
         host = host_lineage("Gadus morhua", None)
