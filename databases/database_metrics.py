@@ -593,6 +593,7 @@ def _host_tables(metrics_dir, consensus_csv, matrix_path, hosts, host_fasta, fea
         host_check,
         host_sequence_hits,
         mark_host_features,
+        read_source_taxa,
     )
 
     hosts = dict(hosts or {})
@@ -611,7 +612,8 @@ def _host_tables(metrics_dir, consensus_csv, matrix_path, hosts, host_fasta, fea
         hits = {}
         if host_fasta and features_fasta and Path(features_fasta).exists():
             hits = host_sequence_hits(features_fasta, host_fasta, threads=threads)
-        marked = mark_host_features(rows, hosts, spine, hits)
+        source_taxa = read_source_taxa(Path(consensus_csv).parent / "source_assignments.csv")
+        marked = mark_host_features(rows, hosts, spine, hits, source_taxa)
         written = {"host_features_csv": _write_csv(metrics_dir / "host_features.csv", HOST_FEATURE_COLUMNS, marked)}
         if hosts and matrix_path and Path(matrix_path).exists():
             checks = host_check(matrix_path, rows, hosts, {row["feature_id"] for row in marked}, spine)

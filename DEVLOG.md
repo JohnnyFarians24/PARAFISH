@@ -1,5 +1,27 @@
 # DEVLOG
 
+## 2026-12-21 — Host: the sources' own calls count, when no consensus column can hold them
+
+**Why.** In the 141 survey samples the host OTU (95.6% of reads) is 100% identical to
+FR874430, the teleost record plan 1.4 left without a species. SILVA then says only
+*Actinopterygii*, which NCBI ranks as a superclass, PR2 only the domain, and the consensus
+stops at *Chordata*. The host rule wanted class or deeper: OTU1 was not marked, and
+`host_check` wrote "no consensus family" for all 141 samples.
+
+**What.** `databases/host.py`: a feature whose consensus does not contradict the host is
+also marked when every source's call, as a taxon on the NCBI spine
+(`source_assignments.csv`, `spine_taxid`), lies on the host's own NCBI path and one of
+them below the host's phylum (reason `source taxa`). Chordata alone is not enough, and one
+source off the path (a flatworm call) is enough to say no. `host_check` calls a dominant
+feature marked this way `ok`.
+
+**Survey, re-checked.** 215 host features, 99.6% of the reads; `host_check` ok for 141 of
+141 samples. Plan 1.6 asked for a "family differs" warning on the SAC samples; it no
+longer appears, and that is the right outcome: the thesis warning came from the reference
+naming the black scabbardfish host *Labrus bergylta*, a name the identity floor (1.2) now
+refuses. The SAC host OTU is now a ray-finned fish, which is what the declared host is.
+The warning itself is still tested (`test_the_sac_case_warns_...`).
+
 ## 2026-12-21 — The thesis survey and positive control, re-run on the current code
 
 **Data.** The 141 18S tissue samples of the thesis (282 FASTQ, 14,313,323 pairs: the

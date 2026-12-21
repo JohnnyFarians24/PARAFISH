@@ -255,6 +255,35 @@ class MetricsAndViewsTests(unittest.TestCase):
             self.assertEqual([row["status"] for row in csv.DictReader(handle)], ["ok", "ok"])
         self.assertEqual(read_host_warnings(self.databases), [])
 
+    def test_a_host_named_only_by_its_sources_at_a_superclass_is_marked(self):
+        # Thesis survey, 141 samples: OTU1 is 100% FR874430, SILVA says Actinopterygii
+        # (NCBI superclass 7898), PR2 only Eukaryota, and the consensus stops at Chordata.
+        self.consensus.write_text(
+            CONSENSUS_HEADER + "OTU1,Eukaryota,Chordata,,,,,\n" + "OTU2,Eukaryota,Chordata,,,,,\n"
+            "OTU3,Eukaryota,Platyhelminthes,,,,,\n" + "OTU4,Eukaryota,,,,,,\n",
+            encoding="utf-8",
+        )
+        (self.databases / "source_assignments.csv").write_text(
+            "feature_id,source,rank,taxon,identity,coverage,confidence,reliability,spine_taxon,spine_rank,spine_taxid,spine_match\n"
+            "OTU1,SILVA,class,Actinopterygii,,,1.00,high,Actinopterygii,superclass,7898,exact\n"
+            "OTU1,PR2,kingdom,Eukaryota,,,1.00,high,Eukaryota,kingdom,2759,exact\n"
+            # Chordata alone is the host's phylum, not below it: not enough.
+            "OTU2,SILVA,phylum,Chordata,,,1.00,high,Chordata,phylum,7711,exact\n"
+            "OTU3,SILVA,phylum,Platyhelminthes,,,1.00,high,Platyhelminthes,phylum,6157,exact\n"
+            # One source off the host's path is enough to say no.
+            "OTU4,SILVA,class,Actinopterygii,,,1.00,high,Actinopterygii,superclass,7898,exact\n"
+            "OTU4,PR2,phylum,Platyhelminthes,,,1.00,high,Platyhelminthes,phylum,6157,exact\n",
+            encoding="utf-8",
+        )
+        written = build_database_metrics(
+            self.databases, self.consensus, self.matrix, hosts={"gm1": "Gadus morhua", "gm2": "Gadus morhua"}, taxdump_path=TAXDUMP
+        )
+        self.assertEqual(read_host_features(self.databases), {"OTU1"})
+        with Path(written["host_features_csv"]).open(encoding="utf-8") as handle:
+            self.assertEqual([row["reason"] for row in csv.DictReader(handle)], ["source taxa"])
+        with Path(written["host_check_csv"]).open(encoding="utf-8") as handle:
+            self.assertEqual([(row["dominant_feature"], row["status"]) for row in csv.DictReader(handle)], [("OTU1", "ok"), ("OTU1", "ok")])
+
     def test_views_leave_out_the_marked_host_not_every_vertebrate(self):
         from ui.callbacks_ordination import _host_features
         from ui.callbacks_results_summary import _composition_table
