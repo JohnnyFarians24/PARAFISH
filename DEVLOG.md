@@ -1,5 +1,40 @@
 # DEVLOG
 
+## 2026-12-21 — Hosts from the sample sheet (plan 1.6 / 5.2, brought forward)
+
+**Why.** Declaring the host per sample (1.6) meant typing it 131 times for the COI survey,
+while the lab's `Samples.xlsx` already has it, as codes (APTL, GBMM, SIMM, SAC).
+
+**What.** `core/sample_sheet.py` (pure functions) and a "Host species" card on the Samples
+page (`ui/host_import.py`):
+- reads `.xlsx`/`.xls` (every sheet) and `.csv`/`.tsv`/`.txt` (delimiter sniffed, UTF-8
+  with or without BOM, then Latin-1); finds the sample and host columns by header, in
+  English or Portuguese (`core/sample_sheet_headers.json`); numbers as text (64, not
+  64.0); non-breaking spaces removed; empty rows skipped;
+- matches rows to the loaded samples by exact name (marker tokens such as `_COI`, case,
+  spaces, `-`, `_`, `.` ignored), then by host code + fish number + tissue letter, with
+  gills G = B; a row that fits two samples is "ambiguous", rows giving one sample two
+  hosts are a "conflict", and neither is applied;
+- turns codes into species with a dictionary written once (`APTL = Trisopterus luscus`,
+  kept in the browser; codes found in the sheet and not defined are added as lines to
+  fill); several host columns are tried in order (Host, then Host.1);
+- with the NCBI taxdump configured, a species must exist there, and the closest name of
+  the same genus is suggested ("Merluccius merlucius ... did you mean Merluccius
+  merluccius?");
+- controls (blank, negative, mock, NTC...) get no host; a host typed before is kept unless
+  "Replace hosts already typed" is on;
+- shows a preview with a status per sample before anything is written, and applies only
+  what it marks "fill" or "replace". "Apply to selected" sets one species (or code) on the
+  ticked samples.
+
+**On the survey's own sheet** (262 rows over 5 sheets, 131 COI samples): all 131 matched,
+including `154G` -> APTL154B, `G21B` -> GBMM21B, `I11B` -> SIMM11B, `SAC-9P` -> SAC9P. 15 tests
+cover each failure mode.
+
+**Seen on the way (not fixed here).** With about 60 or more samples loaded, the Samples
+page takes 15 to 45 s before its upload zones appear: the async Upload components render
+only once the sample table's callbacks settle. Worth a look with the UI tasks.
+
 ## 2026-12-19 — Plan task 2.2: a path for pairs that do not overlap
 
 **OTU branch** (`analysis/vsearch_runner.py`, `run_joined_path`). The pairs the merger left
