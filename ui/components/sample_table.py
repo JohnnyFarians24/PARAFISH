@@ -100,7 +100,7 @@ def render_sample_table(samples: list[dict] | None, selectable: bool = False, ru
 						value=sample.get("host") or "",
 						placeholder="e.g. Gadus morhua",
 						debounce=True,
-						style={"width": "140px"},
+						style={"width": "190px"},
 					),
 					title="Host species of the sample: its features are marked as host and left out of the parasite reports",
 				)

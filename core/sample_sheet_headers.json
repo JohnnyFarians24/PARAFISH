@@ -1,0 +1,5 @@
+{
+  "_comment": "Column names a sample sheet may use (lower case), read by core/sample_sheet.py. Input vocabulary, in the languages the labs write in; not text shown to users.",
+  "sample": ["sample", "amostra", "sample name", "sample_name", "sampleid", "sample id", "sample_id", "nome", "name", "id"],
+  "host": ["host", "hospedeiro", "host species", "host_species", "peixe", "fish", "species", "espécie", "especie"]
+}
