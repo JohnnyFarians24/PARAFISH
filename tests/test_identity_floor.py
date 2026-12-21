@@ -143,6 +143,24 @@ class RealSearchTests(unittest.TestCase):
         hits = read_hits(run_identity_search(query, db, temp / "hits.tsv"))
         self.assertAlmostEqual(best_identity(hits["OTU3"], "species", "Hysterothylacium_reliquens"), 95.0, delta=0.1)
 
+    def test_a_joined_feature_is_found_and_scored_on_its_read_bases(self):
+        # Positive control of the thesis survey: the digenean JOTU (R1 + 10 N + R2, with the
+        # middle of a 452 bp insert unread) got no hit at all under the default identity.
+        require_tools("vsearch")
+        rng = random.Random(2)
+        reference = "".join(rng.choice("ACGT") for _ in range(452))
+        joined = reference[:119] + "N" * 10 + reference[-119:]
+        temp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, temp, True)
+        db = temp / "ref.fasta"
+        db.write_text(f">AJ287511;tax=d:Eukaryota,g:Derogenes,s:Derogenes_varicus;\n{reference}\n", encoding="utf-8")
+        query = temp / "q.fasta"
+        query.write_text(f">JOTU1;size=888\n{joined}\n>OTU1;size=5\n{reference}\n", encoding="utf-8")
+        hits = read_hits(run_identity_search(query, db, temp / "hits.tsv"))
+        self.assertEqual(best_identity(hits["JOTU1"], "species", "Derogenes_varicus"), 100.0)
+        self.assertEqual(best_identity(hits["OTU1"], "species", "Derogenes_varicus"), 100.0)
+        self.assertEqual(sorted(p.name for p in temp.iterdir()), ["hits.tsv", "q.fasta", "ref.fasta"])
+
 
 if __name__ == "__main__":
     unittest.main()

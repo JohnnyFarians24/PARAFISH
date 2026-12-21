@@ -1,5 +1,63 @@
 # DEVLOG
 
+## 2026-12-21 — The thesis survey and positive control, re-run on the current code
+
+**Data.** The 141 18S tissue samples of the thesis (282 FASTQ, 14,313,323 pairs: the
+same inputs as the October run `blind_18s`, checked against its cutadapt counts), hosts
+read from the lab's `Samples.xlsx` through `core/sample_sheet.py` (141/141 matched), SILVA
+138.2 + PR2 5.1.1 with the rank file and the full NCBI taxdump, VSEARCH OTUs, min unique
+size 1, 2 threads: 68 min. The in silico positive control was rebuilt with the thesis
+method (amplicons of U94376, AJ287511 and AJ228776 cut from SILVA, tag and primer of a
+real APTL64B read in front, its qualities and errors drawn from them; 1%, 0.1% and 0.01%
+of APTL64B's 101,190 pairs per taxon, with a 5% divergent copy of the nematode), each level
+run with the unspiked APTL64F.
+
+**Positive control (thesis Table 17 → now).** All four spikes are found at every level and
+none in APTL64F. *H. reliquens*: 828/1012, 76/101, 6/10 reads, named to species. The
+divergent copy: its own OTU, kept at the genus (the thesis named it *H. reliquens*; plan
+1.2 met on real reads). *Derogenes varicus*: 888/1012, 89/101, 10/10 reads, and
+*Bothriocephalus scorpii*: 891/1012, 87/101, 9/10, both as joined features named to
+species (PEAR had merged 1 and 0 pairs; plan 2.2 met on real reads).
+
+**Survey.** Trimming as before (13,401,459 pairs, 94.4%); VSEARCH merges 12,259,503
+(91.5% of the trimmed; PEAR 12,289,370, 91.7%); 11,260,789 reads in the table (79.3%, thesis 79.9%);
+468 OTUs and 295 joined features (1,088 reads). New: a trypanorhynch cestode, *Grillotia
+erinaceus* (JOTU22, 4 reads, intestine of APTL274, both sources), another trypanorhynch in
+APTL181 muscle (4 reads), a trematode read in APTL83 intestine, and the monogenean
+*Diclidophora denticulata* (2 reads, APTL64 muscle, 98.2%). Plan 1.2: the names under 97%
+are gone (*Terranova caballeroi* at 94.2% and 95.8% now order and genus, *Parvicapsula
+unicornis* at 96.2%, 91.9% and 87.1% now genus or order); those above stay (*Kudoa
+thyrsites* 99.7%, *Sphaeromyxa longa* 98.6%). Plan 1.4: no consensus species is an
+environmental name.
+
+**Two bugs the run found, fixed here.**
+- Joined features never had an identity. Their unread middle is one long internal gap,
+  so under VSEARCH's default identity every JOTU fell under the search's 70% and the floor
+  moved each SINTAX call up to the order. `run_identity_search` now searches them apart with
+  `--iddef 0` (matches over the query's length) and `read_hits` scores them on read bases
+  as before. Positive control: Derogenes and Bothriocephalus go from order to species; the
+  survey's JOTUs at genus or species from 1 to 32. The public golden set does not move: its
+  synthetic pairs overlap the whole insert, so there is no unread middle.
+- The host's congeners. SILVA and PR2 have no pouting, so a pouting host OTU is named
+  *Gadus morhua*, and the lineage rule, comparing the genus too, left it unmarked (seen on
+  4 APTL samples run alone). With the host's family known, names below family are no
+  longer compared.
+
+**Open, not fixed here.**
+- On the pooled 141 samples the host OTU (95.6% of reads) is only *Chordata*: it is 100%
+  identical to FR874430, which plan 1.4 rightly left without a species, so SILVA stops at
+  *Actinopterygii*; NCBI ranks that as a superclass, which no consensus column holds, and
+  PR2 has only the domain for that record. The host rule (class or deeper) then marks 28
+  minor host features but not OTU1, and `host_check` writes "no consensus family" for all
+  141 samples, so the SAC warning of plan 1.6 cannot appear. Next: let the host rule and
+  `host_check` use the spine taxon of each source (Actinopterygii lies on the host's path).
+- "Vertebrata" fills the phylum column of 15 features: SILVA's rank file calls it a
+  phylum and the spine finds it ambiguous (a red-alga genus has the same name).
+- The joined path cuts every pair at the 20th percentile of the unmerged reads; on this
+  run that is about 119 bp a side, because most unmerged pairs are short, poor host reads.
+- The RAM preflight said the safe limit was about 55 samples; 141 ran in 7.6 GB.
+- Placeholder species ("Apicomplexa sp.", "Colpoda sp.") still reach the consensus.
+
 ## 2026-12-21 — Hosts from the sample sheet (plan 1.6 / 5.2, brought forward)
 
 **Why.** Declaring the host per sample (1.6) meant typing it 131 times for the COI survey,

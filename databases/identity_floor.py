@@ -83,13 +83,60 @@ def reference_taxonomy(label: str) -> Dict[str, str]:
     return ranks
 
 
+def _split_joined(query_fasta: Path, out_dir: Path) -> Tuple[Optional[Path], Optional[Path]]:
+    """``(continuous, joined)`` FASTA files of the queries; ``None`` for an empty part."""
+    parts: Dict[bool, List[str]] = {False: [], True: []}
+    current = False
+    with Path(query_fasta).open(encoding="utf-8", errors="replace") as handle:
+        for line in handle:
+            if line.startswith(">"):
+                current = is_joined_feature(line[1:].split(";")[0].split()[0])
+            parts[current].append(line)
+    written: List[Optional[Path]] = []
+    for joined in (False, True):
+        if not parts[joined]:
+            written.append(None)
+            continue
+        path = out_dir / f".{Path(query_fasta).stem}.{'joined' if joined else 'continuous'}.fasta"
+        path.write_text("".join(parts[joined]), encoding="utf-8")
+        written.append(path)
+    return written[0], written[1]
+
+
 def run_identity_search(query_fasta: Path, db_fasta: Path, out_path: Path) -> Optional[Path]:
     """Global alignment of every query against the reference. ``None`` if VSEARCH failed.
 
     One thread: with several, VSEARCH can return a different set of tied hits from run to
     run, and the decision must not depend on that.
+
+    Joined features (plan 2.2) are searched apart with ``--iddef 0``: their missing middle
+    is one long internal gap, which under VSEARCH's default identity keeps every one of them
+    below the search's 70% and left the 141 survey samples and the positive control with
+    no identity for any JOTU. ``--iddef 0`` divides the matches by the shorter sequence,
+    the query; ``read_hits`` then scores the hit on the read bases alone.
     """
     out_path.parent.mkdir(parents=True, exist_ok=True)
+    continuous, joined = _split_joined(Path(query_fasta), out_path.parent)
+    outputs = []
+    try:
+        for part, extra in ((continuous, []), (joined, ["--iddef", "0"])):
+            if part is None:
+                continue
+            part_out = part.with_suffix(".tsv")
+            if _search(part, db_fasta, part_out, extra) is None:
+                return None
+            outputs.append(part_out)
+        with out_path.open("w", encoding="utf-8") as handle:
+            for part_out in outputs:
+                handle.write(part_out.read_text(encoding="utf-8", errors="replace"))
+        return out_path
+    finally:
+        for path in (continuous, joined, *outputs):
+            if path is not None:
+                path.unlink(missing_ok=True)
+
+
+def _search(query_fasta: Path, db_fasta: Path, out_path: Path, extra: List[str]) -> Optional[Path]:
     command = [
         VSEARCH_PATH,
         "--usearch_global", str(query_fasta),
@@ -103,6 +150,7 @@ def run_identity_search(query_fasta: Path, db_fasta: Path, out_path: Path) -> Op
         "--userfields", "query+target+id+qrow+trow",
         "--threads", "1",
         "--quiet",
+        *extra,
     ]
     try:
         subprocess.run(command, capture_output=True, text=True, check=True)
