@@ -21,7 +21,7 @@ from analysis.feature_set_comparison import build_feature_set_comparison
 from analysis.vsearch_runner import run_vsearch_filter_sample, run_vsearch_pool_and_cluster
 from core.config import MIN_UNIQUE_SIZE, NCBI_USE_LOCAL_DB, get_db_paths
 from core.preflight import preflight_notes
-from core.progress_writer import append_log, read_progress, write_progress
+from core.progress_writer import append_log, read_progress, start_heartbeat, write_progress, write_progress_state
 from core.storage import _apply_cleanup_post_run
 from databases.bold_db import BOLDConfig
 from databases.database_metrics import build_database_metrics
@@ -356,7 +356,10 @@ def _run_pipeline_thread(run_config, run_config_data, progress_path):
         "log_lines": [],
     }
     progress_path.parent.mkdir(parents=True, exist_ok=True)
-    progress_path.write_text(json.dumps(progress_state), encoding="utf-8")
+    write_progress_state(progress_path, progress_state)
+    # Plan 3.1: whoever runs this (the app, the worker, the command line), the run says it
+    # is alive, so no other process takes it for an abandoned one.
+    heartbeat = start_heartbeat(progress_path)
 
     qc_record = {"signature": run_config.run_id, "status": "skipped", "updated_at": utc_now_iso(), "outputs": {}}
     preprocess_record = {"signature": run_config.run_id, "status": "skipped", "updated_at": utc_now_iso(), "outputs": {}, "next_samples": []}
@@ -1245,6 +1248,7 @@ def _run_pipeline_thread(run_config, run_config_data, progress_path):
         )
         write_progress(progress_path, progress_state)
     finally:
+        heartbeat.set()
         try:
             with _progress_lock:
                 _pipeline_threads.pop(run_config.run_id, None)
@@ -1309,10 +1313,44 @@ def register_callbacks(app: Any) -> None:
             raise PreventUpdate
         run_config = run_config_from_store(project_data, samples_data, run_config_data)
         run_config.samples = _selected_samples(run_config.samples)
+        from core import run_queue
+
+        if run_queue.run_mode() == "queue":
+            # Plan 3.1: the interface only asks; the worker runs it in a process of its own.
+            request = {
+                "run_id": run_config.run_id,
+                "project_data": project_data,
+                "samples_data": samples_data,
+                "run_config_data": {**(run_config_data or {}), "run_id": run_config.run_id, "output_dir": str(run_config.output_dir)},
+            }
+            existing = run_queue.get(run_config.run_id)
+            if existing and existing["state"] in (run_queue.QUEUED, run_queue.RUNNING):
+                return False, f"Already {existing['state']}", False
+            run_queue.submit(run_config.run_id, run_config.output_dir, request)
+            place = run_queue.position(run_config.run_id)
+            return False, f"Queued (position {place})" if place else "Queued", False
         started = _launch_pipeline_run(run_config, run_config_data)
         # Disable the button the instant a run is live, so a second click or tab cannot
         # even attempt a launch; the backend guard is the real lock, this is the UI half.
         return False, "Running..." if started else "Already running...", _any_pipeline_running()
+
+    @app.callback(
+        Output("progress-queue-note", "children"),
+        Input("btn-cancel-progress", "n_clicks"),
+        State("store-run-config", "data"),
+        prevent_initial_call=True,
+    )
+    def _cancel_run(n_clicks, run_config_data):
+        from core import run_queue
+
+        if not n_clicks:
+            raise PreventUpdate
+        run_id = (run_config_data or {}).get("run_id")
+        if run_queue.run_mode() != "queue":
+            return "Runs started in this window cannot be stopped from the page. On a server, run PARAFISH with the worker (PARAFISH_RUN_MODE=queue)."
+        if not run_id or not run_queue.request_cancel(run_id):
+            return "There is no queued or running run to cancel."
+        return "Cancelling: the run and the programs it started are being stopped."
 
     @app.callback(
         Output("progress-stage-rows", "children"),
@@ -1375,6 +1413,13 @@ def register_callbacks(app: Any) -> None:
         stage_rows = [html.Div(_stage_entry(name, status)) for name, status in stages.items()]
         log_block = html.Pre("\n".join(f"[{line.get('ts')}] {line.get('level')}: {line.get('msg')}" for line in log_lines))
         overall_text = f"Overall: {overall}" if done else "Running..."
+        if not done and overall == "queued":
+            from core import run_queue
+
+            place = run_queue.position(run_id)
+            overall_text = f"Queued (position {place})" if place else "Queued"
+        if state.get("interrupted"):
+            overall_text = "Overall: interrupted"
 
         # The stage pages (QC, Preprocess, Analysis, Databases, Phylo) fill in only once
         # the WHOLE run has finished — not one at a time as each stage completes. During
@@ -1400,6 +1445,9 @@ def register_callbacks(app: Any) -> None:
         # thread ends — including an OOM kill, which never writes `done` and would
         # otherwise leave the button dead forever if it keyed on progress.json.
         start_disabled = _any_pipeline_running()
+        if state.get("interrupted"):
+            # Nothing more will be written: stop polling.
+            return stage_rows, log_block, overall_text, True, start_disabled, no_update, no_update, no_update, no_update, no_update
 
         if not done:
             return stage_rows, log_block, overall_text, False, start_disabled, no_update, no_update, no_update, no_update, no_update

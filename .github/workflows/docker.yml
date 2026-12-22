@@ -21,6 +21,10 @@ on:
       - "docker/env-manifest.txt"
       - ".dockerignore"
       - ".github/workflows/docker.yml"
+      - "docker-compose.yml"
+      - "core/worker.py"
+      - "core/run_queue.py"
+      - "core/run_job.py"
     tags: ["v*"]
   schedule:
     - cron: "17 5 * * 1"
@@ -112,6 +116,25 @@ jobs:
           docker logs pf > ci_logs/05_app.log 2>&1 || true
           if [ "$ok" = 1 ]; then echo "APP OK: HTTP 200 on port 8050" | tee -a ci_logs/05_app.log; else echo "APP FAILED to answer" | tee -a ci_logs/05_app.log; exit 1; fi
           docker rm -f pf
+
+      # Plan 3.1: the interface and the worker as two services. A run is queued, the
+      # interface is restarted while it runs, and the run must still finish.
+      - name: Interface and worker as two services; a run survives an interface restart
+        run: |
+          set -o pipefail
+          docker tag parafish:ci parafish:latest
+          cp .env.example .env
+          mkdir -p data/runs data/config data/reads data/dbs/silva data/dbs/pr2 data/dbs/bold_db data/dbs/blast_db data/dbs/taxdump data/dbs/packages
+          chmod -R 777 data
+          docker compose up -d --no-build 2>&1 | tee ci_logs/06_compose.log
+          for i in $(seq 1 36); do curl -sf -o /dev/null http://localhost:8050/ && break; sleep 5; done
+          docker compose exec -T parafish python scripts/queue_smoke.py submit /data/runs/ci/queued_run 2>&1 | tee -a ci_logs/06_compose.log
+          sleep 8
+          docker compose restart parafish 2>&1 | tee -a ci_logs/06_compose.log
+          docker compose exec -T worker python scripts/queue_smoke.py wait /data/runs/ci/queued_run 2>&1 | tee -a ci_logs/06_compose.log
+          docker compose logs worker > ci_logs/06_worker.log 2>&1 || true
+          grep -q "PARAFISH worker" ci_logs/06_worker.log
+          docker compose down
 
       - name: Upload logs
         if: always()

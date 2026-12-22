@@ -20,6 +20,10 @@ def layout():
                 className="badge badge-blue",
             ),
             html.Button("Start Pipeline", id="btn-start-progress", className="btn-run"),
+            # Plan 3.1: with a worker (PARAFISH_RUN_MODE=queue), a run can be stopped, and
+            # several can be queued and run side by side.
+            html.Button("Cancel run", id="btn-cancel-progress", className="btn-parafish btn-secondary", style={"marginLeft": "8px"}),
+            html.Div(id="progress-queue-note", className="mini-note"),
             html.Div(id="progress-stage-rows"),
             html.Div(id="progress-logs", className="monospace"),
         ],

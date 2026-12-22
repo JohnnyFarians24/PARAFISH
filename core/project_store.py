@@ -9,6 +9,8 @@ reopened from any session, with their uploaded samples restored.
 
 from __future__ import annotations
 
+import os
+
 import json
 import shutil
 from datetime import datetime, timezone
@@ -17,9 +19,16 @@ from typing import Optional
 
 
 def _projects_root() -> Path:
-    root = Path("projects")
+    # Plan 3.1: on a server the interface and the worker are two containers; projects (and
+    # the custom references uploaded into them) must be one folder both see and that
+    # survives a rebuild: PARAFISH_PROJECTS_DIR (docker-compose sets it under the runs).
+    root = Path(os.environ.get("PARAFISH_PROJECTS_DIR") or "projects")
     root.mkdir(parents=True, exist_ok=True)
     return root
+
+
+def projects_root() -> Path:
+    return _projects_root().resolve()
 
 
 def _now() -> str:
