@@ -70,10 +70,15 @@ class ReadingTests(unittest.TestCase):
         data = "sample\thost\tnota\nSAC1V\tSAC\tpeixe-espada\xe7\n".encode("latin-1")
         self.assertEqual(sheet.read_sample_sheet(data, "s.tsv").rows[0].hosts, ["SAC"])
 
-    def test_a_sheet_without_a_host_column_is_reported(self):
-        reading = sheet.read_sample_sheet(b"sample,site\nA1,Porto\n", "s.csv")
+    def test_a_sheet_with_only_a_sample_column_is_reported(self):
+        reading = sheet.read_sample_sheet(b"sample,r1\nA1,A1_R1.fastq.gz\n", "s.csv")
         self.assertEqual(reading.rows, [])
-        self.assertTrue(any("no host column" in note for note in reading.notes))
+        self.assertTrue(any("only a sample column" in note for note in reading.notes))
+
+    def test_a_sheet_without_a_host_column_still_gives_the_other_fields(self):
+        reading = sheet.read_sample_sheet(b"sample,site\nA1,Porto\n", "s.csv")
+        self.assertEqual(reading.rows[0].fields, {"site": "Porto"})
+        self.assertEqual(reading.rows[0].hosts, [])
 
 
 class DictionaryTests(unittest.TestCase):

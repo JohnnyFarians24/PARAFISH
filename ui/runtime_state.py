@@ -196,6 +196,7 @@ def sample_record_to_sample(record: dict) -> Sample:
 		selected=bool(record.get("selected", True)),
 		is_control=bool(record.get("is_control", False)),
 		sample_type=record.get("sample_type") or "",
+		metadata={str(key): str(value) for key, value in (record.get("metadata") or {}).items() if value not in (None, "")},
 		group=str(group).strip() or None if group else None,
 		host=" ".join(str(host).split()) or None if host else None,
 	)
@@ -408,6 +409,7 @@ def build_sample_store_entry(sample: Sample, r1_path: Path, r2_path: Optional[Pa
 		"selected": sample.selected,
 		"is_control": sample.is_control,
 		"sample_type": sample.sample_type,
+		"metadata": dict(sample.metadata),
 		"group": sample.group,
 		"host": sample.host,
 	}
