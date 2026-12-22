@@ -786,6 +786,26 @@ def build_database_metrics(
     if detections:
         written["detections_csv"] = _write_csv(metrics_dir / "detections.csv", DETECTION_COLUMNS, detections)
 
+    # Plan 5.3: what the run knew of each sample, and the table by group and by fish.
+    from databases.parasite_report import write_report, write_sample_info
+
+    matrix_samples = load_matrix(matrix_path)[1] if matrix_path and Path(matrix_path).exists() else []
+    info_path = write_sample_info(
+        metrics_dir / "sample_info.csv", hosts=hosts, sample_types=types, metadata=sample_metadata, groups=groups, samples=matrix_samples
+    )
+    if info_path:
+        written["sample_info_csv"] = info_path
+        if detections:
+            written.update(
+                write_report(
+                    metrics_dir,
+                    consensus_csv,
+                    written["detections_csv"],
+                    info_path,
+                    written.get("host_features_csv"),
+                )
+            )
+
     prevalence = taxon_prevalence(matrix_path, consensus_csv, rank=rank, exclude_samples=control_samples)
     if prevalence:
         written["taxon_prevalence_csv"] = _write_csv(
@@ -849,6 +869,8 @@ def database_metrics_paths(databases_dir, feature_set: str = "otu") -> dict[str,
         "contaminants_csv": "contaminants.csv",
         "taxon_prevalence_csv": "taxon_prevalence.csv",
         "permanova_csv": "permanova.csv",
+        "host_features_csv": "host_features.csv",
+        "sample_info_csv": "sample_info.csv",
     }
     # Runs predating feature sets wrote straight into databases/metrics/.
     for metrics_dir in (Path(databases_dir) / feature_set / "metrics", Path(databases_dir) / "metrics"):

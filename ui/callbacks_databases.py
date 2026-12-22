@@ -316,8 +316,132 @@ def _taxonomy_file(db_outputs: dict, run_output_dir, key: str, fallback: str) ->
     return None
 
 
+def _report_inputs(paths: dict) -> dict | None:
+    """Plan 5.3: the files the report by fish is built from, beside the detections."""
+    if "detections_csv" not in paths:
+        return None
+    metrics_dir = Path(paths["detections_csv"]).parent
+    return {
+        "consensus_csv": str(metrics_dir.parent / "taxonomy_consensus.csv"),
+        "detections_csv": paths["detections_csv"],
+        "sample_info_csv": paths.get("sample_info_csv") or str(metrics_dir / "sample_info.csv"),
+        "host_features_csv": paths.get("host_features_csv") or str(metrics_dir / "host_features.csv"),
+        "set_dir": str(metrics_dir.parent),
+    }
+
+
+def _build_report(paths: dict, rank: str, column: str):
+    from databases.parasite_report import best_matches, parasite_report
+
+    inputs = _report_inputs(paths)
+    if not inputs:
+        return None
+    return parasite_report(
+        inputs["consensus_csv"],
+        inputs["detections_csv"],
+        inputs["sample_info_csv"],
+        inputs["host_features_csv"],
+        rank=rank or "family",
+        column=column or "host",
+        matches=best_matches(inputs["set_dir"]),
+    )
+
+
 def register_callbacks(app: Any) -> None:
     """Register database callbacks in the Dash application."""
+
+    @app.callback(
+        Output("report-column", "options"),
+        Input("store-databases-outputs", "data"),
+        State("store-run-config", "data"),
+        State("store-project", "data"),
+    )
+    def _report_columns(db_out, run_config_data, project_data):
+        import csv
+
+        inputs = _report_inputs(_database_metric_paths(db_out, run_config_data, project_data)) or {}
+        names = ["host"]
+        info = Path(inputs.get("sample_info_csv") or "")
+        if info.is_file():
+            with info.open(newline="", encoding="utf-8") as handle:
+                header = next(csv.reader(handle), [])
+                rows = list(csv.reader(handle))
+            for index, name in enumerate(header):
+                if name in ("sample_id", "host", "sample_type") or not any(index < len(row) and row[index] for row in rows):
+                    continue
+                names.append(name)
+        return [{"label": name, "value": name} for name in names]
+
+    @app.callback(
+        Output("databases-report", "children"),
+        Input("store-databases-outputs", "data"),
+        Input("report-rank", "value"),
+        Input("report-column", "value"),
+        State("store-run-config", "data"),
+        State("store-project", "data"),
+    )
+    def _render_report(db_out, rank, column, run_config_data, project_data):
+        from databases.parasite_report import flat_group_rows
+
+        try:
+            report = _build_report(_database_metric_paths(db_out, run_config_data, project_data), rank, column)
+        except Exception as exc:
+            return html.Div(f"Could not build the table: {exc}", className="empty-state-sub")
+        if not report or not report["groups"]:
+            return html.Div("No detections outside the host and the controls yet.", className="empty-state-sub")
+        header, rows = flat_group_rows(report)
+        note = []
+        if report["fish_without_individual"]:
+            note.append(
+                html.Div(
+                    f"{report['fish_without_individual']} sample(s) have no individual in the sample sheet and count as a fish each.",
+                    className="mini-note",
+                )
+            )
+        return html.Div(
+            [
+                *note,
+                data_table(
+                    data=rows,
+                    columns=[{"name": name, "id": name} for name in header],
+                    sort_action="native",
+                    filter_action="native",
+                    page_size=15,
+                ),
+                details(
+                    "By fish",
+                    data_table(
+                        data=report["fish"],
+                        columns=[{"name": name, "id": name} for name in report["fish"][0]] if report["fish"] else [],
+                        sort_action="native",
+                        filter_action="native",
+                        page_size=15,
+                    ),
+                ),
+            ]
+        )
+
+    @app.callback(
+        Output("download-report-xlsx", "data"),
+        Input("btn-report-xlsx", "n_clicks"),
+        State("report-rank", "value"),
+        State("report-column", "value"),
+        State("store-databases-outputs", "data"),
+        State("store-run-config", "data"),
+        State("store-project", "data"),
+        prevent_initial_call=True,
+    )
+    def _download_report(n_clicks, rank, column, db_out, run_config_data, project_data):
+        from dash import dcc as dash_dcc
+
+        from databases.parasite_report import report_xlsx
+
+        if not n_clicks:
+            raise PreventUpdate
+        report = _build_report(_database_metric_paths(db_out, run_config_data, project_data), rank, column)
+        if not report or not report["groups"]:
+            raise PreventUpdate
+        return dash_dcc.send_bytes(report_xlsx(report), f"findings_by_fish_{report['rank']}.xlsx")
 
     @app.callback(
         Output("databases-feature-set", "options"),

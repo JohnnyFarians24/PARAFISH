@@ -1,0 +1,5 @@
+group,features,reads,names,best_matches,identity_min,identity_max,positive_fish /2,Gadus morhua /1,— /1,tissues,consensus_ranks,reliability
+Raphidascarididae,2,379,"Hysterothylacium reliquens, Hysterothylacium",Hysterothylacium reliquens (100.0),95.0,100.0,1,1,0,,"1 S, 1 G","1 high, 1 moderate"
+Derogenidae,1,189,Derogenes varicus,Derogenes varicus (100.0),100.0,100.0,1,1,0,,1 S,1 high
+Bothriocephalidae,1,188,Bothriocephalus scorpii,Bothriocephalus scorpii (100.0),100.0,100.0,1,1,0,,1 S,1 high
+Any group,4,756,"Hysterothylacium reliquens, Derogenes varicus, Bothriocephalus scorpii and 1 more",,95.0,100.0,1,1,0,,"3 S, 1 G","3 high, 1 moderate"

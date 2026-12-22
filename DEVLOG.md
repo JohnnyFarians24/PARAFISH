@@ -1,5 +1,53 @@
 # DEVLOG
 
+## 2026-12-22 — Plan 5.3: findings by fish (thesis Table 19, made by the platform)
+
+The thesis built Table 19 with scripts outside the platform: parasite groups, OTUs, reads, best
+match and identity, and positive fish over fish sampled per host. The new "Findings by fish" card
+on the Databases page builds that table from the run's own tables, and so does
+`databases/parasite_report.py`.
+
+**What the table shows.** One row per taxonomic group at the chosen rank (family by default), with:
+- features, reads, the consensus names and the closest reference sequences with their identity;
+- positive fish over fish sampled, overall and in one column per host, or per any field of the
+  sample sheet (Season, site...);
+- the tissues the group was found in;
+- how deep the consensus went, as S/G/F/O/C/P/K counts;
+- the reliability.
+
+A second table lists each fish and group: samples, tissues sampled, reads, tissues positive.
+Both download as one Excel file, with a sheet saying how they were made.
+
+**What counts.**
+- Only detections (1.7): the read thresholds and contaminants apply.
+- The host features (1.6) and the controls are left out.
+- Samples of the same host and individual are one fish (5.2). A sample with no individual counts
+  as a fish of its own, and the table says how many such samples there are.
+- A feature not resolved to the chosen rank is kept, in a group named after its deepest rank,
+  for example "Rhabditida (family unresolved)".
+- The identity comes from the global alignments the identity floor already runs (1.2): the best
+  hit over every source. The consensus has no identity for SINTAX sources.
+
+**Files the run writes.**
+- `metrics/sample_info.csv`: host, type, individual, tissue, site, date, group and the other
+  fields, so the table can be rebuilt from disk at any rank and column.
+- `parasites_by_group.csv` and `parasites_by_fish.csv`, at family and by host.
+- These three are in the golden sets now: the public 18S set gives *Hysterothylacium*,
+  *Bothriocephalus* and *Derogenes* in the spiked sample.
+
+**The 141 survey samples** (merge-first run, Samples.xlsx for individual and Season):
+- 73 fish are counted: APTL /17, GBMM /23, SIMM /29, SAC /4. GBMM has 2 more than the thesis'
+  21, because GBMM21F_B and GBMM21F_N have no individual in the sheet.
+- The anisakid group is "Rhabditida (family unresolved)": 9 OTUs, 31,892 reads, 38 fish. Its
+  closest references are *Anisakis* (100.0), *Cucullanus robustus* (98.9) and *Ascarophis
+  arctica* (98.9). The thesis gave 37 fish.
+- Myxozoans appear as "Bivalvulida (family unresolved)" (15 fish), plus Kudoidae and
+  Parvicapsulidae.
+- Human (21 fish), plants and yeasts appear too. The table lists everything that is not the
+  host. Telling fish parasites from the rest needs the curated list of plan 6.5.
+- The tissue column stays empty: the sheet has no tissue column. The tissue letter in the
+  sample names is not read, because its meaning is the laboratory's.
+
 ## 2026-12-22 — Plan 5.2: the sample sheet gives the type, tissue, individual, site, date and groups
 
 The host import (1.6) read only a sample and a host column. The same sheet now gives:
