@@ -63,5 +63,7 @@ COPY --chown=$MAMBA_USER:$MAMBA_USER . /app
 
 EXPOSE 8050
 HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
-  CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8050/', timeout=5)"
-CMD ["python", "app.py"]
+  CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8050/health', timeout=5)"
+# Plan 4.2: gunicorn, not the Flask development server (wsgi.py, gunicorn.conf.py).
+# `python app.py` stays for local development.
+CMD ["gunicorn", "--config", "gunicorn.conf.py", "wsgi:server"]

@@ -20,3 +20,6 @@ biopython==1.88
 lxml==6.1.3
 # lxml >= 6 moved lxml.html.clean out, and BOLDigger3 still imports it.
 lxml_html_clean
+# Plan 4.2: the production web server in the image (the Flask development server is
+# for one person at a desk; gunicorn serves several users, with workers and timeouts).
+gunicorn==23.0.0
