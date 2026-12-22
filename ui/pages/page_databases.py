@@ -253,6 +253,39 @@ def layout():
 				],
 				className="card card-body",
 			),
+			# Plan 5.3: the table a parasitologist wants at the end of a run (thesis Table 19).
+			html.Div(
+				[
+					html.Div("Findings by fish", className="card-title"),
+					html.Div(
+						"What was found, by taxonomic group: features, reads, closest reference (identity), fish positive "
+						"over fish sampled, overall and per host or any field of the sample sheet, tissues, and how deep "
+						"the consensus went. Detections only (read thresholds and contaminants applied); the host and the "
+						"controls are left out; samples of the same host and individual are one fish.",
+						className="mini-note",
+					),
+					html.Div(
+						[
+							html.Label("Group at", style={"marginRight": "6px"}),
+							dcc.Dropdown(
+								id="report-rank",
+								options=[{"label": rank, "value": rank} for rank in ("phylum", "class", "order", "family", "genus", "species")],
+								value="family",
+								clearable=False,
+								style={"width": "130px"},
+							),
+							html.Label("Columns by", style={"margin": "0 6px 0 14px"}),
+							dcc.Dropdown(id="report-column", options=[{"label": "host", "value": "host"}], value="host", clearable=False, style={"width": "170px"}),
+							html.Button("Download Excel", id="btn-report-xlsx", className="btn-parafish", style={"marginLeft": "14px"}),
+							dcc.Download(id="download-report-xlsx"),
+						],
+						className="control-row",
+						style={"marginTop": "6px"},
+					),
+					dcc.Loading(html.Div(id="databases-report"), type="dot"),
+				],
+				className="card card-body",
+			),
 			# Layer 2 — audit detail. Open it when you go looking for it.
 			details(
 				"Assignment confidence and reliability",

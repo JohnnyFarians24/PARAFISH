@@ -31,7 +31,7 @@ The interface has ten pages, in the order of an analysis.
 | 4 | **QC** | FastQC | Per-file quality reports, read depth and FastQC module status |
 | 5 | **Preprocess** | cutadapt, Trimmomatic, VSEARCH | Primer removal, quality trimming, read merging, reads kept per step |
 | 6 | **Analysis** | VSEARCH (OTUs), DADA2 (ASVs) | Feature table, chimera statistics, alpha diversity, ordination |
-| 7 | **Databases** | SINTAX, BLAST, BOLDigger3 | Per-source assignments, consensus, evidence, conflicts |
+| 7 | **Databases** | SINTAX, BLAST, BOLDigger3 | Per-source assignments, consensus, evidence, conflicts, findings by fish (Excel) |
 | 8 | **Phylo** | MAFFT, FastTree 2, RAxML-NG | Alignment and tree with branch support |
 | 9 | **Progress** | | Starts the run and shows a live per-stage log |
 | 10 | **Results** | | Read funnel, per-stage summary, composition, downloads with provenance |
