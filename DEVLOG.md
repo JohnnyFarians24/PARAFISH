@@ -136,12 +136,19 @@ starts.
 
 | Assay | Samples | Pairs | Kept to the OTU table | OTUs | Time (2 cores) |
 |---|---|---|---|---|---|
-| MiCOI | 38 | 4,193,485 | 3,781,794 (90.2%) | 18,242 | 66 min |
+| MiCOI (corrected, see below) | 38 | 4,118,991 | 3,814,221 (92.6%) | 5,029 | 29 min |
 | FishATL_Cocktail2 | 38 | 2,874,725 | 1,934,447 (67.3%) | 83,133 | 39 min |
 
 All 76 samples went from a server folder to OTU tables with no file passing through the browser.
-The defaults keep singletons (`min_unique_size` 1), which is why the OTU counts are high. FishATL also
-carries its off-target products (plan 2.4), so fewer of its pairs reach the table.
+FishATL carries its off-target products (plan 2.4), so fewer of its pairs reach the table.
+
+*Correction, same day.* The MiCOI run first written here (4,193,485 pairs, 90.2%, 18,242 OTUs,
+66 min) was asked for primer preset "MiCOI", which does not exist: it is the assay's name, and its
+preset is "COI_Leray". PARAFISH took the unknown name for "no primers", removed none, and the
+primer check let it through. With the primers left on, their degenerate positions split each
+haplotype into several OTUs: 18,242 instead of 5,029. The numbers above are from the run repeated
+with COI_Leray; 5,029 OTUs is close to the thesis' 4,767. Since this fix, an unknown preset is
+refused before the run, and the run itself stops with the list of known presets.
 
 Both assays ran QC, preprocessing and analysis. The taxonomy stage waits for the BOLD COI package,
 which is built on the laboratory server.

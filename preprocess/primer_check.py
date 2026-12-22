@@ -131,13 +131,16 @@ def check_samples(samples: Iterable, forward: str, reverse: str, min_pct: float 
 def run_problems(config) -> List[str]:
     """What stops this run before it starts: no primers for a COI run, or primers the reads
     do not carry. Empty when the run may start."""
-    from preprocess.cutadapt_runner import auto_without_pair, resolve_primers
+    from preprocess.cutadapt_runner import auto_without_pair, resolve_primers, unknown_preset, unknown_preset_message
 
     params = getattr(config, "vsearch_params", {}) or {}
     try:
         min_pct = float(params.get("primer_check_min_pct", DEFAULT_MIN_PCT))
     except (TypeError, ValueError):
         min_pct = DEFAULT_MIN_PCT
+    preset = unknown_preset(config)
+    if preset:  # a setting error, refused even with the read check switched off
+        return [unknown_preset_message(preset)]
     if not min_pct:
         return []
     marker = auto_without_pair(config)

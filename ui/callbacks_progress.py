@@ -407,6 +407,12 @@ def _run_pipeline_thread(run_config, run_config_data, progress_path):
 
     try:
         enabled = run_config.enabled_stages or {}
+        # A primer preset PARAFISH does not know would leave the primers on the reads with
+        # no word anywhere (resolve_primers answers as for the opt-out): stop at once.
+        from preprocess.cutadapt_runner import unknown_preset, unknown_preset_message
+
+        if enabled.get("preprocess", True) and unknown_preset(run_config):
+            raise ValueError(unknown_preset_message(unknown_preset(run_config)))
         # Plan 3.7: refuse at once a run the disk cannot hold, instead of dying hours in.
         from core.disk import check_disk_enabled, disk_problem, run_read_files
 
@@ -516,6 +522,8 @@ def _run_pipeline_thread(run_config, run_config_data, progress_path):
 
                 cut_res = run_cutadapt(sample, run_config)
                 preprocess_outputs.setdefault(sample.internal_id, {})["cutadapt"] = serialize_step_output(cut_res)
+                if not cut_res.success:
+                    raise ValueError(f"cutadapt {sample.internal_id}: {cut_res.error_message}")
                 if cut_res.error_message:
                     entry = _log_entry(utc_now_iso(), "WARN", f"cutadapt {sample.internal_id}: {cut_res.error_message}")
                     logs.append(entry)

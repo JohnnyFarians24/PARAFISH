@@ -80,6 +80,28 @@ def resolve_primers(config: RunConfig) -> Tuple[str, str]:
     return "", ""
 
 
+def unknown_preset(config: RunConfig) -> str:
+    """The primer preset asked for when it is not one PARAFISH knows, else ``""``.
+
+    resolve_primers answers ``("", "")`` for it, the same as the deliberate opt-out, so a
+    misspelt preset ("MiCOI" for "COI_Leray") ran with the primers left on the reads and
+    no word anywhere. It is now refused before the run and fails the primer step.
+    """
+    params = getattr(config, "vsearch_params", {}) or {}
+    if str(params.get("primer_fwd") or "").strip() or str(params.get("primer_rev") or "").strip():
+        return ""
+    raw_preset = params.get("primer_preset")
+    preset = "" if raw_preset is None else str(raw_preset).strip()
+    if not preset or preset == AUTO_PRESET or preset in PRIMER_PRESETS:
+        return ""
+    return preset
+
+
+def unknown_preset_message(preset: str) -> str:
+    known = ", ".join(sorted(PRIMER_PRESETS)) or "none"
+    return f"Unknown primer preset '{preset}' (known: {known}). Choose one in Setup or type the primers."
+
+
 def auto_without_pair(config: RunConfig) -> str:
     """The marker when "auto" was asked for but no standard pair exists for it, else ``""``.
 
@@ -135,6 +157,9 @@ def run_cutadapt(sample: Sample, config: RunConfig) -> StepOutput:
     downstream — the primer-trimmed outputs when they were produced, else the originals.
     ``metrics['primers_removed']`` is ``1.0`` only when cutadapt actually ran.
     """
+    preset = unknown_preset(config)
+    if preset:
+        return StepOutput(step_name="cutadapt", success=False, files={}, metrics={"primers_removed": 0.0}, error_message=unknown_preset_message(preset))
     forward, reverse = resolve_primers(config)
     if not (forward or reverse):
         marker = auto_without_pair(config)
