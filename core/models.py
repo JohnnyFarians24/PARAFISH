@@ -228,6 +228,11 @@ class RunConfig:
 		"truncQ": 2,
 		"ref_fasta": None,
 		"multithread": True,
+		# Plan 2.6 (analysis.dada2_runner): the reads DADA2 denoises, pseudo-pooling, and
+		# truncation lengths chosen from the read qualities when truncLen is 0 / 0.
+		"input": "primer_trimmed",
+		"pool": "false",
+		"trunc_auto": True,
 		# Seeds learnErrors(randomize = TRUE); see analysis.dada2_runner.DEFAULT_DADA2_SEED.
 		"seed": 42,
 	})

@@ -1,5 +1,63 @@
 # DEVLOG
 
+## 2026-12-22 — Plan 2.6: DADA2 reads the primer-trimmed reads, truncated where their quality says; pseudo-pooling as an option
+
+**Why.** The thesis ASV branch kept 75.0% of the MiCOI pairs against 87.9% for the OTUs (4.3). It
+gave DADA2 the Trimmomatic output and no truncation (truncLen 0/0). Two effects add up:
+- Trimmomatic leaves reads of every length, and DADA2's filterAndTrim is a quality filter of its own.
+- Untruncated, maxEE = 2 over a whole 275-base read drops the pairs with a poor tail. The tails
+  that pass carry errors into the overlap, where mergePairs allows no mismatch.
+
+**What changed.**
+- `dada2_params["input"]`: "primer_trimmed" (default) reads the cutadapt output; "quality_trimmed" keeps the old behaviour.
+- With truncLen 0/0 on a paired run, `trunc_auto` (default on) chooses the lengths from 10,000
+  sampled pairs: those that keep the most pairs with both reads under maxEE while the two reads
+  still span the amplicon with 20 bases of overlap. Among lengths keeping 99% of that, it takes the
+  longest, then the most even split.
+- The amplicon is the longest merged length (preprocess stage) that holds at least 0.01% of the
+  reads. It is not a percentile: in the 141-sample 18S survey the 99th percentile is 389 bases,
+  while about 5,000 reads are 440 long.
+- The choice is in `trunc_lengths.json` and the run log. `quality_profile.csv` holds the
+  per-position quality of the sample.
+- `dada2_params["pool"]`: "false" (default) or "pseudo". This is dada(pool = "pseudo") done one
+  sample at a time: a second pass uses the variants found in 2 or more samples as priors.
+- Setup has a dropdown for each of the two options.
+
+**MiCOI, Guadiana, 8 samples (1,061,070 pairs after primer removal):**
+
+| DADA2 input, truncation | Filtered | Merged | Kept | ASVs |
+|---|---|---|---|---|
+| Trimmomatic, none (the thesis) | 94.9% | 81.1% | 80.1% | 2,091 |
+| Trimmomatic, 211/165 | 87.4% | 86.9% | 83.0% | 3,157 |
+| Primers only, chosen 226/178 (new default) | 94.5% | 93.4% | **89.9%** | 2,958 |
+| Primers only, 211/165 | 95.3% | 94.8% | 90.3% | 3,291 |
+| the same, pseudo-pooling | 95.3% | 94.9% | 90.5% | 3,314 |
+
+- Truncation makes most of the difference: merging goes from 81% to 93%.
+- With the primer-trimmed input, filterAndTrim no longer drops the reads Trimmomatic shortened.
+- Pseudo-pooling adds 0.2% of reads and 3% of ASV x sample presences, and takes 20% longer. It
+  stays off by default.
+- More reads bring more ASVs. 15% of the new ASVs are 1 mismatch away from a variant at least
+  10 times more abundant, against 7% before. On COI these may be haplotypes or errors; nothing
+  in these data tells them apart.
+
+**Positive control (18S, APTL64B with the four spikes at 1%, and unspiked APTL64F):**
+
+| | *H. reliquens* | divergent copy | *Derogenes* | *Bothriocephalus* | spurious neighbours | kept |
+|---|---|---|---|---|---|---|
+| thesis (Trimmomatic, none) | 947 | 934 | **lost** | 938 | 0 | 93.1% |
+| new default (primers only, 226/198) | 908 | 887 | 899 | 907 | 0 | 89.9% |
+
+Every spike now comes back as its exact sequence, and no ASV within 15 mismatches of a spike
+appears that is not one. *Derogenes* was lost before. The cost on 18S is 3% of reads: the 2 x 256
+reads have no length to spare for the 389-base amplicon. To span it, the lengths must stay close
+to the full reads, and maxEE then drops 10% of the pairs.
+
+**Public set.** The same five ASVs with the same names, 3-4% fewer reads (golden 18s_asv re-frozen).
+
+**Still in #32:** species recovered on MiCOI needs the BOLD package. The Analysis page could plot
+quality_profile.csv.
+
 ## 2026-12-22 — Plan 1.7, parts 2 and 3: sample types, and decontam's prevalence method
 
 **Sample types.** Each sample now has a type, chosen in the Samples table (the "Control" tick box

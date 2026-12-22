@@ -1,6 +1,6 @@
 feature_id,feature_type,reads,sample_pct,consensus_taxon,consensus_rank,consensus_reliability,align_source,align_taxon,align_identity,sintax_source,sintax_taxon,sintax_confidence,sintax_status
-ASV1,ASV,3492,81.72,Gadus_morhua,species,high,NCBI-SSU-MINI,Derogenes varicus,77.97,SILVA,Gadus_morhua,1.00,ok
-ASV2,ASV,197,4.61,Hysterothylacium,genus,high,,,,SILVA,Ascaridida,1.00,ok
-JASV1,ASV,196,4.59,Bothriocephalus_scorpii,species,high,,,,SILVA,Bothriocephalus_scorpii,1.00,ok
-ASV3,ASV,194,4.54,Hysterothylacium_reliquens,species,moderate,,,,SILVA,Hysterothylacium_reliquens,0.88,ok
-JASV2,ASV,194,4.54,Derogenes_varicus,species,high,NCBI-SSU-MINI,Derogenes varicus,96.58,SILVA,Derogenes_varicus,1.00,ok
+ASV1,ASV,3385,81.74,Gadus_morhua,species,high,NCBI-SSU-MINI,Derogenes varicus,77.97,SILVA,Gadus_morhua,1.00,ok
+ASV2,ASV,193,4.66,Hysterothylacium_reliquens,species,moderate,,,,SILVA,Hysterothylacium_reliquens,0.90,ok
+JASV1,ASV,189,4.56,Derogenes_varicus,species,high,NCBI-SSU-MINI,Derogenes varicus,96.58,SILVA,Derogenes_varicus,1.00,ok
+JASV2,ASV,188,4.54,Bothriocephalus_scorpii,species,high,,,,SILVA,Bothriocephalus_scorpii,1.00,ok
+ASV3,ASV,186,4.49,Hysterothylacium,genus,high,,,,SILVA,Ascaridida,1.00,ok

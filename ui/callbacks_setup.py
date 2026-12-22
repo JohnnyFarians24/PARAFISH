@@ -353,6 +353,8 @@ def register_callbacks(app: Any) -> None:
         State("setup-merge-max-diffs", "value"),
         State("setup-merge-order", "value"),
         State("setup-contaminant-threshold", "value"),
+        State("setup-dada2-input", "value"),
+        State("setup-dada2-pool", "value"),
         prevent_initial_call=True,
     )
     def _run_pipeline(n_clicks,
@@ -406,6 +408,8 @@ def register_callbacks(app: Any) -> None:
                       merge_max_diffs=None,
                       merge_order=None,
                       contaminant_threshold=None,
+                      dada2_input=None,
+                      dada2_pool=None,
     ):
         import sys
         import traceback
@@ -463,6 +467,8 @@ def register_callbacks(app: Any) -> None:
                 merge_max_diffs,
                 merge_order,
                 contaminant_threshold,
+                dada2_input,
+                dada2_pool,
             )
         except PreventUpdate:
             raise
@@ -522,6 +528,8 @@ def register_callbacks(app: Any) -> None:
                       merge_max_diffs=None,
                       merge_order=None,
                       contaminant_threshold=None,
+                      dada2_input=None,
+                      dada2_pool=None,
     ):
         if not n_clicks:
             raise PreventUpdate
@@ -612,6 +620,11 @@ def register_callbacks(app: Any) -> None:
             "maxEE_F": d_maxeeF,
             "maxEE_R": d_maxeeR,
         })
+        # Plan 2.6: what DADA2 denoises, and pseudo-pooling.
+        if dada2_input in ("primer_trimmed", "quality_trimmed"):
+            run_config.dada2_params["input"] = dada2_input
+        if dada2_pool in ("false", "pseudo"):
+            run_config.dada2_params["pool"] = dada2_pool
 
         # Databases
         run_config.vsearch_params["sintax_cutoff"] = float(sintax_cutoff) if sintax_cutoff else 0.8

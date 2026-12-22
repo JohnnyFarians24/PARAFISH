@@ -113,6 +113,209 @@ def assign_taxonomy_memory_shortfall(ref_fasta: Path) -> Optional[str]:
     )
 
 
+# Plan 2.6: what DADA2 denoises. Its error model learns from the quality scores it is given,
+# and filterAndTrim (maxEE, truncQ) is its own quality filter, so the default is the reads
+# with only the primers removed; "quality_trimmed" gives it the Trimmomatic output, as before.
+DADA2_INPUTS = ("primer_trimmed", "quality_trimmed")
+DEFAULT_DADA2_INPUT = "primer_trimmed"
+DADA2_POOLS = ("false", "pseudo")
+DEFAULT_DADA2_POOL = "false"
+
+
+def dada2_input_of(config: RunConfig) -> str:
+    value = str((config.dada2_params or {}).get("input") or DEFAULT_DADA2_INPUT).lower()
+    return value if value in DADA2_INPUTS else DEFAULT_DADA2_INPUT
+
+
+def dada2_pool_of(config: RunConfig) -> str:
+    value = str((config.dada2_params or {}).get("pool") or DEFAULT_DADA2_POOL).lower()
+    return value if value in DADA2_POOLS else DEFAULT_DADA2_POOL
+
+
+def dada2_source(trimmed: Path, dada2_input: str) -> Path:
+    """The file DADA2 reads for a sample's Trimmomatic output ``<prefix>_R1_trimmed.fastq.gz``.
+
+    With "primer_trimmed", the cutadapt output beside it (``<prefix>_R1_primer.fastq.gz``),
+    when it exists; otherwise the file itself (a run without the preprocess stage).
+    """
+    if dada2_input == "primer_trimmed":
+        name = trimmed.name.replace("_R1_trimmed", "_R1_primer").replace("_R2_trimmed", "_R2_primer")
+        primer = trimmed.with_name(name)
+        if name != trimmed.name and primer.exists():
+            return primer
+    return trimmed
+
+
+# Plan 2.6: truncation lengths for filterAndTrim, chosen from the reads' own qualities
+# instead of left at 0 (no truncation). Untruncated, maxEE = 2 over a whole 275-base read
+# drops the pairs with a poor tail, and the tails that pass carry errors into the overlap,
+# where mergePairs allows no mismatch. The lengths are those that keep the most pairs
+# with both reads under maxEE while the two reads still span the amplicon with
+# TRUNC_OVERLAP bases of overlap; of lengths keeping 99% of that, the longest (more overlap)
+# and then the most even. The amplicon is the longest length merged in the preprocess
+# stage by at least 0.01% of the reads, so a minor group with a longer amplicon still merges.
+TRUNC_OVERLAP = 20
+TRUNC_SAMPLE = 10_000
+TRUNC_KEEP = 0.99
+TRUNC_LENGTH_SUPPORT = 1e-4
+DEFAULT_TRUNC_AUTO = True
+
+
+def suggest_trunc_lengths(sample_pairs: list, max_ee_f: float, max_ee_r: float, minimum_total: int, keep: float = TRUNC_KEEP):
+    """``(forward, reverse)`` truncation lengths, or ``None`` when no pair passes at any.
+
+    ``sample_pairs`` is ``[(forward quality, reverse quality)]``. A read shorter than a
+    length is discarded at it, as filterAndTrim does.
+    """
+    import numpy as np
+
+    from analysis.vsearch_runner import _cumulative_errors
+
+    if not sample_pairs or minimum_total <= 0:
+        return None
+    longest_f = max(len(q1) for q1, _ in sample_pairs)
+    longest_r = max(len(q2) for _, q2 in sample_pairs)
+    forward = np.full((len(sample_pairs), longest_f + 1), np.inf)
+    reverse = np.full((len(sample_pairs), longest_r + 1), np.inf)
+    for index, (q1, q2) in enumerate(sample_pairs):
+        forward[index, : len(q1) + 1] = _cumulative_errors(q1)
+        reverse[index, : len(q2) + 1] = _cumulative_errors(q2)
+    # Pairs with both reads passing, for every (forward, reverse) length at once.
+    counts = (forward <= max_ee_f).astype(np.int32).T @ (reverse <= max_ee_r).astype(np.int32)
+    cut_f, cut_r = np.meshgrid(np.arange(longest_f + 1), np.arange(longest_r + 1), indexing="ij")
+    allowed = (cut_f >= 1) & (cut_r >= 1) & (cut_f + cut_r >= minimum_total)
+    if not allowed.any() or counts[allowed].max() == 0:
+        return None
+    good = allowed & (counts >= keep * counts[allowed].max())
+    total = np.where(good, cut_f + cut_r, -1)
+    imbalance = np.where(total == total.max(), np.abs(cut_f - cut_r), np.iinfo(np.int64).max)
+    best = np.unravel_index(int(np.argmin(imbalance)), imbalance.shape)
+    return int(best[0]), int(best[1]), float(counts[best] / len(sample_pairs))
+
+
+def amplicon_length(length_distribution_csv, support: float = TRUNC_LENGTH_SUPPORT) -> Optional[int]:
+    """The longest merged length holding at least ``support`` of the merged reads.
+
+    Read from ``preprocess/metrics/assembled_length_distribution.csv``. Not a percentile:
+    the host dominates the reads, and the 99th percentile of the 141-sample 18S survey is
+    389 bases while 0.02% of its reads (5,000) are 440 bases long; truncating for 389 would
+    leave those unable to merge.
+    """
+    import csv
+
+    path = Path(length_distribution_csv)
+    if not path.is_file():
+        return None
+    counts: dict[int, int] = {}
+    with path.open(newline="", encoding="utf-8") as handle:
+        for row in csv.DictReader(handle):
+            try:
+                counts[int(row["length"])] = counts.get(int(row["length"]), 0) + int(row["count"])
+            except (KeyError, ValueError):
+                continue
+    total = sum(counts.values())
+    if not total:
+        return None
+    supported = [length for length, count in counts.items() if count >= support * total]
+    return max(supported) if supported else max(counts)
+
+
+def _quality_pairs(pairs: list, limit: int = TRUNC_SAMPLE) -> list:
+    """Up to ``limit`` (forward, reverse) quality strings, a reservoir sample over every pair."""
+    import gzip
+    import random
+
+    rng = random.Random(0)
+    chosen: list = []
+    seen = 0
+    for r1, r2 in pairs:
+        opener = gzip.open if str(r1).endswith(".gz") else open
+        with opener(r1, "rt") as h1, opener(r2, "rt") as h2:
+            while True:
+                lines1 = [h1.readline() for _ in range(4)]
+                lines2 = [h2.readline() for _ in range(4)]
+                if not lines1[0] or not lines2[0]:
+                    break
+                pair = (lines1[3].rstrip("\n"), lines2[3].rstrip("\n"))
+                seen += 1
+                if len(chosen) < limit:
+                    chosen.append(pair)
+                else:
+                    slot = rng.randrange(seen)
+                    if slot < limit:
+                        chosen[slot] = pair
+    return chosen
+
+
+def write_quality_profile(sample_pairs: list, path: Path) -> Optional[Path]:
+    """Per-position quality of the sampled pairs (quartiles, and how many reads reach it), for the UI."""
+    import csv
+
+    import numpy as np
+
+    if not sample_pairs:
+        return None
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.writer(handle)
+        writer.writerow(["read", "position", "q25", "median", "q75", "mean", "reads"])
+        for label, index in (("forward", 0), ("reverse", 1)):
+            qualities = [np.frombuffer(pair[index].encode("ascii", "replace"), dtype=np.uint8).astype(float) - 33.0 for pair in sample_pairs]
+            longest = max((len(q) for q in qualities), default=0)
+            table = np.full((len(qualities), longest), np.nan)
+            for row, q in enumerate(qualities):
+                table[row, : len(q)] = q
+            for position in range(longest):
+                column = table[:, position]
+                column = column[~np.isnan(column)]
+                q25, median, q75 = np.percentile(column, [25, 50, 75])
+                writer.writerow([label, position + 1, f"{q25:g}", f"{median:g}", f"{q75:g}", f"{column.mean():.2f}", len(column)])
+    return path
+
+
+def choose_trunc_lengths(samples: List[Sample], config: RunConfig, dada2_input: str, output_dir: Path) -> tuple:
+    """``(forward, reverse, note)`` for a PE run with ``trunc_auto``; ``(0, 0, note)`` when it cannot choose."""
+    import json
+
+    preprocess_metrics = Path(config.output_dir) / "preprocess" / "metrics" / "assembled_length_distribution.csv" if getattr(config, "output_dir", None) else None
+    amplicon = amplicon_length(preprocess_metrics) if preprocess_metrics else None
+    pairs = [
+        (dada2_source(sample.paths.r1, dada2_input), dada2_source(sample.paths.r2, dada2_input))
+        for sample in samples
+        if sample.mode == AnalysisMode.PE and sample.paths.r1 and sample.paths.r2 and sample.paths.r1.exists() and sample.paths.r2.exists()
+    ]
+    qualities = _quality_pairs(pairs)
+    write_quality_profile(qualities, output_dir / "quality_profile.csv")
+    if not amplicon:
+        return 0, 0, "Truncation not chosen: no merged lengths from the preprocess stage to size the amplicon; reads left untruncated."
+    max_ee_f = float(config.dada2_params.get("maxEE_F", 2))
+    max_ee_r = float(config.dada2_params.get("maxEE_R", 2))
+    choice = suggest_trunc_lengths(qualities, max_ee_f, max_ee_r, amplicon + TRUNC_OVERLAP)
+    if choice is None:
+        return 0, 0, f"Truncation not chosen: no pair passes maxEE at lengths spanning {amplicon} bases; reads left untruncated."
+    forward, reverse, passing = choice
+    (output_dir / "trunc_lengths.json").write_text(
+        json.dumps(
+            {
+                "truncLen_F": forward,
+                "truncLen_R": reverse,
+                "amplicon_length": amplicon,
+                "overlap": forward + reverse - amplicon,
+                "pairs_sampled": len(qualities),
+                "pairs_passing_maxEE": round(passing, 4),
+            },
+            indent=2,
+        ),
+        encoding="utf-8",
+    )
+    note = (
+        f"truncLen chosen from the read qualities: {forward} / {reverse} "
+        f"({passing:.1%} of {len(qualities)} sampled pairs under maxEE; {forward + reverse - amplicon} bases "
+        f"of overlap over a {amplicon}-base amplicon)."
+    )
+    return forward, reverse, note
+
+
 def _gather_trimmed_files(samples: List[Sample]):
     fwd = []
     rev = []
@@ -155,6 +358,34 @@ join_unmerged <- if (length(args) >= 13) as.logical(args[13]) else TRUE
 # best overlap did not overlap at all. A pair that overlapped with mismatches is rejected
 # for a reason (a real disagreement) and stays rejected.
 min_overlap <- 12
+# Plan 2.6: "false" (each sample on its own, the default) or "pseudo". Pseudo-pooling is
+# dada(pool = "pseudo") done one sample at a time: a first pass denoises every sample, and
+# the variants found in 2 or more samples (PSEUDO_PREVALENCE) become priors of a second
+# pass, so a rare variant present in several samples is not lost in each of them alone.
+pool_mode <- if (length(args) >= 14) tolower(args[14]) else "false"
+if (!(pool_mode %in% c("false", "pseudo"))) {
+    stop("pool must be false or pseudo, not ", pool_mode)
+}
+
+# The first pass of pseudo-pooling, one sample at a time (the same memory bound as the
+# main loop): the denoised variants of every sample, and those found in >= 2 of them.
+pseudo_priors <- function(files, err) {
+    if (pool_mode != "pseudo" || length(files) < 2) {
+        return(character(0))
+    }
+    prevalence <- integer(0)
+    for (i in seq_along(files)) {
+        cat("Pseudo-pooling, first pass:", names(files)[i], "\n")
+        variants <- getSequences(dada(derepFastq(files[[i]]), err = err, multithread = FALSE))
+        new <- setdiff(variants, names(prevalence))
+        prevalence[new] <- 0L
+        prevalence[variants] <- prevalence[variants] + 1L
+        gc()
+    }
+    priors <- names(prevalence)[prevalence >= getDadaOpt("PSEUDO_PREVALENCE")]
+    cat("Pseudo-pooling priors:", length(priors), "of", length(prevalence), "variants\n")
+    priors
+}
 
 if (!dir.exists(input_dir)) {
     stop("Input directory not found: ", input_dir)
@@ -325,6 +556,8 @@ if (mode == "PE") {
     errF <- learnErrors(filtFs, nbases = err_nbases, multithread = FALSE, randomize = TRUE)
     set.seed(dada2_seed)
     errR <- learnErrors(filtRs, nbases = err_nbases, multithread = FALSE, randomize = TRUE)
+    priorsF <- pseudo_priors(filtFs, errF)
+    priorsR <- pseudo_priors(filtRs, errR)
 
     # Sample-by-sample, DADA2's own "big data" workflow. Dereplicating every sample at
     # once (derepFastq on the whole vector) holds every unique sequence of every sample
@@ -341,9 +574,9 @@ if (mode == "PE") {
         sam <- sample_names[i]
         cat("Denoising sample", sam, "\n")
         derep_f <- derepFastq(filtFs[[i]])
-        dada_f <- dada(derep_f, err = errF, multithread = FALSE)
+        dada_f <- dada(derep_f, err = errF, priors = priorsF, multithread = FALSE)
         derep_r <- derepFastq(filtRs[[i]])
-        dada_r <- dada(derep_r, err = errR, multithread = FALSE)
+        dada_r <- dada(derep_r, err = errR, priors = priorsR, multithread = FALSE)
         merger <- mergePairs(dada_f, derep_f, dada_r, derep_r, minOverlap = min_overlap, returnRejects = join_unmerged, verbose = TRUE)
         if (join_unmerged) {
             no_overlap <- !merger$accept & merger$nmatch < min_overlap
@@ -410,6 +643,7 @@ if (mode == "PE") {
     names(filtFs) <- sample_names
     set.seed(dada2_seed)
     errF <- learnErrors(filtFs, nbases = err_nbases, multithread = FALSE, randomize = TRUE)
+    priorsF <- pseudo_priors(filtFs, errF)
 
     # Same one-sample-at-a-time loop as the PE branch, for the same reason.
     dada_list <- vector("list", length(sample_names))
@@ -420,7 +654,7 @@ if (mode == "PE") {
         sam <- sample_names[i]
         cat("Denoising sample", sam, "\n")
         derep_f <- derepFastq(filtFs[[i]])
-        dada_f <- dada(derep_f, err = errF, multithread = FALSE)
+        dada_f <- dada(derep_f, err = errF, priors = priorsF, multithread = FALSE)
         dada_list[[sam]] <- dada_f
         denoised_n[i] <- getN(dada_f)
         rm(derep_f)
@@ -484,11 +718,15 @@ def run_dada2(samples: List[Sample], config: RunConfig, output_dir: Optional[Pat
 
     path_filtered = output_dir / "filtered_input"
     path_filtered.mkdir(parents=True, exist_ok=True)
+    dada2_input = dada2_input_of(config)
     for sample in samples:
-        if sample.paths.r1 and sample.paths.r1.exists():
-            shutil.copy2(sample.paths.r1, path_filtered / sample.paths.r1.name)
-        if sample.mode == AnalysisMode.PE and sample.paths.r2 and sample.paths.r2.exists():
-            shutil.copy2(sample.paths.r2, path_filtered / sample.paths.r2.name)
+        reads = [sample.paths.r1]
+        if sample.mode == AnalysisMode.PE:
+            reads.append(sample.paths.r2)
+        for path in reads:
+            if path and path.exists():
+                # Under the Trimmomatic name, whichever file it is: the R script pairs reads by it.
+                shutil.copy2(dada2_source(path, dada2_input), path_filtered / path.name)
 
     trunc_len_f = int(config.dada2_params.get("truncLen_F", 0))
     trunc_len_r = int(config.dada2_params.get("truncLen_R", 0))
@@ -504,6 +742,9 @@ def run_dada2(samples: List[Sample], config: RunConfig, output_dir: Optional[Pat
         trunc_len_r = 0
     if has_its:
         warnings.append("ITS detected: truncLen set to 0,0.")
+    elif has_real_pe and trunc_len_f == 0 and trunc_len_r == 0 and config.dada2_params.get("trunc_auto", DEFAULT_TRUNC_AUTO):
+        trunc_len_f, trunc_len_r, note = choose_trunc_lengths(samples, config, dada2_input, output_dir)
+        warnings.append(note)
 
     err_nbases = int(config.dada2_params.get("err_nbases") or learn_errors_nbases())
     if err_nbases < DEFAULT_ERR_NBASES:
@@ -543,6 +784,7 @@ def run_dada2(samples: List[Sample], config: RunConfig, output_dir: Optional[Pat
         str(int(err_nbases)),
         str(dada2_seed(config)),
         "true" if config.dada2_params.get("join_unmerged", True) else "false",
+        dada2_pool_of(config),
     ]
 
     preamble = ("\n".join(warnings) + "\n\n") if warnings else ""

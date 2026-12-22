@@ -282,9 +282,41 @@ def _analysis_card():
                             html.Div("DADA2 (ASVs)", className="param-section-title"),
                             _advanced(
                                 [
-                                    _param_label("TruncLen Forward", "(DADA2) Truncate forward reads to this length. Set 0 to disable. Disabled for ITS."),
+                                    _param_label(
+                                        "Reads given to DADA2",
+                                        "(DADA2) Its error model learns from the quality scores it receives, and filterAndTrim is its "
+                                        "own quality filter. Default: the reads with only the primers removed.",
+                                    ),
+                                    dcc.Dropdown(
+                                        id="setup-dada2-input",
+                                        options=[
+                                            {"label": "Primers removed only", "value": "primer_trimmed"},
+                                            {"label": "After Trimmomatic", "value": "quality_trimmed"},
+                                        ],
+                                        value="primer_trimmed",
+                                        clearable=False,
+                                    ),
+                                    _param_label(
+                                        "Sample pooling",
+                                        "(DADA2) Independent: each sample denoised alone. Pseudo: a second pass uses the variants found "
+                                        "in two or more samples as priors, so a rare variant shared by samples is kept. Takes about twice as long.",
+                                    ),
+                                    dcc.Dropdown(
+                                        id="setup-dada2-pool",
+                                        options=[
+                                            {"label": "Independent", "value": "false"},
+                                            {"label": "Pseudo-pooling", "value": "pseudo"},
+                                        ],
+                                        value="false",
+                                        clearable=False,
+                                    ),
+                                    _param_label(
+                                        "TruncLen Forward",
+                                        "(DADA2) Truncate forward reads to this length. 0 (both reads): chosen from the read qualities "
+                                        "so that the pairs still overlap by 20 bases (quality_profile.csv, trunc_lengths.json). Disabled for ITS.",
+                                    ),
                                     dcc.Input(id="setup-dada2-truncF", type="number", value=0, min=0, max=300, className="dash-input"),
-                                    _param_label("TruncLen Reverse", "(DADA2) Truncate reverse reads to this length. Set 0 to disable."),
+                                    _param_label("TruncLen Reverse", "(DADA2) Truncate reverse reads to this length. 0 (both reads): chosen from the read qualities."),
                                     dcc.Input(id="setup-dada2-truncR", type="number", value=0, min=0, max=300, className="dash-input"),
                                     _param_label("MaxEE Forward", "(DADA2) Maximum expected errors in forward read. Reads above this are discarded. Default: 2."),
                                     dcc.Input(id="setup-dada2-maxeeF", type="number", value=2, min=1, max=10, className="dash-input"),
