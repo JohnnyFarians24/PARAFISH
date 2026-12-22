@@ -114,6 +114,10 @@ def create_app() -> Any:
 			abort(403)
 		return send_from_directory(str(root), relpath, as_attachment=True)
 	server.config["MAX_CONTENT_LENGTH"] = 4 * 1024 * 1024 * 1024
+	# Plan 3.5: uploads in parts that resume (assets/chunked_upload.js).
+	from core.chunked_upload import register_routes as register_chunked_upload_routes
+
+	register_chunked_upload_routes(server)
 	app = dash_module.Dash(__name__, server=server, suppress_callback_exceptions=True)
 	app.layout = get_layout()
 	app.validation_layout = dash_module.html.Div(
@@ -135,6 +139,11 @@ def create_app() -> Any:
 	from ui.host_import import register_callbacks as register_host_import_callbacks
 
 	register_host_import_callbacks(app)
+	from ui.callbacks_samples import _samples_from_files
+	from ui.runtime_state import project_run_dir
+	from ui.server_folders import register_callbacks as register_server_folder_callbacks
+
+	register_server_folder_callbacks(app, _samples_from_files, project_run_dir)
 	register_setup_callbacks(app)
 	register_progress_callbacks(app)
 	register_results_callbacks(app)

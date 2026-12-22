@@ -399,6 +399,13 @@ def _databases_card():
                         max_size=500 * 1024 * 1024,
                         multiple=False,
                     ),
+                    # Plan 3.5: references too large for the browser, read in place.
+                    dcc.Dropdown(
+                        id="setup-server-custom-db",
+                        options=[],
+                        placeholder="…or a FASTA file in a data folder of the server (any size)",
+                        style={"marginTop": "8px"},
+                    ),
                     dcc.Loading(html.Div(id="setup-custom-db-status", style={"marginTop": "8px"}), type="dot"),
                     html.Div(
                         id="db-params-container",

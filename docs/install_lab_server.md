@@ -94,7 +94,14 @@ read only by Compose, never by the app):
 ```
 HOST_DB_ROOT=/data/parafish_dbs
 HOST_RUNS_DIR=/data/parafish_runs
+HOST_READS_DIR=/data/sequencing
 ```
+
+`HOST_READS_DIR` is the folder holding the sequencing runs (FASTQ). It is mounted read-only
+and is what **Samples → From a folder on the server** browses (`PARAFISH_DATA_ROOTS=Reads=/data/reads`
+in `.env`): the files are read where they are, so runs of any size never pass through the
+browser, whose upload is for small sets (a few hundred MB). Nothing outside the folders in
+`PARAFISH_DATA_ROOTS` can be opened from the page.
 
 ## 5. Build and start
 
@@ -123,7 +130,8 @@ the runs folder on the server, so stopping the container loses nothing.
 ## 6. First analysis (quick start)
 
 1. **Project**: create a project with a clear name (one per study or sequencing run).
-2. **Samples**: upload the FASTQ pairs (`_R1`/`_R2`). Then, in **Sample sheet**, drop the
+2. **Samples**: open the run's folder in **From a folder on the server** and press **Load**
+   (or, for a small set, upload the FASTQ pairs, `_R1`/`_R2`). Then, in **Sample sheet**, drop the
    laboratory's sample sheet (Excel or CSV; **Download a template** shows the columns) and
    write once what each host code means (`APTL = Trisopterus luscus`, ...); check the
    preview and press **Apply**. The sheet's sample type marks the blanks (field,
