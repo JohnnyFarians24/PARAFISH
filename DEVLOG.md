@@ -1,5 +1,33 @@
 # DEVLOG
 
+## 2026-12-22 — Plan 2.5: the primers are checked before a run starts; plan 2.4 measured, and refuted
+
+**2.4, measured first.** The thesis put the 14.7% of FishATL_Cocktail2 pairs lost at primer
+removal on the single degenerate pair, which misses the third reverse primer of the
+cocktail. The cocktail is PCR 2 of Costa et al. 2025 (Neotropical Ichthyology 23:e250005,
+Table 2): forward 219F, 217F, 214F; reverse FishR1, FishR2, FishR7 (Ward et al. 2005,
+Jennings et al. 2019). cutadapt over the 38 runs (3,370,427 raw pairs, `-e 0.1`, pairs
+with both primers kept): the degenerate pair 2,874,725; the pair plus FishR2 2,875,049
+(+324, 0.01%); the six primers of the article 2,814,389. The pairs lost are not primed by
+the missing primer: their R2 starts with the 5' part of FishR1 or FishR2 followed by
+something else (`TAGACTTCTGGGTGGCCAAAG` + `TAACGCTCC...`), off-target or primer-dimer
+products that no primer list would rescue. Lists of primers stay possible later; the
+FishATL_Cocktail2 runs keep the degenerate pair, which is the better of the three.
+
+**2.5.** `preprocess/primer_check.py`: before a run starts (Setup's Run button, and
+`scripts/run_pipeline.py` unless `--no-primer-check`), the first 1,000 pairs of every
+sample are read and the share carrying the run's primers counted with cutadapt's rule for a
+5' primer (IUPAC, ≤10% mismatches, within the first 15 bases, or the read starting inside
+it with ≥60% of it, as cocktails do). Below 50% of the pairs (`primer_check_min_pct`, 0
+switches it off) the run does not start and the message names the samples. A COI run left
+on "auto" (no standard COI pair) does not start either; an explicit "no primers" is obeyed.
+
+Measured (pairs with both primers, first 1,000): every one of the 141 18S samples passes
+with TAReuk (lowest 58.9%, SIMM100M), every MiCOI run with mlCOIintF/LoboR1 (lowest 92.5%),
+every FishATL_Cocktail2 run with its pair (lowest 63.4%); swapped, MiCOI reads with the
+FishATL primers give 0% and FishATL reads with the MiCOI primers 0%, and the 18S reads
+with COI primers 0%: blocked.
+
 ## 2026-12-21 — Plan 1.5: the BOLD package builder
 
 `scripts/build_reference_package.py bold` builds a COI-5P reference package from either

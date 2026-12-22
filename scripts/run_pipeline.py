@@ -162,6 +162,7 @@ def main() -> int:
     parser.add_argument("--db-sources", default="silva,pr2,bold,ncbi,custom")
     parser.add_argument("--keep", action="store_true", help="do not wipe the output dir first")
     parser.add_argument("--merger", choices=["vsearch", "pear"], default=None, help="paired-end merger (default: the app's, VSEARCH)")
+    parser.add_argument("--no-primer-check", action="store_true", help="start even if the reads do not carry the primers (plan 2.5)")
     parser.add_argument("--merge-order", choices=["trim_first", "merge_first"], default=None, help="quality trimming before or after merging (plan 2.3)")
     parser.add_argument(
         "--min-unique-size",
@@ -250,6 +251,14 @@ def main() -> int:
     print(f"stages     : {','.join(stages)}")
     print(f"db_sources : {','.join(db_sources)}")
     print("-" * 60, flush=True)
+
+    if not args.no_primer_check and "preprocess" in stages:
+        from preprocess.primer_check import run_problems
+
+        problems = run_problems(run_config)
+        if problems:
+            print("STOP " + "\n     ".join(problems))
+            return 2
 
     started = time.time()
     _run_pipeline_thread(run_config, run_config_data, out_dir / "progress.json")
