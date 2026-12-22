@@ -10,12 +10,17 @@ services:
     env_file:
       - .env
     volumes:
-      - ${DB_ROOT:-./data/dbs}/silva:/data/silva:ro
-      - ${DB_ROOT:-./data/dbs}/pr2:/data/pr2:ro
-      - ${DB_ROOT:-./data/dbs}/bold_db:/data/bold_db:ro
-      - ${DB_ROOT:-./data/dbs}/blast_db:/data/blast_db:ro
-      - ${RUNS_DIR:-./data/runs}:/data/runs:rw
-      - ${CONFIG_DIR:-./data/config}:/data/config:ro
+      - ${HOST_DB_ROOT:-./data/dbs}/silva:/data/silva:ro
+      - ${HOST_DB_ROOT:-./data/dbs}/pr2:/data/pr2:ro
+      - ${HOST_DB_ROOT:-./data/dbs}/bold_db:/data/bold_db:ro
+      - ${HOST_DB_ROOT:-./data/dbs}/blast_db:/data/blast_db:ro
+      # NCBI taxdump (plan 1.3) and reference packages, e.g. the BOLD COI package (plan 1.5).
+      # Writable: the taxonomy spine (SQLite) and each package's BLAST database are built
+      # beside them on first use and reused afterwards.
+      - ${HOST_DB_ROOT:-./data/dbs}/taxdump:/data/taxdump:rw
+      - ${HOST_DB_ROOT:-./data/dbs}/packages:/data/packages:rw
+      - ${HOST_RUNS_DIR:-./data/runs}:/data/runs:rw
+      - ${HOST_CONFIG_DIR:-./data/config}:/data/config:ro
     restart: unless-stopped
     environment:
       PYTHONDONTWRITEBYTECODE: "1"

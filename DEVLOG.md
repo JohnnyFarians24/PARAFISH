@@ -1,5 +1,23 @@
 # DEVLOG
 
+## 2026-12-22 — Installing on the laboratory server: guide, Compose volumes, FishATL preset
+
+For the first user outside the thesis (a PhD student, on the group's machine).
+`docs/install_lab_server.md` walks through prerequisites, references, `.env`, build,
+start, a first analysis and updates; `docs/setup_docker.md` points to it.
+
+Two deployment bugs found writing it. `docker-compose.yml` mounted neither the NCBI
+taxdump nor the reference packages, so in the container the taxonomic spine (1.3), the
+host lineage (1.6) and the BOLD package (1.5) were silently absent; both are now mounted,
+writable because the spine index and each package's BLAST database are built beside them.
+And Compose read `DB_ROOT`/`RUNS_DIR` from the same `.env` the app reads, where the app needs
+the container paths: the host folders are now `HOST_DB_ROOT`, `HOST_RUNS_DIR` and
+`HOST_CONFIG_DIR`, read by Compose only. A setup that relied on the old `DB_ROOT` mount
+default (`./data/dbs`) is unchanged.
+
+Primer preset `COI_FishATL_Cocktail2`: the degenerate pair the Guadiana runs used, which
+keeps more pairs than the cocktail's six primers (2026-12-22, plan 2.4).
+
 ## 2026-12-22 — Plan 2.5: the primers are checked before a run starts; plan 2.4 measured, and refuted
 
 **2.4, measured first.** The thesis put the 14.7% of FishATL_Cocktail2 pairs lost at primer
