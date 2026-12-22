@@ -48,6 +48,15 @@ def _with_alignment_files(result: StepOutput, mafft_out: StepOutput) -> StepOutp
     return result
 
 
+def _count_sequences(fasta: Path) -> int:
+    count = 0
+    with open(fasta, "rb") as handle:
+        for line in handle:
+            if line.startswith(b">"):
+                count += 1
+    return count
+
+
 def run_phylo(aligned_input_fasta: Path, config: RunConfig, output_dir: Path) -> StepOutput:
     """Orchestrate the phylogenetic pipeline according to the configured mode."""
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -73,6 +82,29 @@ def run_phylo(aligned_input_fasta: Path, config: RunConfig, output_dir: Path) ->
         return mafft_out
 
     aligned = mafft_out.files["aligned_fasta"]
+
+    # Plan 3.7: past ``fast_above`` features, RAxML-NG takes hours (7 h 20 min for the
+    # 4,767 MiCOI OTUs); FastTree takes minutes. The switch is recorded on the result.
+    mode = config.phylo_mode
+    features = _count_sequences(aligned_input)
+    try:
+        fast_above = int(config.phylo_params.get("fast_above", 1000) or 0)
+    except (TypeError, ValueError):
+        fast_above = 1000
+    switched = ""
+    if mode != PhyloMode.FAST and fast_above and features > fast_above:
+        switched = (
+            f"{features} features is more than {fast_above}: the tree was built with FastTree instead of "
+            f"{'RAxML-NG' if mode == PhyloMode.ROBUST else 'FastTree + RAxML-NG'} (Setup → Phylogeny to change the limit)."
+        )
+        mode = PhyloMode.FAST
+
+    if mode == PhyloMode.FAST:
+        result = _with_alignment_files(_finalize_phylo_output(run_fasttree(aligned, output_dir / "fasttree", config.phylo_params)), mafft_out)
+        if switched and result.success:
+            result.error_message = switched
+            result.metrics = {**(result.metrics or {}), "switched_to_fasttree": 1.0, "features": float(features)}
+        return result
 
     if config.phylo_mode == PhyloMode.FAST:
         return _with_alignment_files(_finalize_phylo_output(run_fasttree(aligned, output_dir / "fasttree", config.phylo_params)), mafft_out)
