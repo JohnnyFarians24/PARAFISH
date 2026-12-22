@@ -309,6 +309,22 @@ def is_placeholder_name(name) -> bool:
 	return bool(PLACEHOLDER_MARKERS & {token.strip(".,;()") for token in tokens})
 
 
+_OPEN_EPITHETS = frozenset({"sp", "spp", "cf", "aff", "nr", "indet"})
+
+
+def is_open_nomenclature(name) -> bool:
+	"""True for a species name that does not name a species: "Gadus sp.", "Gadus cf. morhua",
+	"Apicomplexa sp.", "Eimeria sp. BOLD:AAA1234", or one word only.
+
+	BOLD holds many such records (a specimen identified to genus); kept as a species they
+	would be called as if they were one.
+	"""
+	tokens = [token.strip(".,;()").lower() for token in str(name or "").replace("_", " ").split()]
+	if len(tokens) < 2:
+		return bool(tokens)
+	return bool(_OPEN_EPITHETS & set(tokens[1:])) or any(any(ch.isdigit() for ch in token) for token in tokens[1:2])
+
+
 _TRAILING_COMMON_NAME = _re.compile(r"\s+\([^()]*\)\s*$")
 
 

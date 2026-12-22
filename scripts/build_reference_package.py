@@ -14,7 +14,15 @@
     python scripts/build_reference_package.py midori2 --fasta MIDORI2_UNIQ_NUC_GB264_CO1_BLAST.fasta.gz \\
         --version GB264 --marker COI --out packages/midori2_coi
 
-The local BOLD package waits for BOLD's answer on redistribution (issue #68).
+    # BOLD (COI-5P), from the export of a BOLDcurator snapshot (scripts of the thesis server:
+    # bold_to_fasta.py writes <prefix>.fasta and <prefix>_taxonomy.tsv) or from a BOLD public
+    # data package (BOLD_Public.<date>.tsv); --taxon keeps the lineages that name one of them:
+    python scripts/build_reference_package.py bold --export ~/bold_local/bold_coi \
+        --version 2026-10-06 --taxon Actinopterygii --taxon Platyhelminthes --out packages/bold_coi
+    python scripts/build_reference_package.py bold --tsv BOLD_Public.02-Oct-2026.tsv --version 2026-10-02 ...
+
+Redistributing a BOLD package is assumed allowed until BOLD answers (issue #68); the
+manifest says so, and the package can be withdrawn without touching the code.
 """
 
 from __future__ import annotations
@@ -31,7 +39,7 @@ from typing import Dict, Iterator, Tuple
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from core.utils import is_placeholder_name  # noqa: E402
+from core.utils import is_open_nomenclature, is_placeholder_name  # noqa: E402
 from databases.reference_package import TAXONOMY_COLUMNS, load_package, write_manifest  # noqa: E402
 
 RANKS = ["kingdom", "phylum", "class", "order", "family", "genus", "species"]
@@ -75,7 +83,7 @@ class Writer:
         if not identifier or identifier in self.seen or not sequence:
             return
         species = lineage.get("species", "")
-        if species and is_placeholder_name(species):
+        if species and (is_placeholder_name(species) or is_open_nomenclature(species)):
             species = ""
         row = [identifier] + [lineage.get(rank, "").replace("\t", " ") for rank in RANKS[:-1]] + [species, str(taxid or "")]
         self._fasta.write(f">{identifier}\n{sequence.upper()}\n".encode())
@@ -195,9 +203,83 @@ def cmd_midori2(args) -> int:
     )
 
 
-def cmd_bold(_args) -> int:
-    print("The local BOLD package waits for BOLD's answer on redistribution (issue #68).")
-    return 2
+BOLD_MARKER = "COI-5P"
+BOLD_LICENCE = (
+    "BOLD Systems public data (boldsystems.org); cite Ratnasingham & Hebert 2007 and the data release. "
+    "Redistribution assumed allowed pending BOLD's answer (PARAFISH issue #68)."
+)
+_IUPAC = set("ACGTRYSWKMBDHVN")
+
+
+def clean_bold_sequence(raw: str, min_len: int = 100) -> str:
+    """The rules of the thesis export (bold_to_fasta.py): U->T, upper case, only IUPAC
+    letters, no leading or trailing N, at least ``min_len`` bases, half of them A/C/G/T."""
+    sequence = "".join(base for base in str(raw or "").upper().replace("U", "T") if base in _IUPAC).strip("N")
+    if len(sequence) < min_len:
+        return ""
+    if sum(sequence.count(base) for base in "ACGT") < 0.5 * len(sequence):
+        return ""
+    return sequence
+
+
+def _wanted(lineage: Dict[str, str], taxa) -> bool:
+    if not taxa:
+        return True
+    names = {value.strip().lower() for value in lineage.values() if value}
+    return bool(names & taxa)
+
+
+def _bold_rows_from_export(prefix: Path):
+    with _open(Path(f"{prefix}_taxonomy.tsv")) as handle:
+        rows = {row["id"]: row for row in csv.DictReader(handle, delimiter="\t")}
+    for header, sequence in _fasta(Path(f"{prefix}.fasta")):
+        identifier = header.split()[0]
+        row = rows.get(identifier)
+        if row is not None:
+            yield identifier, sequence, {rank: (row.get(rank) or "").strip() for rank in RANKS}
+
+
+def _bold_rows_from_tsv(path: Path):
+    """A BOLD public data package: one specimen per row; COI-5P rows with a sequence."""
+    with _open(path) as handle:
+        reader = csv.DictReader(handle, delimiter="\t")
+        for row in reader:
+            marker = (row.get("marker_code") or BOLD_MARKER).strip()
+            if marker != BOLD_MARKER:
+                continue
+            lineage = {rank: (row.get(rank) or "").strip() for rank in RANKS}
+            yield (row.get("processid") or "").strip(), row.get("nuc") or "", lineage
+
+
+def cmd_bold(args) -> int:
+    if bool(args.export) == bool(args.tsv):
+        print("FAIL give exactly one of --export (BOLDcurator export prefix) or --tsv (BOLD data package)")
+        return 2
+    taxa = {name.strip().lower() for name in (args.taxon or []) if name.strip()}
+    rows = _bold_rows_from_export(Path(args.export).expanduser()) if args.export else _bold_rows_from_tsv(Path(args.tsv).expanduser())
+    writer = Writer(args.out)
+    seen_pairs: set = set()
+    skipped = {"taxon": 0, "sequence": 0, "duplicate": 0}
+    for identifier, raw, lineage in rows:
+        if not _wanted(lineage, taxa):
+            skipped["taxon"] += 1
+            continue
+        sequence = clean_bold_sequence(raw, args.min_len)
+        if not sequence or not identifier:
+            skipped["sequence"] += 1
+            continue
+        # One record per sequence and lineage, as the thesis export; different names on the
+        # same sequence stay apart so no label is lost.
+        key = (sequence, tuple(lineage.get(rank, "") for rank in RANKS))
+        if key in seen_pairs:
+            skipped["duplicate"] += 1
+            continue
+        seen_pairs.add(key)
+        writer.add(identifier, sequence, lineage)
+    print("left out: " + ", ".join(f"{count} {reason}" for reason, count in skipped.items()))
+    source = f"BOLD {BOLD_MARKER}, " + (f"BOLDcurator export {Path(args.export).name}" if args.export else f"data package {Path(args.tsv).name}")
+    extra = {"taxa": sorted(taxa) if taxa else "all", "min_length": args.min_len, "left_out": skipped}
+    return _finish(writer, args, source=source, licence=args.licence, extra=extra)
 
 
 def main() -> int:
@@ -233,6 +315,11 @@ def main() -> int:
     sub.set_defaults(func=cmd_midori2)
 
     sub = commands.add_parser("bold")
+    common(sub, name="BOLD-COI", licence=BOLD_LICENCE)
+    sub.add_argument("--export", default="", help="prefix of a BOLDcurator export: <prefix>.fasta and <prefix>_taxonomy.tsv")
+    sub.add_argument("--tsv", default="", help="a BOLD public data package (BOLD_Public.<date>.tsv[.gz])")
+    sub.add_argument("--taxon", action="append", help="keep lineages that name this taxon (any rank); repeat")
+    sub.add_argument("--min-len", type=int, default=100)
     sub.set_defaults(func=cmd_bold)
 
     args = parser.parse_args()

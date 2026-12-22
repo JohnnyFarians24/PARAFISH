@@ -1,5 +1,25 @@
 # DEVLOG
 
+## 2026-12-21 — Plan 1.5: the BOLD package builder
+
+`scripts/build_reference_package.py bold` builds a COI-5P reference package from either
+source the lab has: the export of the BOLDcurator snapshot made on the thesis server
+(`bold_to_fasta.py`: `<prefix>.fasta` + `<prefix>_taxonomy.tsv`; snapshot 2026-10-06,
+10,338,715 unique sequence x taxonomy records) or a BOLD public data package
+(`BOLD_Public.<date>.tsv`, one specimen per row; only `COI-5P` rows). Sequences are cleaned
+by the thesis export's rules (U→T, IUPAC only, no end Ns, ≥100 bp, half A/C/G/T); one
+record per sequence and lineage. `--taxon` (repeatable, any rank) keeps the lineages that
+name one of them: the whole of BOLD is 10 M records and needs ~40 GB of RAM to export, while
+a fish-and-parasites package (Actinopterygii, Elasmobranchii, Petromyzonti, Platyhelminthes,
+Nematoda, Acanthocephala) fits a workstation.
+
+Open nomenclature is no species: `core.utils.is_open_nomenclature` ("Gadus sp.", "cf.",
+"aff.", a BIN or a code as the epithet, one word only) joins the placeholder rule in every
+package builder.
+
+Not built here: BOLD's portal answers scripts with a Cloudflare challenge and the snapshot
+lives on the thesis server, so the package is built where the export is. The manifest says
+that redistribution is assumed allowed pending BOLD's answer (issue #68).
 ## 2026-12-21 — Plan 2.3 closed: joined lengths chosen by expected errors, and pairs merged first by default
 
 **The problem left open.** Merged before trimming, the unmerged pairs reached the joined
