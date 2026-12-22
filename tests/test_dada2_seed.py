@@ -65,14 +65,15 @@ class SeedOnTheCommandLineTests(unittest.TestCase):
 
     def test_the_default_seed_is_passed_to_rscript(self):
         command = self._run()
-        # argv: Rscript --vanilla script.R, then args[1..13] of the R script: the seed is
-        # args[12], args[13] the join of unmerged pairs (plan 2.2).
-        self.assertEqual(len(command), 3 + 13)
-        self.assertEqual(command[-2], str(DEFAULT_DADA2_SEED))
-        self.assertEqual(command[-1], "true")
+        # argv: Rscript --vanilla script.R, then args[1..14] of the R script: the seed is
+        # args[12], args[13] the join of unmerged pairs (plan 2.2), args[14] the pooling (2.6).
+        self.assertEqual(len(command), 3 + 14)
+        self.assertEqual(command[3 + 11], str(DEFAULT_DADA2_SEED))
+        self.assertEqual(command[3 + 12], "true")
+        self.assertEqual(command[3 + 13], "false")
 
     def test_a_configured_seed_is_passed_to_rscript(self):
-        self.assertEqual(self._run(seed=7)[-2], "7")
+        self.assertEqual(self._run(seed=7)[3 + 11], "7")
 
     def test_an_empty_or_invalid_seed_falls_back_to_the_default(self):
         config = RunConfig(run_id="x", samples=[], branch=AnalysisBranch.DADA2, output_dir=Path("/tmp"))

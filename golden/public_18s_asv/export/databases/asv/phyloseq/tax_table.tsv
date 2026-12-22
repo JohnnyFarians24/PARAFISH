@@ -1,6 +1,6 @@
 feature_id	Kingdom	Phylum	Class	Order	Family	Genus	Species
 ASV1	Eukaryota	Chordata	Actinopteri	Gadiformes	Gadidae	Gadus	Gadus_morhua
-ASV2	Eukaryota	Nematoda	Chromadorea	Rhabditida	Raphidascarididae	Hysterothylacium	
-JASV1	Eukaryota	Platyhelminthes	Cestoda	Bothriocephalidea	Bothriocephalidae	Bothriocephalus	Bothriocephalus_scorpii
-ASV3	Eukaryota	Nematoda	Chromadorea	Rhabditida	Raphidascarididae	Hysterothylacium	Hysterothylacium_reliquens
-JASV2	Eukaryota	Platyhelminthes	Trematoda	Azygiida	Derogenidae	Derogenes	Derogenes_varicus
+ASV2	Eukaryota	Nematoda	Chromadorea	Rhabditida	Raphidascarididae	Hysterothylacium	Hysterothylacium_reliquens
+JASV1	Eukaryota	Platyhelminthes	Trematoda	Azygiida	Derogenidae	Derogenes	Derogenes_varicus
+JASV2	Eukaryota	Platyhelminthes	Cestoda	Bothriocephalidea	Bothriocephalidae	Bothriocephalus	Bothriocephalus_scorpii
+ASV3	Eukaryota	Nematoda	Chromadorea	Rhabditida	Raphidascarididae	Hysterothylacium	
