@@ -65,6 +65,10 @@ PRIMER_PRESETS = {
     # as COI_Leray; the reverse is LoboR1, not jgHCO2198. A preset of its own so a run can
     # name the primers that were actually ordered.
     "COI_Leray_LoboR1": ("GGWACWGGWTGAACWGTWTAYCCYCC", "TAAACYTCWGGRTGWCCRAARAAYCA"),
+    # FishATL_Cocktail2 (Costa et al. 2025; PCR 2: 219F/217F/214F with FishR1/FishR2/FishR7),
+    # as one degenerate pair: on the 38 Guadiana runs it keeps more pairs than the six
+    # primers themselves (2,874,725 against 2,814,389; DEVLOG 2026-12-22).
+    "COI_FishATL_Cocktail2": ("GCCCCCGAYATRGCNTTYCC", "TANACYTCNGGRTGNCCRAARAAYCA"),
 }
 
 # Which marker each preset amplifies. Chosen primers are the one *explicit* statement
@@ -78,6 +82,7 @@ PRESET_MARKER = {
     "COI_Folmer": "COI",
     "COI_Leray": "COI",
     "COI_Leray_LoboR1": "COI",
+    "COI_FishATL_Cocktail2": "COI",
 }
 
 

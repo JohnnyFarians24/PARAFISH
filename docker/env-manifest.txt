@@ -26,7 +26,6 @@ https://conda.anaconda.org/bioconda/linux-64/entrez-direct-26.0-h1079eea_0.conda
 https://conda.anaconda.org/bioconda/linux-64/fasttree-2.2.0-h7b50bb2_1.conda#2d5c9b69e3dd027849eb8e29ca2bebae
 https://conda.anaconda.org/bioconda/linux-64/htslib-1.24-ha79157c_0.conda#232775112c6fea38e9e7c25d2a58d7d2
 https://conda.anaconda.org/bioconda/linux-64/ncbi-vdb-3.4.1-hd63eeec_0.conda#70de9f284c305131b458cf69676f1b2f
-https://conda.anaconda.org/bioconda/linux-64/pear-0.9.11-h256906f_0.conda#b84d21c45e781bd74b28972922f0084c
 https://conda.anaconda.org/bioconda/linux-64/perl-io-compress-2.216-pl5321h503566f_0.conda#0784cb3c120f934a5fe61961c8238330
 https://conda.anaconda.org/bioconda/linux-64/perl-json-xs-4.04-pl5321h9948957_0.conda#7916b2e794393b3389535ba750f489da
 https://conda.anaconda.org/bioconda/linux-64/perl-list-moreutils-xs-0.430-pl5321h7b50bb2_5.tar.bz2#9192770eb08524038c3fcf24e915b10c
@@ -354,7 +353,6 @@ fastqc: FastQC v0.13.0
 FastTree: FastTree Version 2.2.0 Double precision
 java: openjdk version "27.0.1.1-condaforge" 2026-11-17
 mafft: v7.526 (2024/Apr/26)
-pear: PEAR v0.9.11 [Nov 5, 2017]  - [+bzlib +zlib]
 python: Python 3.13.18
 raxml-ng: RAxML-NG v. 2.0.3 released on 03.09.2026 by The Exelixis Lab.
 trimmomatic jar: trimmomatic.jar 0.39

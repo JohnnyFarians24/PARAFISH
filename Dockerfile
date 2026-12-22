@@ -26,8 +26,8 @@ ARG PARAFISH_GID=1000
 RUN groupmod -g "$PARAFISH_GID" "$MAMBA_USER" \
     && usermod -u "$PARAFISH_UID" -g "$PARAFISH_GID" "$MAMBA_USER" \
     && chown -R "$MAMBA_USER:$MAMBA_USER" "$MAMBA_ROOT_PREFIX" "/home/$MAMBA_USER" \
-    && mkdir -p /app /opt/Trimmomatic /data/silva /data/pr2 /data/bold_db /data/blast_db /data/runs /data/config \
-    && chown "$MAMBA_USER:$MAMBA_USER" /app /opt/Trimmomatic /data /data/silva /data/pr2 /data/bold_db /data/blast_db /data/runs /data/config
+    && mkdir -p /app /opt/Trimmomatic /data/silva /data/pr2 /data/bold_db /data/blast_db /data/taxdump /data/packages /data/runs /data/config \
+    && chown "$MAMBA_USER:$MAMBA_USER" /app /opt/Trimmomatic /data /data/silva /data/pr2 /data/bold_db /data/blast_db /data/taxdump /data/packages /data/runs /data/config
 ENV MAMBA_USER_ID=$PARAFISH_UID
 ENV MAMBA_USER_GID=$PARAFISH_GID
 

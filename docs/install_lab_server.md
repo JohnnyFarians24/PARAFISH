@@ -1,0 +1,158 @@
+# Installing PARAFISH on the laboratory server, and a first analysis
+
+This guide is for a shared Linux machine (the group's workstation or server) on which
+several people will run PARAFISH from their own browser. It takes about an hour, most of
+it downloads. Commands are run in a terminal on the server; replace `<user>` and paths
+where needed.
+
+## 1. What the machine needs
+
+- Linux (Ubuntu 20.04 or newer) or Windows with WSL2, x86-64.
+- Docker 24 or newer with Docker Compose 2.24 or newer (`docker --version && docker compose version`).
+  Your user must be in the `docker` group (`groups` lists it; otherwise ask the administrator
+  for `sudo usermod -aG docker <user>` and log in again).
+- RAM: 16 GB for 18S runs with SILVA + PR2; 32 GB or more for large COI runs against a big
+  BOLD package. The Setup page shows a **Machine resources** panel before each run.
+- Disk: about 10 GB for the references, plus 2–3× the size of the FASTQ files per run.
+
+## 2. Get a fixed version of the code
+
+Use a tagged version, not `main`, so that everyone on the machine runs the same code and
+the results can be cited:
+
+```bash
+git clone https://github.com/JohnnyFarians24/PARAFISH.git ~/parafish
+cd ~/parafish
+git tag --list            # pick the newest, e.g. v1.2.0-rc1
+git checkout v1.2.0-rc1
+```
+
+## 3. Put the references in place
+
+Everything lives under one folder, `HOST_DB_ROOT` (here `/data/parafish_dbs`):
+
+```bash
+export HOST_DB_ROOT=/data/parafish_dbs
+mkdir -p $HOST_DB_ROOT/silva $HOST_DB_ROOT/pr2 $HOST_DB_ROOT/taxdump $HOST_DB_ROOT/packages $HOST_DB_ROOT/bold_db $HOST_DB_ROOT/blast_db
+```
+
+| Reference | What to download | Where |
+|---|---|---|
+| SILVA 138.2 SSU NR99 (18S) | `SILVA_138.2_SSURef_NR99_tax_silva.fasta.gz` and the rank file `tax_slv_ssu_138.2.txt.gz` from arb-silva.de (Exports) | `$HOST_DB_ROOT/silva/` |
+| PR2 5.1.1 (18S) | `pr2_version_5.1.1_SSU_mothur.fasta.gz` and `.tax.gz` from the PR2 GitHub releases | `$HOST_DB_ROOT/pr2/` |
+| NCBI taxonomy | `taxdump.tar.gz` from ftp.ncbi.nlm.nih.gov/pub/taxonomy/, unpacked (`names.dmp`, `nodes.dmp`, `merged.dmp`) | `$HOST_DB_ROOT/taxdump/` |
+| BOLD COI package (COI) | built from the BOLD export, below | `$HOST_DB_ROOT/packages/bold_coi/` |
+
+```bash
+cd $HOST_DB_ROOT/taxdump && wget https://ftp.ncbi.nlm.nih.gov/pub/taxonomy/taxdump.tar.gz && tar xzf taxdump.tar.gz
+```
+
+**BOLD.** On the thesis server the BOLD snapshot of 2026-10-06 was exported with
+`bold_to_fasta.py` to `~/bold_local/bold_coi.fasta` and `bold_coi_taxonomy.tsv`. A package
+is built from that export in one command (Python 3 with the repository's requirements, or
+inside the container, step 5):
+
+```bash
+cd ~/parafish
+# whole BOLD (10 M records; needs a lot of disk and RAM to search):
+python scripts/build_reference_package.py bold --export ~/bold_local/bold_coi \
+    --version 2026-10-06 --marker COI --out $HOST_DB_ROOT/packages/bold_coi
+# or fish and their parasites only (faster, enough for fish and parasite work):
+python scripts/build_reference_package.py bold --export ~/bold_local/bold_coi \
+    --version 2026-10-06 --marker COI --name BOLD-COI-FISH \
+    --taxon Actinopterygii --taxon Elasmobranchii --taxon Petromyzonti \
+    --taxon Platyhelminthes --taxon Nematoda --taxon Acanthocephala \
+    --out $HOST_DB_ROOT/packages/bold_coi_fish
+```
+
+Without the export, a BOLD public data package (`BOLD_Public.<date>.tsv`, downloaded from
+boldsystems.org after a free login) works the same way with `--tsv` instead of `--export`.
+
+## 4. Configure
+
+```bash
+cd ~/parafish
+cp .env.example .env
+```
+
+In `.env` the paths are the ones **inside the container** (they match `docker-compose.yml`);
+only the file names need checking:
+
+```
+DB_SILVA_PATH=/data/silva/SILVA_138.2_SSURef_NR99_tax_silva.fasta.gz
+DB_SILVA_RANKS_PATH=/data/silva/tax_slv_ssu_138.2.txt.gz
+DB_PR2_PATH=/data/pr2/pr2_version_5.1.1_SSU_mothur.fasta.gz
+DB_PR2_TAX_PATH=/data/pr2/pr2_version_5.1.1_SSU_mothur.tax.gz
+DB_TAXDUMP_PATH=/data/taxdump
+DB_PACKAGES_PATH=/data/packages
+RUNS_DIR=/data/runs
+```
+
+and tell Compose where the folders are **on the server**, in the same `.env` (these two are
+read only by Compose, never by the app):
+
+```
+HOST_DB_ROOT=/data/parafish_dbs
+HOST_RUNS_DIR=/data/parafish_runs
+```
+
+## 5. Build and start
+
+```bash
+cd ~/parafish
+docker compose build --build-arg PARAFISH_COMMIT=$(git rev-parse HEAD) \
+    --build-arg PARAFISH_UID=$(id -u) --build-arg PARAFISH_GID=$(id -g)
+docker compose up -d
+docker compose logs -f parafish        # Ctrl+C leaves it running
+```
+
+The interface is at `http://<server address>:8050` from any computer on the network (from
+the server itself, `http://localhost:8050`). The first run with the taxdump spends about
+30 s building the taxonomy index, and the first COI run with a BOLD package builds its
+BLAST database once (minutes to an hour for the whole of BOLD); both are reused afterwards.
+
+Check the tools inside the container:
+
+```bash
+docker compose exec parafish python -c "import shutil; print({t: bool(shutil.which(t)) for t in ['fastqc','cutadapt','vsearch','mafft','FastTree','raxml-ng','blastn','Rscript']})"
+```
+
+Stop with `docker compose down`; `docker compose up -d` starts it again. Runs are kept in
+the runs folder on the server, so stopping the container loses nothing.
+
+## 6. First analysis (quick start)
+
+1. **Project**: create a project with a clear name (one per study or sequencing run).
+2. **Samples**: upload the FASTQ pairs (`_R1`/`_R2`). Then, in **Host species**, drop the
+   laboratory's sample sheet (Excel or CSV) and write once what each host code means
+   (`APTL = Trisopterus luscus`, ...); check the preview and press **Apply**. Mark blanks and
+   negative controls as controls.
+3. **Setup**:
+   - **Primers**: choose the preset of the assay (18S V4 TAReuk; COI mlCOIintF/LoboR1;
+     COI FishATL_Cocktail2; ...) or type the primers. A run whose reads do not carry the
+     primers does not start, and the message says which samples fail.
+   - **Method**: OTUs (VSEARCH) by default.
+   - **Sources**: 18S: SILVA + PR2 (+ the NCBI SSU package if installed); COI: the BOLD
+     package. GenBank remote is optional and slow.
+   - **Preprocess**: the defaults are right for Illumina 2 × 250/300 (pairs merged first,
+     then filtered by expected errors).
+4. **Progress**: press **Start Pipeline**. Closing the browser does not stop the run.
+5. **Results**: composition (the host is left out by default), detections, ordination,
+   downloads. **Download all** gives a ZIP with every table and a `PROVENANCE.txt` that
+   records versions, parameters and reference checksums — keep it with the results.
+
+Reading the taxonomy: `databases/otu/taxonomy_consensus.csv` gives, per feature, the
+deepest rank the sources agree on and that an alignment supports (species needs ≥97%
+identity, genus ≥95%, family ≥90%). `Consensus_Support` says how many sources back it.
+Features named `JOTU…` come from read pairs that could not be merged (long amplicons such
+as those of digeneans and cestodes) and are scored on the bases that were read.
+
+## 7. Updating
+
+```bash
+cd ~/parafish && git fetch --tags && git checkout <new tag>
+docker compose build --build-arg PARAFISH_COMMIT=$(git rev-parse HEAD) && docker compose up -d
+```
+
+Results of earlier runs stay where they are; their `PROVENANCE.txt` names the version that
+produced them.

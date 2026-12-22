@@ -256,6 +256,7 @@ def _analysis_card():
                                     {"label": "COI — Folmer (LCO1490 / HCO2198)", "value": "COI_Folmer"},
                                     {"label": "COI — Leray (mlCOIintF / jgHCO2198)", "value": "COI_Leray"},
                                     {"label": "COI — mlCOIintF / LoboR1 (lab)", "value": "COI_Leray_LoboR1"},
+                                    {"label": "COI — FishATL_Cocktail2 (fish, degenerate pair)", "value": "COI_FishATL_Cocktail2"},
                                 ],
                                 # "auto", not "": the old default was the same value as
                                 # "do not strip primers", so an untouched control meant

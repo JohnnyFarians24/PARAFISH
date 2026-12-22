@@ -143,7 +143,7 @@ docker compose up            # restart without rebuilding
 ```
 
 Run state lives in `RUNS_DIR` on the host, so restarting the container does not lose a
-run. `docs/setup_docker.md` has the longer setup notes.
+run. `docs/install_lab_server.md` has the step-by-step setup for a shared server.
 
 ### Tool versions in the image
 
@@ -161,9 +161,11 @@ run. `docs/setup_docker.md` has the longer setup notes.
 ## Reference databases
 
 The databases are **not distributed with this repository**. Download them, place them under
-your `DB_ROOT` and point `.env` at them. `docker-compose.yml` mounts
-`${DB_ROOT:-./data/dbs}/silva`, `/pr2`, `/bold_db` and `/blast_db` read-only inside the
-container.
+one folder of the host and set `HOST_DB_ROOT` to it in `.env`. `docker-compose.yml` mounts
+`${HOST_DB_ROOT:-./data/dbs}/silva`, `/pr2`, `/bold_db` and `/blast_db` read-only and
+`/taxdump` and `/packages` writable (their indexes are built beside them) inside the
+container; `HOST_RUNS_DIR` is the host folder of the runs. A step-by-step installation on a
+shared laboratory server, with a first analysis, is in `docs/install_lab_server.md`.
 
 ### SILVA 138.2 SSU NR99 (local)
 
@@ -171,7 +173,7 @@ container.
 wget https://www.arb-silva.de/fileadmin/silva_databases/release_138_2/Exports/SILVA_138.2_SSURef_NR99_tax_silva.fasta.gz
 # recommended: the rank file, so SILVA also gives phylum to genus
 wget https://www.arb-silva.de/fileadmin/silva_databases/release_138_2/Exports/taxonomy/tax_slv_ssu_138.2.txt.gz
-# place both under $DB_ROOT/silva/
+# place both under $HOST_DB_ROOT/silva/
 ```
 
 SILVA lineages do not say which level is a phylum, a class or a genus. **Without the rank
@@ -185,7 +187,7 @@ run that combines both can list naming differences as conflicts.
 ```bash
 wget https://github.com/pr2database/pr2database/releases/download/v5.1.1/pr2_version_5.1.1_SSU_mothur.fasta.gz
 wget https://github.com/pr2database/pr2database/releases/download/v5.1.1/pr2_version_5.1.1_SSU_mothur.tax.gz
-# place under $DB_ROOT/pr2/
+# place under $HOST_DB_ROOT/pr2/
 ```
 
 ### GenBank (remote, optional)
