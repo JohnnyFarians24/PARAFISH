@@ -296,6 +296,23 @@ def register_callbacks(app: Any) -> None:
         ]
         if total and available:
             pills.append(html.Div(f"RAM: {available / 1e9:.1f} GB free of {total / 1e9:.1f} GB", className="status-pill"))
+        # Plan 3.7: the disk the run will take, as the run itself will check it.
+        try:
+            from core.config import get_runs_dir
+            from core.disk import estimate_run_bytes, free_bytes, gb
+
+            read_files = [s.get(key) for s in samples for key in ("r1_path", "r2_path") if s.get(key)]
+            needed = estimate_run_bytes(read_files, analysis_method or "vsearch")
+            free = free_bytes(get_runs_dir())
+            if read_files:
+                pills.append(html.Div(f"Disk: about {gb(needed)} needed, {gb(free)} free", className="status-pill"))
+                if needed > free:
+                    notes = list(notes) + [
+                        f"Not enough disk: the run needs about {gb(needed)} and {gb(free)} are free. It will not start; "
+                        f"free {gb(needed - free)} first (old runs, or the intermediate files of finished runs)."
+                    ]
+        except Exception:
+            pass
 
         children = [
             html.Div("Machine resources", className="card-title"),
@@ -394,6 +411,8 @@ def register_callbacks(app: Any) -> None:
         State("setup-contaminant-threshold", "value"),
         State("setup-dada2-input", "value"),
         State("setup-dada2-pool", "value"),
+        State("setup-phylo-fast-above", "value"),
+        State("setup-delete-intermediates", "value"),
         prevent_initial_call=True,
     )
     def _run_pipeline(n_clicks,
@@ -449,6 +468,8 @@ def register_callbacks(app: Any) -> None:
                       contaminant_threshold=None,
                       dada2_input=None,
                       dada2_pool=None,
+                      phylo_fast_above=None,
+                      delete_intermediates=None,
     ):
         import sys
         import traceback
@@ -508,6 +529,8 @@ def register_callbacks(app: Any) -> None:
                 contaminant_threshold,
                 dada2_input,
                 dada2_pool,
+                phylo_fast_above,
+                delete_intermediates,
             )
         except PreventUpdate:
             raise
@@ -569,6 +592,8 @@ def register_callbacks(app: Any) -> None:
                       contaminant_threshold=None,
                       dada2_input=None,
                       dada2_pool=None,
+                      phylo_fast_above=None,
+                      delete_intermediates=None,
     ):
         if not n_clicks:
             raise PreventUpdate
@@ -664,6 +689,10 @@ def register_callbacks(app: Any) -> None:
             run_config.dada2_params["input"] = dada2_input
         if dada2_pool in ("false", "pseudo"):
             run_config.dada2_params["pool"] = dada2_pool
+        # Plan 3.7: FastTree above this many features; intermediate files deleted on success.
+        if phylo_fast_above not in (None, ""):
+            run_config.phylo_params["fast_above"] = max(0, int(phylo_fast_above))
+        run_config.vsearch_params["delete_intermediates"] = "on" in (delete_intermediates or [])
 
         # Databases
         run_config.vsearch_params["sintax_cutoff"] = float(sintax_cutoff) if sintax_cutoff else 0.8

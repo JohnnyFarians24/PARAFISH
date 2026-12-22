@@ -515,6 +515,20 @@ def _databases_card():
                                             dcc.Input(id="setup-contaminant-threshold", type="number", value=0.1, min=0, max=1, step=0.05, className="dash-input", style={"width": "80px"}),
                                         ],
                                     ),
+                                    # Plan 3.7: the disk a finished run keeps.
+                                    html.Div(
+                                        dcc.Checklist(
+                                            id="setup-delete-intermediates",
+                                            options=[{"label": " Delete intermediate files when the run succeeds", "value": "on"}],
+                                            value=[],
+                                            className="checkbox-group",
+                                        ),
+                                        title=(
+                                            "The reads after each step and the pooled sequences (most of a run's size: about 6 of a "
+                                            "MiCOI run's 8.6 GB). Tables, OTU/ASV sequences, metrics and logs stay; re-running a "
+                                            "stage then needs the stages before it again."
+                                        ),
+                                    ),
                                     # Plan 1.6: the host is declared per sample (Samples table); these
                                     # sequences catch a host the reference names wrongly.
                                     html.Div(
@@ -607,6 +621,13 @@ def _phylo_card():
                         ),
                         _param_label("RAxML Bootstraps", "Number of bootstrap replicates used to assess branch support. Higher values improve precision but increase runtime. Recommended: 10-50 for testing, 100-500 for final analyses."),
                         dcc.Input(id="setup-raxml-bootstraps", type="number", min=10, max=1000, step=10, value=_RUN_DEFAULTS.phylo_params["bs_trees"], className="dash-input"),
+                        # Plan 3.7: a RAxML-NG tree of thousands of OTUs takes hours.
+                        _param_label(
+                            "FastTree above (features)",
+                            "Above this many OTUs/ASVs the tree is built with FastTree instead of RAxML-NG: the ML tree of "
+                            "4,767 MiCOI OTUs took 7 h 20 min with RAxML-NG, minutes with FastTree. 0 = always as chosen above.",
+                        ),
+                        dcc.Input(id="setup-phylo-fast-above", type="number", min=0, step=100, value=_RUN_DEFAULTS.phylo_params["fast_above"], className="dash-input"),
                         dcc.Checklist(
                             id="setup-adjust-direction",
                             options=[{"label": "Adjust direction", "value": "on"}],

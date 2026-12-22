@@ -1,5 +1,47 @@
 # DEVLOG
 
+## 2026-12-22 — Plan 3.7: disk checked before a run, intermediate files deleted after it, FastTree for large trees
+
+**Disk (`core/disk.py`).** A run that runs out of disk dies hours in, with an error that says
+nothing about disk. The run now estimates what it will write and stops at once when the disk
+cannot hold it. The message gives how much is needed, how much is free and how much to free.
+- **The estimate** is from the reads uncompressed, since merging, filtering and dereplication
+  write uncompressed FASTQ and FASTA. The uncompressed size of each gzip file is estimated from
+  its first megabyte, and remembered per file.
+- **The factors** come from three real runs: preprocessing 0.85, the VSEARCH branch 0.75 and
+  DADA2 0.4 of the uncompressed reads, plus 1 GB.
+
+| Run | Estimate | Real |
+|---|---|---|
+| 141-sample 18S survey | 24.4 GB | 24.3 GB |
+| MiCOI | 9.7 GB | 8.0 GB |
+| FishATL_Cocktail2 | 7.4 GB | 6.2 GB |
+
+The 18S reads compress 18-fold and the COI reads 6.6-fold, so the gzip size alone would have
+been wrong by three times. The check runs in the engine, for the interface, the worker and the
+command line alike. Setup shows the estimate next to the RAM and says ahead of time when a run
+will not start. `PARAFISH_DISK_CHECK=0`, or `disk_check: false` in the run, switches it off.
+
+**Intermediate files.** A new Setup option, "Delete intermediate files when the run succeeds"
+(off by default), removes them when the run succeeds:
+- what goes: the reads after each step (primer-trimmed, trimmed, merged) and the pooled
+  sequences behind the OTU table (filtered, derep, cluster maps, DADA2's copies);
+- what stays: the tables, OTU/ASV sequences, metrics and logs;
+- a link to reads used in place is removed as a link; the user's files are never touched;
+- after a failure everything stays, to look into it.
+
+On the FishATL run (a hard-linked copy) it removed 313 files and freed 5.7 GB: 6.2 GB became
+0.57 GB. The run log says how much was freed.
+
+**Large trees.** Above `fast_above` features (1,000 by default, set in Setup → Phylogeny, 0 =
+never), a hybrid or robust tree is built with FastTree alone. The switch is written to the run
+log and the result's metrics. The ML tree of the 4,767 thesis MiCOI OTUs took 7 h 20 min. With
+the defaults, the 5,029 OTUs of the MiCOI run made today got their alignment and tree in
+**7 min 12 s** on 2 cores, which meets the plan's "MiCOI Phylo in under an hour".
+
+`tests/test_disk_and_time.py` covers the size estimate, the stages and branch, a refused run
+(the engine stops before writing anything), the switch, what is deleted and kept, and links.
+
 ## 2026-12-22 — Plan 3.1: runs outside the web process, through a queue
 
 **Why.** The pipeline ran in a thread of the Dash process. So:
