@@ -2,7 +2,9 @@
 
 import os
 
-bind = f"{os.environ.get('HOST', '0.0.0.0')}:{os.environ.get('PORT', '8050')}"
+# Not HOST: a Conda environment with compilers sets HOST to the build triple
+# (x86_64-conda-linux-gnu), which is not an address.
+bind = f"{os.environ.get('PARAFISH_HOST', '0.0.0.0')}:{os.environ.get('PORT', '8050')}"
 
 # Without the worker (PARAFISH_RUN_MODE not "queue") a run lives in a thread of the web
 # process, and the guard against two runs at once is per process: one process, then.

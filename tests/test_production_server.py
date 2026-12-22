@@ -26,7 +26,8 @@ class SettingsTests(unittest.TestCase):
         self.assertEqual(self._settings(PARAFISH_WEB_WORKERS="4")["workers"], 1)
 
     def test_several_processes_with_the_worker(self):
-        settings = self._settings(PARAFISH_RUN_MODE="queue", PARAFISH_WEB_WORKERS="3", PORT="9000")
+        # HOST is ignored: Conda's compiler activation sets it to the build triple.
+        settings = self._settings(PARAFISH_RUN_MODE="queue", PARAFISH_WEB_WORKERS="3", PORT="9000", HOST="x86_64-conda-linux-gnu")
         self.assertEqual((settings["workers"], settings["bind"]), (3, "0.0.0.0:9000"))
         self.assertEqual((settings["accesslog"], settings["errorlog"]), ("-", "-"))
 
