@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Optional
 
 from core.config import get_runs_dir
+from core.progress_writer import heartbeat_alive
 
 # Stage key -> the record key the pipeline writes into progress.json.
 STAGE_RECORDS = {
@@ -163,7 +164,9 @@ def reconcile_interrupted_runs(runs_root=None, is_live=None) -> list[Path]:
             state = load_run_state(progress_path.parent)
             if not run_claims_running(state):
                 continue
-            if is_live(state.get("run_id")):
+            if is_live(state.get("run_id")) or heartbeat_alive(state):
+                # Plan 3.1: a run whose process still beats is alive, whoever started it
+                # (the worker, the command line, another instance of the app).
                 continue
             state["interrupted"] = True
             state["overall"] = "interrupted"

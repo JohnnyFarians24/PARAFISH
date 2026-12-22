@@ -1421,7 +1421,9 @@ def register_callbacks(app: Any) -> None:
             return html.Div(f"Unsupported format: {filename}. Use .fasta, .fa or .fasta.gz", style={"color": "red"}), no_update
         project = resolve_project_data(project_data)
         project_name = project.get("project_name") or "project"
-        db_dir = Path("projects") / project_name / "custom_dbs"
+        from core.project_store import projects_root
+
+        db_dir = projects_root() / project_name / "custom_dbs"
         db_dir.mkdir(parents=True, exist_ok=True)
         dest = db_dir / Path(filename).name
         dest.write_bytes(decode_upload_content(contents))

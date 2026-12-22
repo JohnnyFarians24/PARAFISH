@@ -184,7 +184,9 @@ def register_callbacks(app: Any) -> None:
             ), no_update
         project = resolve_project_data(project_data)
         project_name = project.get("project_name") or "project"
-        db_dir = Path("projects") / slugify(project_name) / "custom_dbs"
+        from core.project_store import projects_root
+
+        db_dir = projects_root() / slugify(project_name) / "custom_dbs"
         db_dir.mkdir(parents=True, exist_ok=True)
         dest = db_dir / Path(filename).name
         try:

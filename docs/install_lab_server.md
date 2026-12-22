@@ -124,8 +124,21 @@ Check the tools inside the container:
 docker compose exec parafish python -c "import shutil; print({t: bool(shutil.which(t)) for t in ['fastqc','cutadapt','vsearch','mafft','FastTree','raxml-ng','blastn','Rscript']})"
 ```
 
-Stop with `docker compose down`; `docker compose up -d` starts it again. Runs are kept in
-the runs folder on the server, so stopping the container loses nothing.
+Two services start: **parafish** (the interface) and **worker** (it runs the analyses).
+The interface only queues a run when you press Start; the worker runs it in a process of
+its own, `PARAFISH_MAX_RUNS` at a time (`.env`, 2 by default), and the others wait in the
+queue (the Progress page shows their position). **Cancel run** stops a queued or running
+analysis together with the programs it started. Follow the analyses with
+`docker compose logs -f worker`.
+
+Restarting or updating the interface (`docker compose restart parafish`) does not touch a
+running analysis. Restarting the **worker** stops the analyses it is running; they are
+recorded as interrupted and can be started again. Update the worker when nothing is
+running (`docker compose exec worker python -c "from core import run_queue; print(run_queue.runs(states=['running']))"`).
+
+Stop everything with `docker compose down`; `docker compose up -d` starts it again. Runs,
+the queue and the projects are kept in the runs folder on the server, so stopping the
+containers loses nothing.
 
 ## 6. First analysis (quick start)
 

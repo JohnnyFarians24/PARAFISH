@@ -1,5 +1,58 @@
 # DEVLOG
 
+## 2026-12-22 — Plan 3.1: runs outside the web process, through a queue
+
+**Why.** The pipeline ran in a thread of the Dash process. So:
+- only one run could be active;
+- a crash or a restart of the interface killed the run;
+- a run started from the command line looked interrupted, because the app took every run for its own.
+
+On the shared Braga server (32 cores) this wasted the machine.
+
+**How.** With `PARAFISH_RUN_MODE=queue`, which docker-compose sets:
+- **Start only queues.** The interface writes the run's request into the run folder
+  (`run_request.json`: the project, samples and run-configuration stores) and a row into
+  `queue.sqlite` beside the runs (`core/run_queue.py`).
+- **A worker runs the requests** (`python -m core.worker`, the new `worker` service). It takes them
+  oldest first, up to `PARAFISH_MAX_RUNS` at once, and starts each as its own process in its own
+  process group: `python -m core.run_job <run folder>`. That process rebuilds the run from the
+  request exactly as the Start button does and runs it with the same engine.
+- **SQLite, not a service.** Its locking makes taking a request atomic, and a laboratory has
+  nothing extra (Redis, Celery) to keep running.
+- **A run's state comes from its heartbeat.** Every run, whoever started it (the worker, the
+  app, `scripts/run_pipeline.py`), writes its PID, host and the time to progress.json every 10 s.
+  A run that beat in the last minute, with its process still there on the same machine, is
+  alive. At startup the interface no longer marks such a run interrupted, which was the
+  command-line case.
+- **Every write to progress.json is atomic** (a temporary file renamed over it), now that one
+  process writes and another reads.
+- **Cancel run** (Progress page) cancels a queued run at once. For a running one, the worker
+  sends SIGTERM to the whole process group (the run and the VSEARCH, cutadapt or R it started),
+  then SIGKILL after 10 s. The run is recorded as cancelled, and its running stages too.
+- **After a restart, the worker adopts runs that still beat** and records them when they end.
+  A run whose process is gone is recorded as interrupted.
+- **The Progress page shows a queued run's position.**
+- **Projects** (and the custom references uploaded into them) move to
+  `PARAFISH_PROJECTS_DIR` (`/data/runs/_projects` in Compose), which both containers see and
+  which survives a rebuild. Before, they were inside the container.
+
+Without the variable, as on a personal computer, the run stays in a thread of the app, as before.
+
+**Checks.**
+- `tests/test_run_queue.py`:
+  - two runs side by side with a third waiting;
+  - a failed run recorded as failed;
+  - Cancel stopping the run and the program it started;
+  - a queued run cancelled before it starts;
+  - a new worker adopting a live run and dropping a dead one;
+  - a run with a fresh heartbeat left alone by the startup reconciliation, and a stale one
+    marked interrupted;
+  - the worker running the real engine on the public 18S reads with no interface.
+- Through the page's own callbacks (HTTP), three runs were queued (positions 1, 2 and 3), and a
+  local worker with `PARAFISH_MAX_RUNS=2` ran them to success.
+- The docker-validation workflow starts both services, queues a run of the public reads,
+  restarts the interface while it runs, and requires the run to finish.
+
 ## 2026-12-22 — Plan 3.5: reads and references from folders of the server; uploads in parts that resume
 
 **Why.** dcc.Upload carries every file through the page as base64, in memory, in one request.
