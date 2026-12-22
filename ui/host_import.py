@@ -1,4 +1,4 @@
-"""Samples page: fill the host of many samples at once (plan tasks 1.6 / 5.2).
+"""Samples page: fill the host, type and other fields of many samples at once (plan tasks 1.6 / 5.2).
 
 Three ways, from the most to the least automatic:
 
@@ -62,12 +62,20 @@ _ORDER = [
 def host_card():
     return html.Div(
         [
-            html.Div("Host species", className="param-section-title"),
+            html.Div("Sample sheet", className="param-section-title"),
             html.Div(
-                "Fill the host of many samples at once: load the sample sheet the lab already keeps (Excel or CSV with a "
-                "sample column and a host column) and say once what each host code means. Nothing is written before "
-                "you see the preview below.",
+                "Fill many samples at once from the sheet the lab already keeps (Excel or CSV, one row per sample): the "
+                "host, the sample type (sample, extraction / PCR / field blank, negative or positive control), tissue, "
+                "individual, site, date, and any other column (Season, Group...) as a field you can group by. Say once "
+                "what each host code means. Nothing is written before you see the preview below.",
                 className="empty-state-sub",
+            ),
+            html.Div(
+                [
+                    html.Button("Download a template", id="btn-sheet-template", className="btn-parafish btn-secondary"),
+                    dcc.Download(id="download-sheet-template"),
+                ],
+                style={"marginTop": "6px"},
             ),
             html.Div(
                 [
@@ -108,6 +116,7 @@ def host_card():
                 style={"marginTop": "8px"},
             ),
             html.Div(id="host-import-preview", style={"marginTop": "8px"}),
+            html.Div(id="details-import-preview", style={"marginTop": "8px"}),
             html.Button("Apply", id="btn-apply-hosts", className="btn-parafish", disabled=True, style={"marginTop": "8px"}),
             html.Div(
                 [
@@ -119,6 +128,16 @@ def host_card():
                 style={"marginTop": "12px"},
             ),
             html.Div(id="host-import-result", style={"marginTop": "6px"}),
+            html.Div(
+                [
+                    html.Label("Group samples by", style={"marginRight": "8px"}),
+                    dcc.Dropdown(id="group-by-field", options=[], value=None, placeholder="a column of the sheet", style={"width": "240px"}),
+                ],
+                className="control-row",
+                style={"marginTop": "12px"},
+                title="Sets every sample's Group (used by the ordination, PERMANOVA and the grouped tables) from a column of the sheet.",
+            ),
+            html.Div(id="group-by-result", className="empty-state-sub"),
             dcc.Store(id="store-sample-sheet", storage_type="memory"),
         ],
         className="card card-body",
@@ -148,7 +167,7 @@ def _spine():
 def _reading_from_store(data) -> sheet.SheetReading:
     reading = sheet.SheetReading(notes=list((data or {}).get("notes") or []))
     for row in (data or {}).get("rows") or []:
-        reading.rows.append(sheet.SheetRow(row["sheet"], row["line"], row["sample"], list(row["hosts"])))
+        reading.rows.append(sheet.SheetRow(row["sheet"], row["line"], row["sample"], list(row["hosts"]), dict(row.get("fields") or {})))
     return reading
 
 
@@ -191,6 +210,44 @@ def _preview(plan, notes, has_spine: bool):
     )
 
 
+def _details_preview(plan):
+    """What the sheet gives besides the host: one line per sample with a change or a problem."""
+    shown = [row for row in plan if row.changes or row.problems]
+    if not plan:
+        return None
+    problems = sum(1 for row in plan if row.problems)
+    head = html.Div(
+        [
+            html.Span(f"{sum(1 for row in plan if row.changes)} with new details", className="badge badge-green", style={"marginRight": "6px"}),
+            html.Span(f"{problems} with problems (those fields are not applied)", className="badge badge-red") if problems else None,
+        ],
+        style={"marginBottom": "6px"},
+    )
+    if not shown:
+        return html.Div([head, html.Div("The samples already have what the sheet says.", className="empty-state-sub")])
+    rows = sorted(shown, key=lambda row: (not row.problems, row.label))
+    table = html.Table(
+        [
+            html.Thead(html.Tr([html.Th(name) for name in ("Sample", "Type and fields", "Problems", "Sheet row")])),
+            html.Tbody(
+                [
+                    html.Tr(
+                        [
+                            html.Td(row.label),
+                            html.Td("; ".join(row.changes) or "—", style={"fontSize": "12px"}),
+                            html.Td("; ".join(row.problems) or "—", style={"fontSize": "12px", "color": "var(--danger, #b42318)" if row.problems else None}),
+                            html.Td(row.source or "—", style={"fontSize": "11px", "opacity": 0.8}),
+                        ]
+                    )
+                    for row in rows
+                ]
+            ),
+        ],
+        className="parafish-table",
+    )
+    return html.Div([html.Div("Type and other columns", className="param-section-title"), head, html.Div(table, style={"maxHeight": "300px", "overflowY": "auto"})])
+
+
 def register_callbacks(app: Any) -> None:
     @app.callback(
         Output("store-sample-sheet", "data"),
@@ -208,10 +265,13 @@ def register_callbacks(app: Any) -> None:
         reading = sheet.read_sample_sheet(data, filename or "sheet.xlsx")
         stored = {
             "filename": filename,
-            "rows": [{"sheet": row.sheet, "line": row.line, "sample": row.sample, "hosts": row.hosts} for row in reading.rows],
+            "rows": [{"sheet": row.sheet, "line": row.line, "sample": row.sample, "hosts": row.hosts, "fields": row.fields} for row in reading.rows],
             "notes": reading.notes,
         }
+        columns = sorted({key for row in reading.rows for key in row.fields}, key=lambda key: (key not in sheet.KNOWN_FIELDS, key.lower()))
         status = f"{filename}: {len(reading.rows)} rows with a sample name."
+        if columns:
+            status += f" Columns besides the host: {', '.join(columns)}."
         # Codes the dictionary does not cover yet are added as empty lines to fill in.
         dictionary, _ = sheet.parse_dictionary(dictionary_text or "")
         missing = sheet.codes_without_species(reading, dictionary)
@@ -221,6 +281,52 @@ def register_callbacks(app: Any) -> None:
             new_text = (lines + "\n" if lines else "") + "\n".join(f"{code} = " for code in missing)
             status += f" Write the species for: {', '.join(missing)}."
         return stored, status, new_text
+
+    @app.callback(
+        Output("download-sheet-template", "data"),
+        Input("btn-sheet-template", "n_clicks"),
+        prevent_initial_call=True,
+    )
+    def _template(n_clicks):
+        if not n_clicks:
+            raise PreventUpdate
+        return {"content": sheet.template_csv(), "filename": "parafish_sample_sheet.csv", "type": "text/csv"}
+
+    @app.callback(
+        Output("details-import-preview", "children"),
+        Input("store-sample-sheet", "data"),
+        Input("store-samples", "data"),
+    )
+    def _preview_details(sheet_data, samples_data):
+        samples = (samples_data or {}).get("samples") or []
+        if not sheet_data or not samples:
+            return None
+        plan, _ = sheet.plan_details(_reading_from_store(sheet_data), samples)
+        return _details_preview(plan)
+
+    @app.callback(
+        Output("group-by-field", "options"),
+        Input("store-samples", "data"),
+    )
+    def _group_fields(samples_data):
+        samples = (samples_data or {}).get("samples") or []
+        return [{"label": name, "value": name} for name in sheet.field_names(samples)]
+
+    @app.callback(
+        Output("store-samples", "data", allow_duplicate=True),
+        Output("group-by-result", "children"),
+        Input("group-by-field", "value"),
+        State("store-samples", "data"),
+        prevent_initial_call=True,
+    )
+    def _group_by(field_name, samples_data):
+        samples = (samples_data or {}).get("samples") or []
+        if not field_name or not samples:
+            raise PreventUpdate
+        count = sheet.group_by(samples, field_name)
+        groups = sorted({sample["group"] for sample in samples if sample.get("group")})
+        shown = ", ".join(groups[:8]) + (f" and {len(groups) - 8} more" if len(groups) > 8 else "")
+        return {**samples_data, "samples": samples}, f"{count} sample(s) grouped by {field_name}: {shown}."
 
     @app.callback(
         Output("host-import-preview", "children"),
@@ -240,10 +346,16 @@ def register_callbacks(app: Any) -> None:
             hint = "Load the samples and a sample sheet to see what would be filled." if not sheet_data else "Load the FASTQ files first."
             return html.Div(hint, className="empty-state-sub"), "Apply", True, dictionary_status
         spine = _spine()
-        plan, notes = sheet.plan_import(_reading_from_store(sheet_data), samples, dictionary, spine, overwrite=bool(overwrite))
+        reading = _reading_from_store(sheet_data)
+        plan, notes = sheet.plan_import(reading, samples, dictionary, spine, overwrite=bool(overwrite))
         applied = sum(1 for row in plan if row.status in sheet.APPLIED)
-        label = f"Apply {applied} host(s)" if applied else "Nothing to apply"
-        return _preview(plan, notes, spine is not None), label, applied == 0, dictionary_status
+        details = sum(1 for row in sheet.plan_details(reading, samples)[0] if row.changes)
+        parts = [f"{applied} host(s)"] if applied else []
+        parts += [f"details of {details} sample(s)"] if details else []
+        label = f"Apply {' and '.join(parts)}" if parts else "Nothing to apply"
+        if not any(row.hosts for row in reading.rows):
+            return None, label, not parts, dictionary_status
+        return _preview(plan, notes, spine is not None), label, not parts, dictionary_status
 
     @app.callback(
         Output("store-samples", "data", allow_duplicate=True),
@@ -268,9 +380,12 @@ def register_callbacks(app: Any) -> None:
             if not sheet_data:
                 raise PreventUpdate
             # The plan is recomputed from the same inputs the preview showed.
-            plan, _ = sheet.plan_import(_reading_from_store(sheet_data), samples, dictionary, spine, overwrite=bool(overwrite))
+            reading = _reading_from_store(sheet_data)
+            # Types first: a sample the sheet calls a blank then gets no host.
+            details = sheet.apply_details(sheet.plan_details(reading, samples)[0], samples)
+            plan, _ = sheet.plan_import(reading, samples, dictionary, spine, overwrite=bool(overwrite))
             changed = sheet.apply_plan(plan, samples)
-            message = f"{changed} sample(s) got their host from the sheet."
+            message = f"{changed} sample(s) got their host from the sheet; {details} got their type or other details."
         else:
             selected = [sample for sample in samples if sample.get("selected")]
             if not selected:

@@ -1465,6 +1465,7 @@ def register_callbacks(app: Any) -> None:
                     negative_samples=negative_control_ids(run_config.samples),
                     contaminant_threshold=run_config.vsearch_params.get("contaminant_threshold"),
                     sample_types={sample.internal_id: sample.sample_type for sample in run_config.samples},
+                    sample_metadata={sample.internal_id: sample.metadata for sample in run_config.samples},
                     groups={sample.internal_id: sample.group for sample in run_config.samples if sample.group},
                     detection_min_reads=run_config.vsearch_params.get("detection_min_reads"),
                     detection_min_relative_abundance=run_config.vsearch_params.get("detection_min_relative_abundance"),

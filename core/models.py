@@ -116,6 +116,9 @@ class Sample:
 	# Plan 1.7: one of SAMPLE_TYPES. ``is_control`` stays the "not a biological sample"
 	# flag the rest of the code reads, and follows the type.
 	sample_type: str = SAMPLE
+	# Plan 5.2: what the sample sheet says besides the host and the type: tissue,
+	# individual, site, date, and any other column (Season...), as text by column.
+	metadata: Dict[str, str] = field(default_factory=dict)
 
 	def __post_init__(self):
 		self.sample_type = sample_type_of(self.sample_type, self.is_control)

@@ -42,6 +42,14 @@ from typing import Dict, Iterable, List, Optional, Tuple
 _HEADERS = json.loads((Path(__file__).with_name("sample_sheet_headers.json")).read_text(encoding="utf-8"))
 SAMPLE_HEADERS = tuple(_HEADERS["sample"])
 HOST_HEADERS = tuple(_HEADERS["host"])
+# Plan 5.2: the columns besides the sample and the host. The known ones are stored under
+# these keys; any other named column is kept under its own header (Season, Group...).
+KNOWN_FIELDS = ("sample_type", "tissue", "individual", "site", "date")
+FIELD_HEADERS = {name: tuple(_HEADERS[name]) for name in KNOWN_FIELDS}
+# File columns (r1, r2): matching loaded FASTQ files is done by name; reading files from
+# paths on the server is plan 3.5. They are not kept as fields.
+READ_HEADERS = tuple(_HEADERS["reads"])
+TEMPLATE_COLUMNS = ("sample_id", "host_species", "sample_type", "tissue", "individual", "site", "date", "group")
 # Gills are "G" (guelra) in some sheets and "B" (brânquias) in the file names.
 DEFAULT_TISSUE_SYNONYMS = {"G": "B"}
 # File-name tokens that are not part of the sample's identity.
@@ -98,6 +106,8 @@ class SheetRow:
     line: int  # 1-based row in the sheet, header = 1
     sample: str
     hosts: List[str]  # every host-like column, in order (Host, Host.1, ...)
+    # Plan 5.2: the other non-empty cells, by KNOWN_FIELDS key or by the column's header.
+    fields: Dict[str, str] = field(default_factory=dict)
 
 
 @dataclass
@@ -106,13 +116,28 @@ class SheetReading:
     notes: List[str] = field(default_factory=list)
 
 
+def _header_name(cell) -> str:
+    return re.sub(r"\.\d+$", "", clean_text(cell).lower())  # pandas' Host.1
+
+
 def _header_index(header: List[str], names: Tuple[str, ...]) -> List[int]:
-    found = []
+    return [index for index, cell in enumerate(header) if _header_name(cell) in names]
+
+
+def _field_columns(header: List[str], taken: set) -> Dict[int, str]:
+    """``{column: key}`` for every named column besides the sample, host and file columns."""
+    columns: Dict[int, str] = {}
+    used: set = set()
     for index, cell in enumerate(header):
-        name = re.sub(r"\.\d+$", "", clean_text(cell).lower())  # pandas' Host.1
-        if name in names:
-            found.append(index)
-    return found
+        name = _header_name(cell)
+        if index in taken or not name or name in READ_HEADERS or name.startswith("unnamed"):
+            continue
+        key = next((known for known, names in FIELD_HEADERS.items() if name in names), clean_text(cell))
+        if key in used:  # a second column with the same meaning: the first one wins
+            continue
+        used.add(key)
+        columns[index] = key
+    return columns
 
 
 def _rows_from_table(sheet: str, table: List[List[str]], reading: SheetReading) -> None:
@@ -124,15 +149,17 @@ def _rows_from_table(sheet: str, table: List[List[str]], reading: SheetReading) 
     header = table[header_line]
     sample_column = _header_index(header, SAMPLE_HEADERS)[0]
     host_columns = _header_index(header, HOST_HEADERS)
-    if not host_columns:
-        reading.notes.append(f"Sheet '{sheet}': no host column (expected a header such as Host); skipped.")
+    field_columns = _field_columns(header, {sample_column, *host_columns})
+    if not host_columns and not field_columns:
+        reading.notes.append(f"Sheet '{sheet}': only a sample column (expected others such as Host or Sample type); skipped.")
         return
     for number, row in enumerate(table[header_line + 1 :], start=header_line + 2):
         sample = row[sample_column] if sample_column < len(row) else ""
         if not sample:
             continue
         hosts = [row[column] for column in host_columns if column < len(row) and row[column]]
-        reading.rows.append(SheetRow(sheet, number, sample, hosts))
+        fields = {key: row[column] for column, key in field_columns.items() if column < len(row) and row[column]}
+        reading.rows.append(SheetRow(sheet, number, sample, hosts, fields))
 
 
 def read_sample_sheet(data: bytes, filename: str) -> SheetReading:
@@ -391,7 +418,8 @@ def plan_import(
         def add(status, species="", message=""):
             plan.append(PlanRow(sample_id, label, current, species, status, message or STATUS_TEXT[status], source))
 
-        if CONTROL_PATTERN.search(label or ""):
+        typed = [parse_sample_type(row.fields.get("sample_type", "")) for row, _ in entries]
+        if CONTROL_PATTERN.search(label or "") or sample.get("is_control") or any(kind and kind != "sample" for kind in typed):
             add(CONTROL)
             continue
         if sample_id in ambiguous and not entries:
@@ -433,6 +461,167 @@ def apply_plan(plan: List[PlanRow], samples: List[dict]) -> int:
             by_id[row.sample_id]["host"] = row.species
             changed += 1
     return changed
+
+
+# ── plan 5.2: sample type and the other columns ─────────────────────────────
+
+# What labs write in a sample-type column, by type (input vocabulary, in the JSON file).
+_SAMPLE_TYPE_WORDS = {kind: tuple(words) for kind, words in _HEADERS["sample_type_values"].items()}
+_SAMPLE_TYPE_LOOKUP = {word: kind for kind, words in _SAMPLE_TYPE_WORDS.items() for word in words}
+
+
+def parse_sample_type(text: str) -> Optional[str]:
+    """A sample type from what a sheet says (English or Portuguese), or None if unknown."""
+    value = clean_text(text).lower().replace("_", " ").replace("-", " ")
+    value = " ".join(value.split())
+    if not value:
+        return None
+    return _SAMPLE_TYPE_LOOKUP.get(value) or (value.replace(" ", "_") if value.replace(" ", "_") in _SAMPLE_TYPE_WORDS else None)
+
+
+_DATE_FORMATS = ("%Y-%m-%d", "%Y-%m-%d %H:%M:%S", "%d/%m/%Y", "%d-%m-%Y", "%d.%m.%Y", "%Y/%m/%d")
+
+
+def normalize_date(text: str) -> Optional[str]:
+    """ISO 8601 (``2023-05-04``) from the date formats sheets use, a year-month or a year; None if not a date.
+
+    Day-first for the ambiguous ``04/05/2023``: the labs this was written for write dates so.
+    """
+    from datetime import datetime
+
+    value = clean_text(text)
+    for form in _DATE_FORMATS:
+        try:
+            return datetime.strptime(value, form).date().isoformat()
+        except ValueError:
+            continue
+    if re.fullmatch(r"(19|20)\d\d(-(0[1-9]|1[0-2]))?", value):
+        return value
+    return None
+
+
+@dataclass
+class DetailsRow:
+    """What the sheet gives one loaded sample besides the host."""
+
+    sample_id: str
+    label: str
+    sample_type: str  # "" when the sheet says nothing
+    fields: Dict[str, str]
+    changes: List[str]
+    problems: List[str]
+    source: str
+
+
+def plan_details(reading: SheetReading, samples: List[dict], tissue_synonyms: Optional[Dict[str, str]] = None) -> Tuple[List[DetailsRow], List[str]]:
+    """The sample type and other fields each loaded sample would get, with the problems found per sample.
+
+    Rows of several sheets (a TOTAL sheet and one per host) are merged per sample; a field
+    two rows give different values is a problem and is not applied. A row that fits more
+    than one sample applies to none. An unknown sample type or a date that is not one is a
+    problem of that field only.
+    """
+    matches = match_rows(reading.rows, samples, tissue_synonyms)
+    per_sample: Dict[str, List[SheetRow]] = {}
+    ambiguous: Dict[str, List[SheetRow]] = {}
+    for match in matches:
+        if len(match.samples) == 1:
+            per_sample.setdefault(match.samples[0], []).append(match.row)
+        for sample_id in match.samples if len(match.samples) > 1 else []:
+            ambiguous.setdefault(sample_id, []).append(match.row)
+
+    plan: List[DetailsRow] = []
+    for sample in samples:
+        sample_id = sample.get("internal_id")
+        rows = per_sample.get(sample_id, [])
+        if not rows and sample_id not in ambiguous:
+            continue
+        label = sample.get("display_label") or sample_id
+        source = "; ".join(dict.fromkeys(f"{row.sheet}:{row.line} ({row.sample})" for row in rows))
+        problems: List[str] = []
+        if not rows:
+            where = ", ".join(f"{row.sheet}:{row.line}" for row in ambiguous[sample_id])
+            plan.append(DetailsRow(sample_id, label, "", {}, [], [f"a row of the sheet matches more than one sample ({where})"], ""))
+            continue
+        values: Dict[str, List[str]] = {}
+        for row in rows:
+            for key, value in row.fields.items():
+                values.setdefault(key, [])
+                if value not in values[key]:
+                    values[key].append(value)
+        fields: Dict[str, str] = {}
+        sample_type = ""
+        for key, found in values.items():
+            if len(found) > 1:
+                problems.append(f"{key}: rows disagree ({' / '.join(found)})")
+                continue
+            value = found[0]
+            if key == "sample_type":
+                kind = parse_sample_type(value)
+                if kind is None:
+                    problems.append(f"sample type '{value}' not understood (sample, extraction blank, PCR blank, field blank, negative or positive control)")
+                else:
+                    sample_type = kind
+                continue
+            if key == "date":
+                date = normalize_date(value)
+                if date is None:
+                    problems.append(f"date '{value}' not understood (use 2023-05-04 or 04/05/2023)")
+                    continue
+                value = date
+            fields[key] = value
+        current_fields = dict(sample.get("metadata") or {})
+        changes = [f"{key}: {current_fields.get(key) or '—'} → {value}" for key, value in fields.items() if current_fields.get(key) != value]
+        current_type = sample.get("sample_type") or ("negative_control" if sample.get("is_control") else "sample")
+        if sample_type and sample_type != current_type:
+            changes.insert(0, f"type: {current_type} → {sample_type}")
+        plan.append(DetailsRow(sample_id, label, sample_type, fields, changes, problems, source))
+    return plan, []
+
+
+def apply_details(plan: List[DetailsRow], samples: List[dict]) -> int:
+    """Write sample types and fields. Returns how many samples changed."""
+    by_id = {sample.get("internal_id"): sample for sample in samples}
+    changed = 0
+    for row in plan:
+        sample = by_id.get(row.sample_id)
+        if sample is None or not row.changes:
+            continue
+        if row.sample_type:
+            sample["sample_type"] = row.sample_type
+            sample["is_control"] = row.sample_type != "sample"
+        sample["metadata"] = {**(sample.get("metadata") or {}), **row.fields}
+        changed += 1
+    return changed
+
+
+def field_names(samples: List[dict]) -> List[str]:
+    """Every field the samples carry, known ones first: the choices for grouping."""
+    names = {key for sample in samples for key, value in (sample.get("metadata") or {}).items() if value}
+    return [name for name in KNOWN_FIELDS if name in names] + sorted(names - set(KNOWN_FIELDS), key=str.lower)
+
+
+def group_by(samples: List[dict], field_name: str) -> int:
+    """Set each sample's group to its value of ``field_name``. Returns how many samples have one."""
+    count = 0
+    for sample in samples:
+        value = (sample.get("metadata") or {}).get(field_name) or ""
+        sample["group"] = value or None
+        count += bool(value)
+    return count
+
+
+def template_csv() -> str:
+    """A sample sheet to fill in: the columns, and three example rows."""
+    rows = [
+        TEMPLATE_COLUMNS,
+        ("APTL64B", "Trisopterus luscus", "sample", "gills", "APTL64", "Matosinhos", "2023-05-04", "spring"),
+        ("APTL64F", "Trisopterus luscus", "sample", "liver", "APTL64", "Matosinhos", "2023-05-04", "spring"),
+        ("BLANK_EXT1", "", "extraction blank", "", "", "", "2023-05-04", ""),
+    ]
+    out = io.StringIO()
+    csv.writer(out, lineterminator="\n").writerows(rows)
+    return out.getvalue()
 
 
 def codes_without_species(reading: SheetReading, dictionary: Dict[str, str]) -> List[str]:

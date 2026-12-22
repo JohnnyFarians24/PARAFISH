@@ -498,6 +498,7 @@ def write_phyloseq_bundle(
     control_samples: Optional[list[str]] = None,
     groups: Optional[dict[str, str]] = None,
     sample_types: Optional[dict[str, str]] = None,
+    sample_metadata: Optional[dict[str, dict]] = None,
 ) -> dict[str, Path]:
     """Write the three tables phyloseq imports, plus the R script that assembles them.
 
@@ -550,7 +551,12 @@ def write_phyloseq_bundle(
     sample_path = out_dir / "sample_data.tsv"
     with sample_path.open("w", newline="", encoding="utf-8") as handle:
         writer = csv.writer(handle, delimiter="\t")
-        writer.writerow(["sample_id", "group", "is_control", "reads", "sample_type"])
+        # Plan 5.2: the sample sheet's fields follow, known ones first, one column each.
+        metadata = sample_metadata or {}
+        present = {key for values in metadata.values() for key, value in (values or {}).items() if value}
+        known = ("tissue", "individual", "site", "date")
+        extra = [key for key in known if key in present] + sorted(present - set(known) - {"sample_id", "group", "is_control", "reads", "sample_type"}, key=str.lower)
+        writer.writerow(["sample_id", "group", "is_control", "reads", "sample_type", *extra])
         for sample_index, sample in enumerate(samples):
             writer.writerow(
                 [
@@ -559,6 +565,7 @@ def write_phyloseq_bundle(
                     "yes" if sample in controls else "no",
                     int(counts[sample_index].sum()),
                     (sample_types or {}).get(sample) or ("negative_control" if sample in controls else "sample"),
+                    *((metadata.get(sample) or {}).get(key, "") for key in extra),
                 ]
             )
     written["phyloseq_sample_data"] = sample_path
@@ -725,6 +732,7 @@ def build_database_metrics(
     negative_samples: Optional[list[str]] = None,
     contaminant_threshold=None,
     sample_types: Optional[dict[str, str]] = None,
+    sample_metadata: Optional[dict[str, dict]] = None,
     groups: Optional[dict[str, str]] = None,
     rank: str = "genus",
     detection_min_reads=None,
@@ -817,6 +825,7 @@ def build_database_metrics(
                 control_samples=control_samples,
                 groups=groups,
                 sample_types=types,
+                sample_metadata=sample_metadata,
             )
         )
     except Exception:

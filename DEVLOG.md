@@ -1,5 +1,39 @@
 # DEVLOG
 
+## 2026-12-22 — Plan 5.2: the sample sheet gives the type, tissue, individual, site, date and groups
+
+The host import (1.6) read only a sample and a host column. The same sheet now gives:
+- **the sample type**, in English or Portuguese: "amostra", "branco de extração", "branco de PCR",
+  NTC, mock, "controlo positivo"...;
+- **tissue, individual, site and date**, under their usual headers (also "Nº peixe", "Local",
+  "Data"...);
+- **any other named column** (Season, Group...), kept as a field of the sample under its own name.
+
+The words are in `core/sample_sheet_headers.json`.
+
+**How it is applied:**
+- Rows of several sheets (a TOTAL sheet and one per host) are merged per sample.
+- When two rows give a field different values, that field is reported and not applied.
+- An unknown type or a date that is not a date is a problem of that field only.
+- Dates become ISO (day first for 04/05/2023).
+- A sample the sheet calls a blank gets no host.
+- The preview lists every change and problem per sample, and one Apply writes hosts and details.
+- **Group samples by** sets every sample's group from a field. The group is what the ordination,
+  PERMANOVA and grouped tables already use.
+- The fields are carried in the run's samples and added to the phyloseq `sample_data.tsv` as
+  columns, after the sample type.
+- **Download a template** gives the columns to fill in.
+
+**On the thesis Samples.xlsx (18S):** the workbook has five sheets: TOTAL 18S, and APTL, GBMM,
+SIMM and SAC with a "Nº PEIXE" column. Of the 141 FASTQ pairs, 139 get Season and individual
+with no problem reported, and grouping by Season gives Spring 50, Fall 40, Winter 35, Summer 15.
+
+The two left are GBMM21F_B and GBMM21F_N, two sequencings of the same piece (21F). No row names
+them, and they are reported as "not in sheet" instead of guessed.
+
+**Not done here:** sample rows that create the samples from r1/r2 paths on the server. They
+need plan 3.5 (files without the browser); file columns are read and ignored until then.
+
 ## 2026-12-22 — Plan 2.6: DADA2 reads the primer-trimmed reads, truncated where their quality says; pseudo-pooling as an option
 
 **Why.** The thesis ASV branch kept 75.0% of the MiCOI pairs against 87.9% for the OTUs (4.3). It

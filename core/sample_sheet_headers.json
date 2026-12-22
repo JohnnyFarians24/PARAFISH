@@ -1,5 +1,157 @@
 {
-  "_comment": "Column names a sample sheet may use (lower case), read by core/sample_sheet.py. Input vocabulary, in the languages the labs write in; not text shown to users.",
-  "sample": ["sample", "amostra", "sample name", "sample_name", "sampleid", "sample id", "sample_id", "nome", "name", "id"],
-  "host": ["host", "hospedeiro", "host species", "host_species", "peixe", "fish", "species", "espécie", "especie"]
+  "_comment": "Column names a sample sheet may use (lower case), read by core/sample_sheet.py. Input vocabulary, in the languages the labs write in; not text shown to users. Columns that are none of these are kept as the sample's own fields (Season, Group...), usable as groups.",
+  "sample": [
+    "sample",
+    "amostra",
+    "sample name",
+    "sample_name",
+    "sampleid",
+    "sample id",
+    "sample_id",
+    "nome",
+    "name",
+    "id"
+  ],
+  "host": [
+    "host",
+    "hospedeiro",
+    "host species",
+    "host_species",
+    "peixe",
+    "fish",
+    "species",
+    "espécie",
+    "especie"
+  ],
+  "sample_type": [
+    "sample_type",
+    "sample type",
+    "type",
+    "tipo",
+    "tipo de amostra",
+    "tipo_amostra",
+    "control",
+    "controlo"
+  ],
+  "tissue": [
+    "tissue",
+    "tecido",
+    "organ",
+    "órgão",
+    "orgao",
+    "tissue_type"
+  ],
+  "individual": [
+    "individual",
+    "indivíduo",
+    "individuo",
+    "fish_id",
+    "fish id",
+    "fish number",
+    "fish no",
+    "nº peixe",
+    "n peixe",
+    "no peixe",
+    "n.º peixe",
+    "numero peixe",
+    "número peixe",
+    "specimen",
+    "espécime",
+    "especime",
+    "specimen_id"
+  ],
+  "site": [
+    "site",
+    "local",
+    "location",
+    "locality",
+    "localidade",
+    "region",
+    "região",
+    "regiao",
+    "station",
+    "estação",
+    "estacao",
+    "sampling site"
+  ],
+  "date": [
+    "date",
+    "data",
+    "collection_date",
+    "collection date",
+    "sampling date",
+    "data de colheita",
+    "data colheita"
+  ],
+  "reads": [
+    "r1",
+    "r2",
+    "fastq",
+    "fastq_r1",
+    "fastq_r2",
+    "read1",
+    "read2",
+    "forward",
+    "reverse",
+    "file",
+    "ficheiro"
+  ],
+  "sample_type_values": {
+    "sample": [
+      "sample",
+      "amostra",
+      "biological sample",
+      "amostra biológica",
+      "amostra biologica",
+      "s"
+    ],
+    "field_blank": [
+      "field blank",
+      "branco de campo",
+      "filtration blank",
+      "branco de filtração",
+      "branco de filtracao",
+      "fb"
+    ],
+    "extraction_blank": [
+      "extraction blank",
+      "branco de extração",
+      "branco de extracao",
+      "branco extração",
+      "branco extracao",
+      "extraction negative",
+      "negativo de extração",
+      "negativo de extracao",
+      "eb"
+    ],
+    "pcr_blank": [
+      "pcr blank",
+      "branco de pcr",
+      "branco pcr",
+      "pcr negative",
+      "negativo de pcr",
+      "ntc",
+      "no template control"
+    ],
+    "negative_control": [
+      "negative control",
+      "controlo negativo",
+      "controle negativo",
+      "negative",
+      "negativo",
+      "blank",
+      "branco",
+      "nc"
+    ],
+    "positive_control": [
+      "positive control",
+      "controlo positivo",
+      "controle positivo",
+      "positive",
+      "positivo",
+      "mock",
+      "mock community",
+      "pc"
+    ]
+  }
 }
