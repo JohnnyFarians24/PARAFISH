@@ -142,6 +142,30 @@ def register_callbacks(app: Any) -> None:
         return f"{recommendation} | {note}" if note else recommendation
 
 
+    def _custom_db_loaded(dest: Path, filename: str, uploaded: bool):
+        """Validate a reference FASTA and say how it will be used; an uploaded copy that fails is removed."""
+        from databases.custom_db import CustomDBConfig
+
+        config = CustomDBConfig(dest)
+        valid, error = config.validate()
+        if not valid:
+            if uploaded:
+                dest.unlink(missing_ok=True)
+            return html.Div(f"Invalid file: {error}", className="badge badge-amber"), no_update
+        if config.kind == "blast":
+            note = "Sequences will be compared against it with BLAST (blastn)."
+        else:
+            note = "Headers carry taxonomy (;tax=); it will be used for SINTAX classification."
+        status = html.Div(
+            [
+                html.Div(f"✓ {filename} loaded" + ("" if uploaded else " (read in place on the server)"), style={"color": "#3fb950", "fontWeight": "700"}),
+                html.Div(note, className="empty-state-sub"),
+                html.Div("Run the pipeline (or the Databases stage) to see the comparison.", className="empty-state-sub"),
+            ],
+            style={"padding": "8px 10px", "borderRadius": "8px", "background": "rgba(63,185,80,0.10)", "border": "1px solid rgba(63,185,80,0.35)"},
+        )
+        return status, {"path": str(dest), "kind": config.kind, "filename": filename}
+
     @app.callback(
         Output("setup-custom-db-status", "children"),
         Output("store-custom-db", "data"),
@@ -151,8 +175,6 @@ def register_callbacks(app: Any) -> None:
         prevent_initial_call=True,
     )
     def _handle_setup_custom_db(contents, filename, project_data):
-        from databases.custom_db import CustomDBConfig
-
         if not contents or not filename:
             raise PreventUpdate
         if not _is_supported_custom_db_filename(filename):
@@ -169,24 +191,39 @@ def register_callbacks(app: Any) -> None:
             dest.write_bytes(decode_upload_content(contents))
         except Exception as exc:
             return html.Div(f"Could not read the upload: {exc}", className="badge badge-amber"), no_update
-        config = CustomDBConfig(dest)
-        valid, error = config.validate()
-        if not valid:
-            dest.unlink(missing_ok=True)
-            return html.Div(f"Invalid file: {error}", className="badge badge-amber"), no_update
-        if config.kind == "blast":
-            note = "Sequences will be compared against it with BLAST (blastn)."
-        else:
-            note = "Headers carry taxonomy (;tax=); it will be used for SINTAX classification."
-        status = html.Div(
-            [
-                html.Div(f"✓ {filename} loaded", style={"color": "#3fb950", "fontWeight": "700"}),
-                html.Div(note, className="empty-state-sub"),
-                html.Div("Run the pipeline (or the Databases stage) to see the comparison.", className="empty-state-sub"),
-            ],
-            style={"padding": "8px 10px", "borderRadius": "8px", "background": "rgba(63,185,80,0.10)", "border": "1px solid rgba(63,185,80,0.35)"},
-        )
-        return status, {"path": str(dest), "kind": config.kind, "filename": filename}
+        return _custom_db_loaded(dest, filename, uploaded=True)
+
+    # Plan 3.5: a reference of any size, read where it is in a data folder of the server.
+    @app.callback(
+        Output("setup-server-custom-db", "options"),
+        Input("url", "pathname"),
+    )
+    def _server_references(pathname):
+        from core import data_roots
+
+        if pathname not in (None, "/", "/setup"):
+            raise PreventUpdate
+        return [
+            {"label": f"{item['path']}  ·  {item['size'] / 1e6:.0f} MB", "value": item["path"]}
+            for item in data_roots.reference_files()
+        ]
+
+    @app.callback(
+        Output("setup-custom-db-status", "children", allow_duplicate=True),
+        Output("store-custom-db", "data", allow_duplicate=True),
+        Input("setup-server-custom-db", "value"),
+        prevent_initial_call=True,
+    )
+    def _use_server_reference(path):
+        from core import data_roots
+
+        if not path:
+            raise PreventUpdate
+        try:
+            resolved = data_roots.resolve_within(path)
+        except data_roots.OutsideDataRoots as exc:
+            return html.Div(str(exc), className="badge badge-red"), no_update
+        return _custom_db_loaded(Path(path), resolved.name, uploaded=False)
 
     @app.callback(
         Output("setup-preflight", "children"),

@@ -21,6 +21,9 @@ services:
       - ${HOST_DB_ROOT:-./data/dbs}/packages:/data/packages:rw
       - ${HOST_RUNS_DIR:-./data/runs}:/data/runs:rw
       - ${HOST_CONFIG_DIR:-./data/config}:/data/config:ro
+      # Plan 3.5: the reads, read in place from the Samples page (PARAFISH_DATA_ROOTS) and
+      # never written: large runs need not pass through the browser.
+      - ${HOST_READS_DIR:-./data/reads}:/data/reads:ro
     restart: unless-stopped
     environment:
       PYTHONDONTWRITEBYTECODE: "1"

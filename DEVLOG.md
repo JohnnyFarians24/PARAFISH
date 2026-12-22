@@ -1,5 +1,60 @@
 # DEVLOG
 
+## 2026-12-22 — Plan 3.5: reads and references from folders of the server; uploads in parts that resume
+
+**Why.** dcc.Upload carries every file through the page as base64, in memory, in one request.
+Firefox gave up at about 150 MB, an interrupted upload started over, and references over 500 MB
+only went in from the command line. So the Guadiana run never ran whole from the interface.
+
+**Server folders (`core/data_roots.py`, Samples → "From a folder on the server").**
+- The administrator lists the folders PARAFISH may read in `PARAFISH_DATA_ROOTS`, e.g.
+  `Reads=/data/reads`. In Docker, `HOST_READS_DIR` is mounted there read-only.
+- The page browses those folders, and **Load** turns the FASTQ files of one folder into samples
+  that point at the files where they are. Nothing is copied or written.
+- Every path is resolved (`..` and symbolic links included) and must lie inside one of the
+  folders. A link leading out is neither listed nor read.
+- In Setup, a reference FASTA in those folders can be chosen as the custom database, of any
+  size, read in place. Its BLAST database is still built in the run folder.
+
+**Uploads in parts (`core/chunked_upload.py`, `assets/chunked_upload.js`).** For files on the
+user's own computer:
+- The page sends each file in 8 MB parts to `POST /upload/part`.
+- The server appends a part only if it starts where the file on disk ends, so a part sent twice
+  or out of order is not written.
+- Each failed part is retried five times, with a growing wait.
+- If the upload stops (network, closed laptop), choosing the same files again resumes from
+  `GET /upload/received`. The batch id is derived from the names, sizes and dates, so it finds
+  the parts already sent.
+- Only FASTQ and ZIP names are accepted, reduced to their last component. ZIPs are read as a stream.
+
+**Checked in a real browser** (Chrome with Playwright, the app served as in production):
+- Two 28 MB FASTQ files were cut off after three parts (24 MB): "Upload stopped… choose the same
+  files again". Choosing them again resumed at byte 25,165,824. Both files arrived identical
+  (MD5) and became one sample.
+- A server folder was opened and loaded: "Loaded in place from the server", and the samples
+  point at the original files.
+
+**The Guadiana COI run from the interface.** The hard-linked FASTQ files of both assays were put
+in a data folder. Each assay was loaded through the page's own callbacks over HTTP (folder
+list, navigation, Load), and the stores they returned were run with the engine the Run button
+starts.
+
+| Assay | Samples | Pairs | Kept to the OTU table | OTUs | Time (2 cores) |
+|---|---|---|---|---|---|
+| MiCOI | 38 | 4,193,485 | 3,781,794 (90.2%) | 18,242 | 66 min |
+| FishATL_Cocktail2 | 38 | 2,874,725 | 1,934,447 (67.3%) | 83,133 | 39 min |
+
+All 76 samples went from a server folder to OTU tables with no file passing through the browser.
+The defaults keep singletons (`min_unique_size` 1), which is why the OTU counts are high. FishATL also
+carries its off-target products (plan 2.4), so fewer of its pairs reach the table.
+
+Both assays ran QC, preprocessing and analysis. The taxonomy stage waits for the BOLD COI package,
+which is built on the laboratory server.
+
+`tests/test_data_roots.py` tests that paths outside the folders are refused (`..`, absolute,
+links, no folder configured). `tests/test_chunked_upload.py` tests parts in and out of order,
+resuming, names, ids and the size limit.
+
 ## 2026-12-22 — Plan 5.3: findings by fish (thesis Table 19, made by the platform)
 
 The thesis built Table 19 with scripts outside the platform: parasite groups, OTUs, reads, best

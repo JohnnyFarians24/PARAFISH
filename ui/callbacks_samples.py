@@ -177,6 +177,114 @@ def _write_uploaded_files(entries: list[dict], project_data: dict | None) -> tup
 	return run_root, written
 
 
+def _samples_from_files(written_files: list[dict], run_root: Path, project_data, existing_samples_data, headline: str, preview: str | None = None, location: str | None = None):
+	"""Samples from FASTQ files already on disk (uploaded, or in a server data folder), merged into the store."""
+	filenames_only = [item["filename"] for item in written_files]
+	samples = parse_sample_names(filenames_only)
+	for sample in samples:
+		base = sample["display_label"]
+		for item in written_files:
+			item_base, mate = _split_filename(item["filename"])
+			if item_base == base and mate == "1":
+				sample["r1_path"] = item["path"]
+			if item_base == base and mate == "2":
+				sample["r2_path"] = item["path"]
+		if "r1_path" not in sample:
+			match = next((item for item in written_files if _split_filename(item["filename"])[0] == base), None)
+			if match:
+				sample["r1_path"] = match["path"]
+				sample["r2_path"] = None
+		if not sample.get("r2_path"):
+			sample["r2_path"] = None
+	run_config = build_run_config(project_data, {"samples": samples})
+	run_config.dada2_params["ref_fasta"] = resolve_default_dada2_reference()
+	if getattr(run_config, "analysis_method", "vsearch") in {"dada2", "both"} and not run_config.dada2_params.get("ref_fasta"):
+		run_config.dada2_params["ref_fasta"] = None
+	status_children = [
+		html.Div(headline, className="status-pill"),
+		html.Div(f"{len(samples)} sample group(s) detected in {location or run_root}", className="mini-note"),
+	]
+	if preview:
+		status_children.append(html.Div(preview[:80], className="mini-note"))
+	existing_samples = (existing_samples_data or {}).get("samples") or []
+	existing_ids = {s["internal_id"] for s in existing_samples if s.get("internal_id")}
+	new_samples = [s for s in samples if s.get("internal_id") not in existing_ids]
+	merged_samples = existing_samples + new_samples
+
+	existing_files = (existing_samples_data or {}).get("files") or []
+	merged_files = existing_files + written_files
+	for sample in merged_samples:
+		r1_name = PurePosixPath(sample["r1"]).name if sample.get("r1") else None
+		r2_name = PurePosixPath(sample["r2"]).name if sample.get("r2") else None
+		for item in written_files:
+			if r1_name and item["filename"] == r1_name:
+				sample["r1_path"] = item["path"]
+				sample["paths"]["r1"] = item["path"]
+			if r2_name and item["filename"] == r2_name:
+				sample["r2_path"] = item["path"]
+				sample["paths"]["r2"] = item["path"]
+		# SE fallback
+		if not sample.get("r1_path"):
+			se_name = PurePosixPath(sample["r1"]).name if sample.get("r1") else None
+			match = next((item for item in written_files if item["filename"] == se_name), None)
+			if match:
+				sample["r1_path"] = match["path"]
+				sample["paths"]["r1"] = match["path"]
+		sample["r2_path"] = sample.get("r2_path") or None
+	samples_store = {
+		"files": merged_files,
+		"samples": merged_samples,
+		"run_root": str(run_root),
+		"updated_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z"),
+	}
+	# Persist samples into the active project so they survive a project switch,
+	# browser restart, or a different machine.
+	active_id = (project_data or {}).get("active_id")
+	active_project = ((project_data or {}).get("projects") or {}).get(active_id)
+	if active_id and active_project is not None:
+		from core.project_store import save_project_bundle
+
+		save_project_bundle(active_id, active_project, samples_store)
+	return (
+		samples_store,
+		serialize_run_config(run_config),
+		status_children,
+	)
+
+
+def _move_into_run(files: list[Path], input_dir: Path) -> list[dict]:
+	"""Move uploaded files into the run's input folder; a ZIP gives its FASTQ members, read as a stream."""
+	import shutil
+	import zipfile
+
+	input_dir.mkdir(parents=True, exist_ok=True)
+	written = []
+	fastq = (".fastq", ".fq", ".fastq.gz", ".fq.gz")
+	for path in files:
+		if path.name.lower().endswith(".zip"):
+			with zipfile.ZipFile(path) as archive:
+				for member in archive.infolist():
+					name = PurePosixPath(member.filename).name
+					if member.is_dir() or not name.lower().endswith(fastq) or name.startswith("."):
+						continue
+					target = input_dir / name
+					with archive.open(member) as source, target.open("wb") as sink:
+						shutil.copyfileobj(source, sink, 8 * 1024 * 1024)
+					written.append({"filename": name, "path": str(target), "size": target.stat().st_size})
+			path.unlink(missing_ok=True)
+			continue
+		if not path.name.lower().endswith(fastq):
+			continue
+		target = input_dir / path.name
+		shutil.move(str(path), target)
+		written.append({"filename": path.name, "path": str(target), "size": target.stat().st_size})
+	try:
+		files[0].parent.rmdir()
+	except (OSError, IndexError):
+		pass
+	return written
+
+
 def _extract_and_collect_fastqs(contents_list, filenames_list, temp_dir):
 	"""
 	Recebe ficheiros uploaded (base64). Extrai ZIPs.
@@ -294,78 +402,32 @@ def register_callbacks(app: Any) -> None:
 			return no_update, no_update, html.Div(message, className=warning_class)
 		normalized_entries = [{"filename": filename, "content": raw_bytes} for filename, raw_bytes in fastq_entries]
 		run_root, written_files = _write_uploaded_files(normalized_entries, project_data)
-		filenames_only = [filename for filename, _ in fastq_entries]
-		samples = parse_sample_names(filenames_only)
-		for sample in samples:
-			base = sample["display_label"]
-			for item in written_files:
-				item_base, mate = _split_filename(item["filename"])
-				if item_base == base and mate == "1":
-					sample["r1_path"] = item["path"]
-				if item_base == base and mate == "2":
-					sample["r2_path"] = item["path"]
-			if "r1_path" not in sample:
-				match = next((item for item in written_files if _split_filename(item["filename"])[0] == base), None)
-				if match:
-					sample["r1_path"] = match["path"]
-					sample["r2_path"] = None
-			if not sample.get("r2_path"):
-				sample["r2_path"] = None
-		run_config = build_run_config(project_data, {"samples": samples})
-		run_config.dada2_params["ref_fasta"] = resolve_default_dada2_reference()
-		if getattr(run_config, "analysis_method", "vsearch") in {"dada2", "both"} and not run_config.dada2_params.get("ref_fasta"):
-			run_config.dada2_params["ref_fasta"] = None
 		preview = _decode_preview(normalized_entries[0]["content"])
-		status_children = [
-			html.Div("Upload complete", className="status-pill"),
-			html.Div(f"{len(samples)} sample group(s) detected in {run_root}", className="mini-note"),
-		]
-		if preview:
-			status_children.append(html.Div(preview[:80], className="mini-note"))
-		existing_samples = (existing_samples_data or {}).get("samples") or []
-		existing_ids = {s["internal_id"] for s in existing_samples if s.get("internal_id")}
-		new_samples = [s for s in samples if s.get("internal_id") not in existing_ids]
-		merged_samples = existing_samples + new_samples
+		return _samples_from_files(written_files, run_root, project_data, existing_samples_data, "Upload complete", preview)
 
-		existing_files = (existing_samples_data or {}).get("files") or []
-		merged_files = existing_files + written_files
-		for sample in merged_samples:
-			r1_name = PurePosixPath(sample["r1"]).name if sample.get("r1") else None
-			r2_name = PurePosixPath(sample["r2"]).name if sample.get("r2") else None
-			for item in written_files:
-				if r1_name and item["filename"] == r1_name:
-					sample["r1_path"] = item["path"]
-					sample["paths"]["r1"] = item["path"]
-				if r2_name and item["filename"] == r2_name:
-					sample["r2_path"] = item["path"]
-					sample["paths"]["r2"] = item["path"]
-			# SE fallback
-			if not sample.get("r1_path"):
-				se_name = PurePosixPath(sample["r1"]).name if sample.get("r1") else None
-				match = next((item for item in written_files if item["filename"] == se_name), None)
-				if match:
-					sample["r1_path"] = match["path"]
-					sample["paths"]["r1"] = match["path"]
-			sample["r2_path"] = sample.get("r2_path") or None
-		samples_store = {
-			"files": merged_files,
-			"samples": merged_samples,
-			"run_root": str(run_root),
-			"updated_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z"),
-		}
-		# Persist samples into the active project so they survive a project switch,
-		# browser restart, or a different machine.
-		active_id = (project_data or {}).get("active_id")
-		active_project = ((project_data or {}).get("projects") or {}).get(active_id)
-		if active_id and active_project is not None:
-			from core.project_store import save_project_bundle
+	# Plan 3.5: the files the page sent in parts (core/chunked_upload.py) become samples.
+	@app.callback(
+		Output("store-samples", "data", allow_duplicate=True),
+		Output("store-run-config", "data", allow_duplicate=True),
+		Output("samples-upload-status", "children", allow_duplicate=True),
+		Input("store-chunked-upload", "data"),
+		State("store-project", "data"),
+		State("store-samples", "data"),
+		prevent_initial_call=True,
+	)
+	def _ingest_chunked_upload(upload, project_data, existing_samples_data):
+		from core.chunked_upload import finished_files
 
-			save_project_bundle(active_id, active_project, samples_store)
-		return (
-			samples_store,
-			serialize_run_config(run_config),
-			status_children,
-		)
+		if not upload or not upload.get("batch"):
+			raise PreventUpdate
+		files = finished_files(upload["batch"])
+		if not files:
+			return no_update, no_update, html.Div("The upload left no complete file.", className="status-pill badge badge-red")
+		run_root = project_run_dir(project_data)
+		written = _move_into_run(files, run_root / "input")
+		if not written:
+			return no_update, no_update, html.Div("No FASTQ files found in the upload.", className="status-pill")
+		return _samples_from_files(written, run_root, project_data, existing_samples_data, "Upload complete")
 
 	@app.callback(
 		Output("samples-table", "children"),
