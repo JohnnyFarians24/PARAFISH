@@ -1,7 +1,7 @@
-feature,sample,is_control,reads,sample_reads,relative_abundance,consensus_rank,consensus_taxon,detected,reason
-OTU1,syn18s_blank_01,no,1911,1911,1.000000,species,Gadus_morhua,yes,
-OTU1,syn18s_spiked_02,no,1516,2289,0.662298,species,Gadus_morhua,yes,
-OTU2,syn18s_spiked_02,no,193,2289,0.084316,species,Hysterothylacium_reliquens,yes,
-OTU3,syn18s_spiked_02,no,191,2289,0.083443,genus,Hysterothylacium,yes,
-JOTU1,syn18s_spiked_02,no,194,2289,0.084753,species,Derogenes_varicus,yes,
-JOTU2,syn18s_spiked_02,no,195,2289,0.085190,species,Bothriocephalus_scorpii,yes,
+feature,sample,is_control,sample_type,reads,sample_reads,relative_abundance,consensus_rank,consensus_taxon,detected,reason
+OTU1,syn18s_blank_01,no,sample,1911,1911,1.000000,species,Gadus_morhua,yes,
+OTU1,syn18s_spiked_02,no,sample,1516,2289,0.662298,species,Gadus_morhua,yes,
+OTU2,syn18s_spiked_02,no,sample,193,2289,0.084316,species,Hysterothylacium_reliquens,yes,
+OTU3,syn18s_spiked_02,no,sample,191,2289,0.083443,genus,Hysterothylacium,yes,
+JOTU1,syn18s_spiked_02,no,sample,194,2289,0.084753,species,Derogenes_varicus,yes,
+JOTU2,syn18s_spiked_02,no,sample,195,2289,0.085190,species,Bothriocephalus_scorpii,yes,

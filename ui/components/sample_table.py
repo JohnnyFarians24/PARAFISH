@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from dash import dcc, html
 
+from core.models import SAMPLE_TYPE_LABELS, SAMPLE_TYPES, sample_type_of
+
 
 def _mode_badge(mode: str):
 	mode_upper = str(mode).upper()
@@ -39,7 +41,7 @@ def render_sample_table(samples: list[dict] | None, selectable: bool = False, ru
 	base_headers = ["ID", "Label", "Mode", "Marker", "Status"]
 	# Negative controls and experimental groups are only editable in the selectable
 	# view (where the run is configured); the read-only view just lists the samples.
-	headers = ["", *base_headers, "Control", "Group", "Host"] if selectable else base_headers
+	headers = ["", *base_headers, "Type", "Group", "Host"] if selectable else base_headers
 	head = html.Thead(html.Tr([html.Th(col) for col in headers]))
 	body_rows = []
 	for idx, sample in enumerate(rows):
@@ -72,13 +74,18 @@ def render_sample_table(samples: list[dict] | None, selectable: bool = False, ru
 		if selectable:
 			cells.append(
 				html.Td(
-					dcc.Checklist(
-						options=[{"label": "", "value": "control"}],
-						value=["control"] if sample.get("is_control") else [],
-						id={"type": "sample-control", "index": sample_id},
-						style={"margin": "0"},
+					dcc.Dropdown(
+						id={"type": "sample-type", "index": sample_id},
+						options=[{"label": SAMPLE_TYPE_LABELS[value], "value": value} for value in SAMPLE_TYPES],
+						value=sample_type_of(sample.get("sample_type"), bool(sample.get("is_control"))),
+						clearable=False,
+						searchable=False,
+						style={"width": "190px"},
 					),
-					title="Negative / blank control: excluded from diversity, used to call contaminants",
+					title=(
+						"Blanks (field, extraction, PCR, other) are the reference of the contamination screen; "
+						"a positive control is left out of it. Every control is kept out of diversity and prevalence."
+					),
 				)
 			)
 			cells.append(

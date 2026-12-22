@@ -110,6 +110,7 @@ def build_stores(
     hosts: dict | None = None,
     merger: str | None = None,
     merge_order: str | None = None,
+    sample_types: dict | None = None,
 ) -> tuple:
     samples_data = {
         "samples": [
@@ -122,6 +123,7 @@ def build_stores(
                 "marker": marker,
                 "selected": True,
                 "is_control": False,
+                "sample_type": (sample_types or {}).get(internal_id, "sample"),
                 "group": None,
                 "host": (hosts or {}).get(internal_id),
             }
@@ -165,6 +167,13 @@ def main() -> int:
     parser.add_argument("--no-primer-check", action="store_true", help="start even if the reads do not carry the primers (plan 2.5)")
     parser.add_argument("--merge-order", choices=["trim_first", "merge_first"], default=None, help="quality trimming before or after merging (plan 2.3)")
     parser.add_argument(
+        "--sample-type",
+        action="append",
+        default=[],
+        metavar="ID=TYPE",
+        help="mark a sample as a control (plan 1.7): TYPE is field_blank, extraction_blank, pcr_blank, negative_control or positive_control",
+    )
+    parser.add_argument(
         "--min-unique-size",
         type=int,
         default=None,
@@ -172,6 +181,14 @@ def main() -> int:
     )
     args = parser.parse_args()
 
+    from core.models import SAMPLE_TYPES
+
+    sample_types = {}
+    for item in args.sample_type:
+        internal_id, _, sample_type = item.partition("=")
+        if sample_type not in SAMPLE_TYPES:
+            parser.error(f"--sample-type {item}: TYPE must be one of {', '.join(SAMPLE_TYPES)}")
+        sample_types[internal_id] = sample_type
     stages = [s.strip() for s in args.stages.split(",") if s.strip()]
     db_sources = [s.strip() for s in args.db_sources.split(",") if s.strip()]
     marker, primer_preset = "18S", None
@@ -240,6 +257,7 @@ def main() -> int:
     project_data, samples_data, run_config_data = build_stores(
         inputs, out_dir, stages, db_sources, run_id, vsearch_params, marker=marker, analysis_method=args.method,
         phylo_mode=args.phylo_mode, hosts=hosts, merger=args.merger, merge_order=args.merge_order,
+        sample_types=sample_types,
     )
     run_config = run_config_from_store(project_data, samples_data, run_config_data)
     run_config.run_id = run_id

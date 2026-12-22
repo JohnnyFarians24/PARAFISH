@@ -285,7 +285,9 @@ use outside Docker. The top bar shows a `Tools n/m` badge naming any missing too
 
 1. **Project**: create or select a project.
 2. **Samples**: upload or select FASTQ files (`.fastq`, `.fq`, gzipped or not). Assign
-   groups and mark negative controls, which the contaminant flag uses.
+   groups and set each sample's **Type**: sample, field, extraction or PCR blank, or
+   positive control. The blanks are the reference of the contamination screen (decontam's
+   prevalence method); every control is kept out of diversity and prevalence.
 3. **Setup**: choose the primer preset (18S V4 or three COI pairs) or type the primers, the
    method (OTUs, ASVs or both), the reference sources and the tree mode (fast, robust or
    hybrid). Read the **Machine resources** panel before starting.

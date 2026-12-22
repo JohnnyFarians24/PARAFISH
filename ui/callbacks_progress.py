@@ -26,6 +26,7 @@ from core.storage import _apply_cleanup_post_run
 from databases.bold_db import BOLDConfig
 from databases.database_metrics import build_database_metrics
 from databases.host import declared_hosts
+from core.models import control_sample_ids, negative_control_ids
 from databases.ncbi_db import NCBIConfig
 from databases.pr2_db import PR2Config
 from databases.reference_package import selected_packages
@@ -539,6 +540,7 @@ def _run_pipeline_thread(run_config, run_config_data, progress_path):
                     "mode": sample.mode.value,
                     "marker": sample.marker.value,
                     "is_control": sample.is_control,
+                    "sample_type": sample.sample_type,
                     "group": sample.group,
                     "host": sample.host,
                     "r1_path": str(trim_res.files.get("r1_trimmed", sample.paths.r1)),
@@ -611,6 +613,7 @@ def _run_pipeline_thread(run_config, run_config_data, progress_path):
                     "mode": sample.mode.value,
                     "marker": sample.marker.value,
                     "is_control": sample.is_control,
+                    "sample_type": sample.sample_type,
                     "group": sample.group,
                     "host": sample.host,
                     "r1_path": str(sample.paths.r1),
@@ -1031,7 +1034,10 @@ def _run_pipeline_thread(run_config, run_config_data, progress_path):
                                 run_config.output_dir / "databases" / key,
                                 tax_result.files.get("taxonomy_consensus_csv"),
                                 abundance_matrix_path,
-                                control_samples=[sample.internal_id for sample in run_config.samples if sample.is_control],
+                                control_samples=control_sample_ids(run_config.samples),
+                                negative_samples=negative_control_ids(run_config.samples),
+                                contaminant_threshold=run_config.vsearch_params.get("contaminant_threshold"),
+                                sample_types={sample.internal_id: sample.sample_type for sample in run_config.samples},
                                 groups={sample.internal_id: sample.group for sample in run_config.samples if sample.group},
                                 detection_min_reads=run_config.vsearch_params.get("detection_min_reads"),
                                 detection_min_relative_abundance=run_config.vsearch_params.get("detection_min_relative_abundance"),

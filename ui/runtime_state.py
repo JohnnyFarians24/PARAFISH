@@ -195,6 +195,7 @@ def sample_record_to_sample(record: dict) -> Sample:
 		marker=marker,
 		selected=bool(record.get("selected", True)),
 		is_control=bool(record.get("is_control", False)),
+		sample_type=record.get("sample_type") or "",
 		group=str(group).strip() or None if group else None,
 		host=" ".join(str(host).split()) or None if host else None,
 	)
@@ -406,6 +407,7 @@ def build_sample_store_entry(sample: Sample, r1_path: Path, r2_path: Optional[Pa
 		"status_color": "green" if sample.mode == AnalysisMode.PE else "teal",
 		"selected": sample.selected,
 		"is_control": sample.is_control,
+		"sample_type": sample.sample_type,
 		"group": sample.group,
 		"host": sample.host,
 	}

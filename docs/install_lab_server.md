@@ -125,8 +125,10 @@ the runs folder on the server, so stopping the container loses nothing.
 1. **Project**: create a project with a clear name (one per study or sequencing run).
 2. **Samples**: upload the FASTQ pairs (`_R1`/`_R2`). Then, in **Host species**, drop the
    laboratory's sample sheet (Excel or CSV) and write once what each host code means
-   (`APTL = Trisopterus luscus`, ...); check the preview and press **Apply**. Mark blanks and
-   negative controls as controls.
+   (`APTL = Trisopterus luscus`, ...); check the preview and press **Apply**. In the
+   **Type** column, mark the blanks (field, extraction, PCR) and any positive control
+   (mock community or spike): features found mostly in the blanks are flagged as
+   contaminants and are not counted as detections.
 3. **Setup**:
    - **Primers**: choose the preset of the assay (18S V4 TAReuk; COI mlCOIintF/LoboR1;
      COI FishATL_Cocktail2; ...) or type the primers. A run whose reads do not carry the
