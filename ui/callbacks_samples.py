@@ -444,12 +444,19 @@ def register_callbacks(app: Any) -> None:
 
 	@app.callback(
 		Output("store-samples", "data", allow_duplicate=True),
-		Input({"type": "sample-control", "index": ALL}, "value"),
+		Input({"type": "sample-type", "index": ALL}, "value"),
 		State("store-samples", "data"),
 		prevent_initial_call=True,
 	)
-	def _update_sample_control(control_values, samples_data):
-		return _apply_per_sample_edit(control_values, samples_data, "is_control", bool)
+	def _update_sample_type(type_values, samples_data):
+		# Plan 1.7: the type decides is_control too (every control stays out of diversity).
+		from core.models import SAMPLE, sample_type_of
+
+		updated = _apply_per_sample_edit(type_values, samples_data, "sample_type", lambda value: sample_type_of(value))
+		for sample in updated.get("samples") or []:
+			sample["sample_type"] = sample_type_of(sample.get("sample_type"), bool(sample.get("is_control")) and not sample.get("sample_type"))
+			sample["is_control"] = sample["sample_type"] != SAMPLE
+		return updated
 
 	@app.callback(
 		Output("store-samples", "data", allow_duplicate=True),

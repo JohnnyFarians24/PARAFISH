@@ -57,6 +57,42 @@ class SamplePaths:
 			assert self.r2.exists(), f"R2 not found: {self.r2}"
 
 
+# Plan 1.7: what a sample is. Negative controls (the blanks) expose reagent and cross
+# contamination and are the reference decontam scores features against; a positive
+# control (a mock community or a spike) shows what the run can detect. Every control is
+# kept out of diversity, prevalence and the grouped comparisons; only the negative ones
+# enter the contamination screen. "negative_control" is a blank of unstated kind, which is
+# also what a run saved before sample types (a ticked "Control" box) becomes.
+SAMPLE = "sample"
+FIELD_BLANK = "field_blank"
+EXTRACTION_BLANK = "extraction_blank"
+PCR_BLANK = "pcr_blank"
+NEGATIVE_CONTROL = "negative_control"
+POSITIVE_CONTROL = "positive_control"
+SAMPLE_TYPES = (SAMPLE, FIELD_BLANK, EXTRACTION_BLANK, PCR_BLANK, NEGATIVE_CONTROL, POSITIVE_CONTROL)
+NEGATIVE_TYPES = frozenset({FIELD_BLANK, EXTRACTION_BLANK, PCR_BLANK, NEGATIVE_CONTROL})
+SAMPLE_TYPE_LABELS = {
+	SAMPLE: "Sample",
+	FIELD_BLANK: "Field / filtration blank",
+	EXTRACTION_BLANK: "Extraction blank",
+	PCR_BLANK: "PCR blank",
+	NEGATIVE_CONTROL: "Other negative control",
+	POSITIVE_CONTROL: "Positive control",
+}
+
+
+def sample_type_of(sample_type=None, is_control=False) -> str:
+	"""The sample type to use: a known type as given, otherwise derived from the old control flag."""
+	text = str(sample_type or "").strip().lower().replace(" ", "_").replace("-", "_")
+	if text in SAMPLE_TYPES and not (text == SAMPLE and is_control):
+		return text
+	return NEGATIVE_CONTROL if is_control else SAMPLE
+
+
+def is_negative_type(sample_type) -> bool:
+	return sample_type in NEGATIVE_TYPES
+
+
 @dataclass
 class Sample:
 	"""A single sample."""
@@ -77,6 +113,27 @@ class Sample:
 	# Plan 1.6: the host species the sample was taken from (e.g. "Gadus morhua"). Features
 	# whose consensus falls in it are marked as host and set apart from parasite reports.
 	host: Optional[str] = None
+	# Plan 1.7: one of SAMPLE_TYPES. ``is_control`` stays the "not a biological sample"
+	# flag the rest of the code reads, and follows the type.
+	sample_type: str = SAMPLE
+
+	def __post_init__(self):
+		self.sample_type = sample_type_of(self.sample_type, self.is_control)
+		self.is_control = self.sample_type != SAMPLE
+
+	@property
+	def is_negative_control(self) -> bool:
+		return is_negative_type(self.sample_type)
+
+
+def control_sample_ids(samples) -> List[str]:
+	"""Every control, negative or positive: kept out of diversity and prevalence."""
+	return [sample.internal_id for sample in samples if sample.is_control]
+
+
+def negative_control_ids(samples) -> List[str]:
+	"""The blanks: the reference of the contamination screen."""
+	return [sample.internal_id for sample in samples if sample.is_negative_control]
 
 
 @dataclass
@@ -159,6 +216,9 @@ class RunConfig:
 		# (databases.database_metrics). The abundance table is never filtered.
 		"detection_min_reads": 3,
 		"detection_min_relative_abundance": 0.0,
+		# Plan 1.7: decontam's prevalence threshold (contaminants.csv): a feature scoring
+		# under it, presence skewed toward the negative controls, is a contaminant.
+		"contaminant_threshold": 0.1,
 	})
 	dada2_params: Dict = field(default_factory=lambda: {
 		"truncLen_F": 0,

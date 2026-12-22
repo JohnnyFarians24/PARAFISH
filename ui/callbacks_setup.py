@@ -352,6 +352,7 @@ def register_callbacks(app: Any) -> None:
         State("setup-merger", "value"),
         State("setup-merge-max-diffs", "value"),
         State("setup-merge-order", "value"),
+        State("setup-contaminant-threshold", "value"),
         prevent_initial_call=True,
     )
     def _run_pipeline(n_clicks,
@@ -404,6 +405,7 @@ def register_callbacks(app: Any) -> None:
                       merger=None,
                       merge_max_diffs=None,
                       merge_order=None,
+                      contaminant_threshold=None,
     ):
         import sys
         import traceback
@@ -460,6 +462,7 @@ def register_callbacks(app: Any) -> None:
                 merger,
                 merge_max_diffs,
                 merge_order,
+                contaminant_threshold,
             )
         except PreventUpdate:
             raise
@@ -518,6 +521,7 @@ def register_callbacks(app: Any) -> None:
                       merger=None,
                       merge_max_diffs=None,
                       merge_order=None,
+                      contaminant_threshold=None,
     ):
         if not n_clicks:
             raise PreventUpdate
@@ -639,6 +643,9 @@ def register_callbacks(app: Any) -> None:
         if detection_min_relative not in (None, ""):
             # Entered as a percentage of the sample's reads.
             run_config.vsearch_params["detection_min_relative_abundance"] = float(detection_min_relative) / 100.0
+        # Plan 1.7: decontam's threshold for the contamination screen (contaminants.csv).
+        if contaminant_threshold not in (None, ""):
+            run_config.vsearch_params["contaminant_threshold"] = min(1.0, max(0.0, float(contaminant_threshold)))
         # Plan 1.6: features that align to these sequences (97%) are marked as host.
         run_config.vsearch_params["host_sequences"] = str(host_sequences).strip() or None if host_sequences else None
         run_config.analysis_method = analysis_method or run_config.analysis_method

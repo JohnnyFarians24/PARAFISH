@@ -367,6 +367,7 @@ def register_callbacks(app: Any) -> None:
                     "mode": sample.mode.value,
                     "marker": sample.marker.value,
                     "is_control": sample.is_control,
+                    "sample_type": sample.sample_type,
                     "group": sample.group,
                     "host": sample.host,
                     "r1_path": str(trim_result.files.get("r1_trimmed", sample.paths.r1)),

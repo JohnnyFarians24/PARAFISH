@@ -122,36 +122,102 @@ def taxonomic_resolution(consensus_csv, matrix_path=None) -> list[dict]:
 # ── Negative controls / decontamination ──────────────────────────────────
 
 
-def _fisher_greater(present_control: int, absent_control: int, present_sample: int, absent_sample: int) -> float:
-    """One-sided Fisher exact p-value for over-representation in the controls."""
-    try:
-        from scipy.stats import fisher_exact
-    except ImportError:  # pragma: no cover - scipy ships with the app
-        return 1.0
-    _, p_value = fisher_exact([[present_control, absent_control], [present_sample, absent_sample]], alternative="greater")
-    return float(p_value)
+# Plan 1.7: decontam's prevalence method (Davis et al., 2018), version 1.30.0, ported line
+# by line rather than called through R, so the screen needs no extra package in the image
+# and costs nothing per feature. For every feature, the 2 x 2 table of presence against
+# negative control / sample is tested for presence being more frequent in the controls:
+# R's prop.test (Yates' continuity correction, one-sided), or, when prop.test would warn
+# that an expected count is under 5, Fisher's exact test as a mid-p value. A feature found
+# in every sample scores 0.5; one found in fewer than two samples is not scored. Samples
+# with no reads are left out first, as decontam does. tests/test_decontam.py holds scores
+# computed by decontam 1.30.0 itself, which this port must reproduce.
+
+CONTAMINANT_COLUMNS = [
+    "feature",
+    "prevalence_controls",
+    "prevalence_samples",
+    "reads_controls",
+    "reads_samples",
+    "test",
+    "score",
+    "is_contaminant",
+]
+
+
+def contaminant_threshold(value=None) -> float:
+    """The decontam threshold to apply; ``None`` or an empty value means the default."""
+    if value in (None, ""):
+        return DEFAULT_CONTAMINANT_THRESHOLD
+    return min(1.0, max(0.0, float(value)))
+
+
+def _prop_test_greater(present_control: int, n_control: int, present_sample: int, n_sample: int) -> tuple[float, bool]:
+    """R's prop.test(..., alternative = "greater") on two groups, and whether R would warn."""
+    from scipy.stats import norm
+
+    x = np.array([present_control, present_sample], dtype=float)
+    n = np.array([n_control, n_sample], dtype=float)
+    estimate = x / n
+    delta = estimate[0] - estimate[1]
+    yates = min(0.5, abs(delta) / float((1.0 / n).sum()))
+    p = x.sum() / n.sum()
+    observed = np.column_stack([x, n - x])
+    expected = np.column_stack([n * p, n * (1 - p)])
+    warns = bool((expected < 5).any())
+    with np.errstate(divide="ignore", invalid="ignore"):
+        statistic = float((((np.abs(observed - expected) - yates) ** 2) / expected).sum())
+    z = math.copysign(math.sqrt(statistic), delta) if delta else 0.0
+    return float(norm.sf(z)), warns
+
+
+def _fisher_mid_p_greater(table: list[list[int]]) -> float:
+    """decontam's fisher.pval: the one-sided Fisher p-value less half the probability of the table."""
+    from scipy.stats import fisher_exact
+
+    greater = fisher_exact(table, alternative="greater")[1]
+    less = fisher_exact(table, alternative="less")[1]
+    return float(greater - (greater + less - 1) / 2)
+
+
+def prevalence_score(present_control: int, n_control: int, present_sample: int, n_sample: int) -> tuple[Optional[float], str]:
+    """decontam's isContaminantPrevalence with method "auto": (score, test used); score None = not scored."""
+    if present_control + present_sample <= 1 or n_control <= 0 or n_sample <= 0:
+        return None, "present in fewer than 2 samples"
+    absent_control, absent_sample = n_control - present_control, n_sample - present_sample
+    if absent_control + absent_sample == 0:
+        return 0.5, "present in every sample"
+    score, warns = _prop_test_greater(present_control, n_control, present_sample, n_sample)
+    if not warns:
+        return score, "prop.test"
+    return _fisher_mid_p_greater([[present_control, absent_control], [present_sample, absent_sample]]), "Fisher mid-p"
 
 
 def decontam_prevalence(
     matrix_path,
     control_samples: list[str],
     threshold: float = DEFAULT_CONTAMINANT_THRESHOLD,
+    exclude_samples: Optional[list[str]] = None,
 ) -> list[dict]:
     """Flag features whose *presence* is skewed toward the negative controls.
 
-    This is decontam's prevalence method: a feature detected in most blanks and
-    few real samples is reagent/cross contamination, no matter how abundant it is
-    in either. Returns ``[]`` when no controls were marked — guessing which
-    samples are blanks would be worse than reporting nothing.
+    ``control_samples`` are the negative controls; ``exclude_samples`` (the positive
+    controls) take no part, being neither blanks nor biological samples. A feature
+    detected in most blanks and few real samples is reagent/cross contamination, no
+    matter how abundant it is in either. Returns ``[]`` when no controls were marked —
+    guessing which samples are blanks would be worse than reporting nothing.
     """
     if not control_samples or not (matrix_path and Path(matrix_path).exists()):
         return []
     features, samples, counts = load_matrix(matrix_path)
     if not features:
         return []
+    threshold = contaminant_threshold(threshold)
 
-    control_index = [index for index, sample in enumerate(samples) if sample in set(control_samples)]
-    true_index = [index for index in range(len(samples)) if index not in control_index]
+    negatives = set(control_samples)
+    excluded = set(exclude_samples or []) - negatives
+    has_reads = counts.sum(axis=1) > 0
+    control_index = [index for index, sample in enumerate(samples) if sample in negatives and has_reads[index]]
+    true_index = [index for index, sample in enumerate(samples) if sample not in negatives and sample not in excluded and has_reads[index]]
     if not control_index or not true_index:
         return []
 
@@ -160,7 +226,7 @@ def decontam_prevalence(
     for column, feature in enumerate(features):
         in_control = int(present[control_index, column].sum())
         in_sample = int(present[true_index, column].sum())
-        score = _fisher_greater(in_control, len(control_index) - in_control, in_sample, len(true_index) - in_sample)
+        score, test = prevalence_score(in_control, len(control_index), in_sample, len(true_index))
         rows.append(
             {
                 "feature": feature,
@@ -168,11 +234,12 @@ def decontam_prevalence(
                 "prevalence_samples": round(in_sample / len(true_index), 4),
                 "reads_controls": int(counts[control_index, column].sum()),
                 "reads_samples": int(counts[true_index, column].sum()),
-                "score": round(score, 6),
-                "is_contaminant": int(score < threshold),
+                "test": test,
+                "score": "" if score is None else round(score, 6),
+                "is_contaminant": int(score is not None and score < threshold),
             }
         )
-    rows.sort(key=lambda row: row["score"])
+    rows.sort(key=lambda row: (row["score"] == "", row["score"] if row["score"] != "" else 0.0))
     return rows
 
 
@@ -388,7 +455,7 @@ _PHYLOSEQ_README = '''# Load this PARAFISH run into a phyloseq object.
 #
 #   otu_table.tsv    feature x sample counts (raw, not rarefied, not relative)
 #   tax_table.tsv    feature -> Kingdom..Species, blank where the consensus stopped
-#   sample_data.tsv  sample -> group / control flag / read total
+#   sample_data.tsv  sample -> group / control flag / read total / sample type
 #
 # Why this exists next to table.biom: BIOM carries the taxonomy but PARAFISH's BIOM
 # has no per-sample metadata, so the grouping and the control flags — the two things
@@ -409,6 +476,11 @@ ps <- phyloseq(
 # Negative/blank controls are kept in the object rather than dropped, so that the
 # decision to exclude them stays yours and stays visible:
 #   ps_samples <- prune_samples(sample_data(ps)$is_control == "no", ps)
+# PARAFISH's own contamination screen (databases/<set>/metrics/contaminants.csv) is
+# decontam's prevalence method; to rerun it with decontam itself:
+#   neg <- sample_data(ps)$sample_type %in% c("field_blank", "extraction_blank", "pcr_blank", "negative_control")
+#   keep <- sample_data(ps)$sample_type != "positive_control"
+#   decontam::isContaminant(prune_samples(keep, ps), neg = neg[keep], method = "prevalence")
 
 # The tree in phylo/<feature_set>/tree.nwk is NOT merged in here: its tips were
 # renamed to ASV1..N during alignment. Map them back with the id table first —
@@ -425,6 +497,7 @@ def write_phyloseq_bundle(
     *,
     control_samples: Optional[list[str]] = None,
     groups: Optional[dict[str, str]] = None,
+    sample_types: Optional[dict[str, str]] = None,
 ) -> dict[str, Path]:
     """Write the three tables phyloseq imports, plus the R script that assembles them.
 
@@ -477,7 +550,7 @@ def write_phyloseq_bundle(
     sample_path = out_dir / "sample_data.tsv"
     with sample_path.open("w", newline="", encoding="utf-8") as handle:
         writer = csv.writer(handle, delimiter="\t")
-        writer.writerow(["sample_id", "group", "is_control", "reads"])
+        writer.writerow(["sample_id", "group", "is_control", "reads", "sample_type"])
         for sample_index, sample in enumerate(samples):
             writer.writerow(
                 [
@@ -485,6 +558,7 @@ def write_phyloseq_bundle(
                     groups.get(sample, "") or "ungrouped",
                     "yes" if sample in controls else "no",
                     int(counts[sample_index].sum()),
+                    (sample_types or {}).get(sample) or ("negative_control" if sample in controls else "sample"),
                 ]
             )
     written["phyloseq_sample_data"] = sample_path
@@ -518,6 +592,7 @@ DETECTION_COLUMNS = [
     "feature",
     "sample",
     "is_control",
+    "sample_type",
     "reads",
     "sample_reads",
     "relative_abundance",
@@ -543,14 +618,28 @@ def _deepest_consensus(row: dict) -> tuple[str, str]:
     return "unassigned", "Unassigned"
 
 
-def detection_table(matrix_path, consensus_csv, min_reads=None, min_relative_abundance=None, control_samples=None) -> list[dict]:
-    """One row per feature x sample with reads, and whether it counts as a detection."""
+def detection_table(
+    matrix_path,
+    consensus_csv,
+    min_reads=None,
+    min_relative_abundance=None,
+    control_samples=None,
+    sample_types: Optional[dict[str, str]] = None,
+    contaminants: Optional[dict[str, float]] = None,
+) -> list[dict]:
+    """One row per feature x sample with reads, and whether it counts as a detection.
+
+    ``contaminants`` maps the features decontam flagged to their score: they are not
+    detections anywhere, and the reason says so.
+    """
     if not (matrix_path and Path(matrix_path).exists()):
         return []
     min_reads, min_relative = detection_thresholds(min_reads, min_relative_abundance)
     consensus = _read_consensus(consensus_csv) if consensus_csv and Path(consensus_csv).exists() else {}
     features, samples, counts = load_matrix(matrix_path)
     controls = set(control_samples or [])
+    sample_types = dict(sample_types or {})
+    contaminants = dict(contaminants or {})
     rows = []
     for sample_index, sample in enumerate(samples):
         total = float(counts[sample_index].sum())
@@ -564,12 +653,15 @@ def detection_table(matrix_path, consensus_csv, min_reads=None, min_relative_abu
                 reasons.append(f"fewer than {min_reads} reads")
             if relative < min_relative:
                 reasons.append(f"under {min_relative:g} of the sample's reads")
+            if feature in contaminants:
+                reasons.append(f"contaminant (decontam score {contaminants[feature]:.3g})")
             rank, taxon = _deepest_consensus(consensus.get(feature))
             rows.append(
                 {
                     "feature": feature,
                     "sample": sample,
                     "is_control": "yes" if sample in controls else "no",
+                    "sample_type": sample_types.get(sample) or ("negative_control" if sample in controls else "sample"),
                     "reads": reads,
                     "sample_reads": int(total),
                     "relative_abundance": f"{relative:.6f}",
@@ -630,6 +722,9 @@ def build_database_metrics(
     matrix_path=None,
     *,
     control_samples: Optional[list[str]] = None,
+    negative_samples: Optional[list[str]] = None,
+    contaminant_threshold=None,
+    sample_types: Optional[dict[str, str]] = None,
     groups: Optional[dict[str, str]] = None,
     rank: str = "genus",
     detection_min_reads=None,
@@ -658,20 +753,30 @@ def build_database_metrics(
 
     written.update(_host_tables(metrics_dir, consensus_csv, matrix_path, hosts, host_fasta, features_fasta, taxdump_path, threads))
 
-    control_samples = control_samples or []
+    # Every control (negative or positive) stays out of diversity and prevalence; only
+    # the negative ones are the reference of the contamination screen. A caller that
+    # predates sample types passes control_samples alone: those are all blanks.
+    control_samples = list(control_samples or [])
+    negative_samples = control_samples if negative_samples is None else list(negative_samples)
+    control_samples = sorted(set(control_samples) | set(negative_samples))
+    types = {sample: ("negative_control" if sample in negative_samples else "positive_control") for sample in control_samples}
+    types.update(sample_types or {})
+
+    contaminants = decontam_prevalence(matrix_path, negative_samples, contaminant_threshold, exclude_samples=control_samples)
+    if contaminants:
+        written["contaminants_csv"] = _write_csv(metrics_dir / "contaminants.csv", CONTAMINANT_COLUMNS, contaminants)
+
     detections = detection_table(
-        matrix_path, consensus_csv, detection_min_reads, detection_min_relative_abundance, control_samples
+        matrix_path,
+        consensus_csv,
+        detection_min_reads,
+        detection_min_relative_abundance,
+        control_samples,
+        sample_types=types,
+        contaminants={row["feature"]: float(row["score"]) for row in contaminants if row["is_contaminant"]},
     )
     if detections:
         written["detections_csv"] = _write_csv(metrics_dir / "detections.csv", DETECTION_COLUMNS, detections)
-
-    contaminants = decontam_prevalence(matrix_path, control_samples)
-    if contaminants:
-        written["contaminants_csv"] = _write_csv(
-            metrics_dir / "contaminants.csv",
-            ["feature", "prevalence_controls", "prevalence_samples", "reads_controls", "reads_samples", "score", "is_contaminant"],
-            contaminants,
-        )
 
     prevalence = taxon_prevalence(matrix_path, consensus_csv, rank=rank, exclude_samples=control_samples)
     if prevalence:
@@ -711,6 +816,7 @@ def build_database_metrics(
                 databases_dir / "phyloseq",
                 control_samples=control_samples,
                 groups=groups,
+                sample_types=types,
             )
         )
     except Exception:

@@ -892,8 +892,8 @@ def register_callbacks(app: Any) -> None:
         paths = _database_metric_paths(db_out, run_config_data, project_data)
         if "contaminants_csv" not in paths:
             return html.Div(
-                "No negative controls were marked. Tick 'Control' on the blank samples in the Samples table to "
-                "screen for reagent and cross contamination.",
+                "No blanks were marked. Set the Type of the blank samples (field, extraction or PCR blank) in "
+                "the Samples table to screen for reagent and cross contamination.",
                 className="empty-state-sub",
             )
         try:
@@ -911,9 +911,10 @@ def register_callbacks(app: Any) -> None:
                 className="chip-list",
             ),
             html.Div(
-                "Flagged by prevalence, not abundance: a feature that turns up in the blanks and few real samples "
-                "is contamination however abundant it is. With only a couple of controls the test has little power, "
-                "so an unflagged feature is not evidence of cleanliness.",
+                "decontam's prevalence method: a feature that turns up in the blanks and few real samples is "
+                "contamination however abundant it is, and is not counted as a detection (detections.csv). Positive "
+                "controls take no part. With only a couple of blanks the test has little power, so an unflagged "
+                "feature is not evidence of cleanliness.",
                 className="mini-note",
             ),
         ]
@@ -930,6 +931,7 @@ def register_callbacks(app: Any) -> None:
                     {"name": "Reads (controls)", "id": "reads_controls", "type": "numeric"},
                     {"name": "Reads (samples)", "id": "reads_samples", "type": "numeric"},
                     {"name": "Score", "id": "score"},
+                    {"name": "Test", "id": "test"},
                     {"name": "Contaminant", "id": "is_contaminant"},
                 ],
                 sort_action="native",
@@ -1450,6 +1452,7 @@ def register_callbacks(app: Any) -> None:
         log_lines.append({"ts": utc_now_iso(), "level": "OK" if taxonomy_result.success else "ERR", "msg": taxonomy_result.error_message or "Taxonomy pipeline completed"})
         try:
             from databases.database_metrics import build_database_metrics
+            from core.models import control_sample_ids, negative_control_ids
             from databases.host import declared_hosts
 
             metrics_files = {
@@ -1458,7 +1461,10 @@ def register_callbacks(app: Any) -> None:
                     run_config.output_dir / "databases",
                     taxonomy_result.files.get("taxonomy_consensus_csv"),
                     abundance_matrix_path,
-                    control_samples=[sample.internal_id for sample in run_config.samples if sample.is_control],
+                    control_samples=control_sample_ids(run_config.samples),
+                    negative_samples=negative_control_ids(run_config.samples),
+                    contaminant_threshold=run_config.vsearch_params.get("contaminant_threshold"),
+                    sample_types={sample.internal_id: sample.sample_type for sample in run_config.samples},
                     groups={sample.internal_id: sample.group for sample in run_config.samples if sample.group},
                     detection_min_reads=run_config.vsearch_params.get("detection_min_reads"),
                     detection_min_relative_abundance=run_config.vsearch_params.get("detection_min_relative_abundance"),

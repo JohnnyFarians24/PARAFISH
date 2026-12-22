@@ -1,5 +1,54 @@
 # DEVLOG
 
+## 2026-12-22 — Plan 1.7, parts 2 and 3: sample types, and decontam's prevalence method
+
+**Sample types.** Each sample now has a type, chosen in the Samples table (the "Control" tick box
+becomes a "Type" list): sample, field/filtration blank, extraction blank, PCR blank, other
+negative control, positive control. The blanks are the reference of the contamination screen.
+A positive control (a mock community or a spike) is left out of it: counted as a blank, the
+parasites it carries would look like contamination. Every control is kept out of diversity,
+prevalence and the grouped comparisons, as before. A run saved with the old tick box opens with
+that sample as "other negative control". The type is recorded in detections.csv and in the
+phyloseq sample_data.tsv (new last column). The CLI takes `--sample-type ID=TYPE`.
+
+**decontam.** The Fisher test was close to decontam's prevalence method but not the same. It had
+no mid-p correction, no prop.test branch, and it scored features found in a single sample. It
+is replaced by a line-by-line port of decontam 1.30.0's isContaminantPrevalence with method
+"auto". The port runs R's prop.test with continuity correction, falls back to a mid-p Fisher
+test when prop.test would warn, gives 0.5 to a feature present in every sample, does not score
+one present in fewer than two samples, and first drops samples without reads. A port and not
+an R call: the lock and the image need no new package, and the check is fast. To show it is the
+same method, decontam itself scored all 5,246 presence tables for 1-12 blanks against 3-141
+samples (`scripts/decontam_reference.R`, decontam 1.30.0, R 4.5). The port matches every score
+to 1e-12, and `tests/test_decontam.py` keeps that file. Its only mismatch is one table where
+both give 0.1 at the threshold and differ in the last bit.
+
+A contaminant is listed in contaminants.csv (new column: the test used) and is not a detection
+anywhere (detections.csv: "contaminant (decontam score …)"). The abundance table is not changed.
+The threshold is `contaminant_threshold`, 0.1 by default (decontam's), and can be set in Setup.
+
+**Synthetic blank (the plan's test).** Three blanks carry a reagent feature, which is also in
+2 of 20 samples. It is flagged, and the host (every sample) and a parasite (5 samples, also
+in the mock) are not. Treating the mock as a blank would put the parasite in the controls.
+
+**On the thesis survey.** The thesis had no blanks, so blanks were added to the real 141-sample
+merge-first table (870 OTUs). Each blank holds what laboratory blanks typically hold: the human
+OTU4, which is in 28 of the 141 fish samples; *Malassezia* OTU26, a skin fungus, in 10; and,
+in one blank, 8 reads of the dominant host OTU. R's decontam and the port flag the same OTUs:
+
+| Blanks | Flagged | Host OTU1 |
+|---|---|---|
+| 1 | *Malassezia* (0.039) | 0.49, kept |
+| 2 | *Malassezia* (0.003), human (0.021) | 0.98, kept |
+| 4 | *Malassezia* (3e-5), human (0.001) | 1.00, kept |
+
+With one blank, the human 18S, in a fifth of the samples, cannot be told from a real signal.
+Two blanks are the least for a run of this size. The human reads in 28 fish-tissue samples are
+also exactly what blanks would have caught.
+
+**Still in #25:** Neogobius/Hypostomus on the Guadiana (needs the BOLD package), the sample type
+from a column of the sample sheet, LULU and the expected-taxa list (both optional).
+
 ## 2026-12-22 — Installing on the laboratory server: guide, Compose volumes, FishATL preset
 
 For the first user outside the thesis (a PhD student, on the group's machine).

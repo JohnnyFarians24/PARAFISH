@@ -462,6 +462,20 @@ def _databases_card():
                                             ),
                                         ],
                                     ),
+                                    # Plan 1.7: decontam's prevalence method over the blanks (sample type in
+                                    # the Samples table); without blanks there is no screen.
+                                    html.Div(
+                                        [
+                                            _param_label(
+                                                "Contamination screen: decontam threshold",
+                                                "Needs samples marked as blanks in the Samples table. A feature whose presence is "
+                                                "skewed toward the blanks (decontam prevalence score under this value) is a "
+                                                "contaminant: it is listed in contaminants.csv and is not a detection. Default 0.1; "
+                                                "0.5 flags any feature more frequent in the blanks than in the samples.",
+                                            ),
+                                            dcc.Input(id="setup-contaminant-threshold", type="number", value=0.1, min=0, max=1, step=0.05, className="dash-input", style={"width": "80px"}),
+                                        ],
+                                    ),
                                     # Plan 1.6: the host is declared per sample (Samples table); these
                                     # sequences catch a host the reference names wrongly.
                                     html.Div(
