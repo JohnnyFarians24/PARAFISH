@@ -653,6 +653,17 @@ def register_callbacks(app: Any) -> None:
             run_config.vsearch_params["custom_db_kind"] = custom_db_store.get("kind") or ""
         
 
+        # Plan 2.5: the reads must carry the run's primers before anything starts.
+        from preprocess.primer_check import run_problems
+
+        primer_problems = run_problems(run_config)
+        if primer_problems:
+            warning = html.Div(
+                [html.Div(primer_problems[0])] + [html.Div(line, className="small") for line in primer_problems[1:]],
+                className="status-pill badge badge-amber",
+            )
+            return no_update, no_update, no_update, warning, no_update, no_update
+
         project_store = dict(project_data or {})
         projects = dict(project_store.get("projects", {}))
         active_id = project_store.get("active_id")
