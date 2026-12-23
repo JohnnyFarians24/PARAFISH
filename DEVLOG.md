@@ -41,6 +41,33 @@ the defaults, the 5,029 OTUs of the MiCOI run made today got their alignment and
 
 `tests/test_disk_and_time.py` covers the size estimate, the stages and branch, a refused run
 (the engine stops before writing anything), the switch, what is deleted and kept, and links.
+## 2026-12-22 — Plan 4.2: gunicorn in the image
+
+The container ran `python app.py`, the Flask development server: one process, no request
+timeouts, and Werkzeug's own warning not to use it in production. The image now runs
+`gunicorn --config gunicorn.conf.py wsgi:server`.
+
+- **`wsgi.py`** builds the same app as `app.py` and keeps the error overlay on (a crashed
+  callback stays visible; Werkzeug's debugger stays off). It runs the startup reconciliation,
+  now `app.reconcile_at_startup()`, shared with `main()`.
+- **It renders the page once in every process.** Dash registers the scripts it may serve while
+  it renders the first page. With two gunicorn processes, a browser asked one process for a
+  script the other's page listed, and got "dash is not a registered library". The page then
+  never loaded: this happened in the first browser test.
+- **`gunicorn.conf.py`** reads its settings from the environment:
+  - the number of processes (`PARAFISH_WEB_WORKERS`, 2) applies only with the worker
+    (`PARAFISH_RUN_MODE=queue`). Without it a run lives in a thread of the web process and the
+    guard against two runs is per process, so there is one process;
+  - threads (8), timeout (600 s, for the plain upload and the large tables), logs to stdout;
+  - the health check asks `/health`.
+- `gunicorn==23.0.0` is added to `requirements.txt` and the hashed lock (uv, `gunicorn` alone
+  added) and to the image manifest.
+- `python app.py` stays for development on one's own computer.
+
+**Checked in a real browser** against gunicorn with two processes in queue mode: the upload cut
+after 24 MB and resumed, and the server folder loaded, as with the development server. There
+were no errors in the log. `tests/test_production_server.py` checks the settings, the image
+command, and that a fresh process has the scripts registered before any page.
 
 ## 2026-12-22 — Plan 3.1: runs outside the web process, through a queue
 

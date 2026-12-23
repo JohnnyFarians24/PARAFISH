@@ -124,7 +124,9 @@ Check the tools inside the container:
 docker compose exec parafish python -c "import shutil; print({t: bool(shutil.which(t)) for t in ['fastqc','cutadapt','vsearch','mafft','FastTree','raxml-ng','blastn','Rscript']})"
 ```
 
-Two services start: **parafish** (the interface) and **worker** (it runs the analyses).
+Two services start: **parafish** (the interface, served by gunicorn with several
+processes; `docker compose logs parafish` shows each request) and **worker** (it runs the
+analyses).
 The interface only queues a run when you press Start; the worker runs it in a process of
 its own, `PARAFISH_MAX_RUNS` at a time (`.env`, 2 by default), and the others wait in the
 queue (the Progress page shows their position). **Cancel run** stops a queued or running

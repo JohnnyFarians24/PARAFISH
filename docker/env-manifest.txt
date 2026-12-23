@@ -267,6 +267,7 @@ formulaic==1.2.2
 frostwork==0.2.2
 fsspec==2026.9.0
 gprofiler-official==1.0.0
+gunicorn==23.0.0
 h11==0.16.0
 h2==4.4.1
 h5py==3.16.0
