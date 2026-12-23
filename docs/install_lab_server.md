@@ -138,6 +138,11 @@ running analysis. Restarting the **worker** stops the analyses it is running; th
 recorded as interrupted and can be started again. Update the worker when nothing is
 running (`docker compose exec worker python -c "from core import run_queue; print(run_queue.runs(states=['running']))"`).
 
+A run does not start when the disk cannot hold it: the Progress log says how much it needs
+and how much is free (Setup shows the estimate beforehand). A MiCOI run of 38 samples takes
+about 8 GB; with **Delete intermediate files when the run succeeds** (Setup) it keeps under
+1 GB.
+
 Stop everything with `docker compose down`; `docker compose up -d` starts it again. Runs,
 the queue and the projects are kept in the runs folder on the server, so stopping the
 containers loses nothing.

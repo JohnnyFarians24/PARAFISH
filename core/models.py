@@ -222,6 +222,9 @@ class RunConfig:
 		# Plan 1.7: decontam's prevalence threshold (contaminants.csv): a feature scoring
 		# under it, presence skewed toward the negative controls, is a contaminant.
 		"contaminant_threshold": 0.1,
+		# Plan 3.7: delete the reads after each step and the pooled sequences when a run
+		# succeeds (core/disk.py); the tables, sequences and metrics stay.
+		"delete_intermediates": False,
 	})
 	dada2_params: Dict = field(default_factory=lambda: {
 		"truncLen_F": 0,
@@ -251,6 +254,9 @@ class RunConfig:
 		"threads": 8,
 		"seed": 42,
 		"fasttree_gamma": True,
+		# Plan 3.7: above this many features a RAxML-NG tree (hybrid or robust) becomes a
+		# FastTree one: the ML tree of the 4,767 MiCOI OTUs took 7 h 20 min. 0 = never.
+		"fast_above": 1000,
 		"fasttree_gtr": True,
 	})
 	bold_params: Dict = field(default_factory=lambda: {

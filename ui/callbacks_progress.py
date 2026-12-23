@@ -407,6 +407,24 @@ def _run_pipeline_thread(run_config, run_config_data, progress_path):
 
     try:
         enabled = run_config.enabled_stages or {}
+        # A primer preset PARAFISH does not know would leave the primers on the reads with
+        # no word anywhere (resolve_primers answers as for the opt-out): stop at once.
+        from preprocess.cutadapt_runner import unknown_preset, unknown_preset_message
+
+        if enabled.get("preprocess", True) and unknown_preset(run_config):
+            raise ValueError(unknown_preset_message(unknown_preset(run_config)))
+        # Plan 3.7: refuse at once a run the disk cannot hold, instead of dying hours in.
+        from core.disk import check_disk_enabled, disk_problem, run_read_files
+
+        if check_disk_enabled(run_config.vsearch_params) and (enabled.get("preprocess", True) or enabled.get("analysis", True)):
+            problem = disk_problem(
+                run_read_files(run_config.samples),
+                run_config.output_dir,
+                getattr(run_config, "analysis_method", "vsearch"),
+                {"preprocess": enabled.get("preprocess", True), "analysis": enabled.get("analysis", True)},
+            )
+            if problem:
+                raise ValueError(problem)
         run_qc = enabled.get("qc", True)
         run_preprocess = enabled.get("preprocess", True)
         run_analysis = enabled.get("analysis", True)
@@ -504,6 +522,8 @@ def _run_pipeline_thread(run_config, run_config_data, progress_path):
 
                 cut_res = run_cutadapt(sample, run_config)
                 preprocess_outputs.setdefault(sample.internal_id, {})["cutadapt"] = serialize_step_output(cut_res)
+                if not cut_res.success:
+                    raise ValueError(f"cutadapt {sample.internal_id}: {cut_res.error_message}")
                 if cut_res.error_message:
                     entry = _log_entry(utc_now_iso(), "WARN", f"cutadapt {sample.internal_id}: {cut_res.error_message}")
                     logs.append(entry)
@@ -1161,6 +1181,11 @@ def _run_pipeline_thread(run_config, run_config_data, progress_path):
                 )
                 logs.append(entry)
                 append_log(progress_path, entry)
+                if phylo_result.success and phylo_result.error_message:
+                    # A note on a tree that was built (plan 3.7: switched to FastTree).
+                    entry = _log_entry(utc_now_iso(), "WARN", f"Phylo {key}: {phylo_result.error_message}")
+                    logs.append(entry)
+                    append_log(progress_path, entry)
 
                 # UniFrac is O(tips x samples) per pair; compute it here, once, and
                 # against this feature set's own abundance matrix.
@@ -1216,6 +1241,15 @@ def _run_pipeline_thread(run_config, run_config_data, progress_path):
         final_entry = _log_entry(utc_now_iso(), "OK" if overall == "success" else "ERR", f"Pipeline finished: {overall}")
         logs.append(final_entry)
         append_log(progress_path, final_entry)
+        # Plan 3.7: the reads after each step and the pooled sequences, once the tables
+        # exist. Kept after a failure, to look into it or start again from a stage.
+        if overall == "success" and (run_config.vsearch_params or {}).get("delete_intermediates"):
+            from core.disk import delete_intermediates, gb
+
+            removed, freed = delete_intermediates(run_config.output_dir)
+            entry = _log_entry(utc_now_iso(), "OK", f"Intermediate files deleted: {removed} file(s), {gb(freed)} freed")
+            logs.append(entry)
+            append_log(progress_path, entry)
         progress_state.update(
             {
                 "done": True,
