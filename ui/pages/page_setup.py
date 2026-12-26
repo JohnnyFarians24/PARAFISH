@@ -592,8 +592,10 @@ def _phylo_card():
                     dcc.RadioItems(
                         id="setup-phylo-mode",
                         options=[
-                            {"label": "Fast", "value": "fast"},
-                            {"label": "Robust", "value": "robust"},
+                            # PhyloMode's own values: with "fast" and "robust" the run
+                            # did not recognise the choice and was always hybrid.
+                            {"label": "Fast", "value": "fasttree"},
+                            {"label": "Robust", "value": "raxml"},
                             {"label": "Hybrid", "value": "hybrid"},
                         ],
                         value="hybrid",

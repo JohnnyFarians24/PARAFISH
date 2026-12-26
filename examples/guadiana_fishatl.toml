@@ -1,0 +1,27 @@
+# The FishATL_Cocktail2 assay of the Guadiana water samples (BioProject PRJNA1334324, 38 runs, the public
+# data of the dissertation): OTUs at 97%, the cocktail as one degenerate pair. Settings not written
+# here are the current defaults, which changed since the dissertation (see DEVLOG.md).
+#
+#   1. Put the FASTQ files of this assay in one folder and write it in [reads] (a relative path
+#      starts at this file). Names like SRR0000001_COI_R1.fastq.gz are expected; for others,
+#      such as ENA's SRR0000001_1.fastq.gz, change r1 and r2: "{id}_1.fastq.gz".
+#   2. parafish check guadiana_fishatl.toml
+#      parafish run guadiana_fishatl.toml
+[run]
+project = "guadiana_fishatl"
+method = "vsearch"
+# For the taxonomy with a local BOLD package, add "databases" to the stages and name the package
+# in db_sources, for example ["pkg:BOLD-COI"] (see "Your own reference" in the README). A search
+# of this size needs BLAST_TIMEOUT_SEC=172800 in .env.
+stages = ["qc", "preprocess", "analysis", "phylo"]
+db_sources = []
+
+[reads]
+folder = "guadiana/fishatl"
+r1 = "{id}_COI_R1.fastq.gz"
+r2 = "{id}_COI_R2.fastq.gz"
+marker = "COI"
+
+[vsearch]
+primer_preset = "COI_FishATL_Cocktail2"
+threads = 16

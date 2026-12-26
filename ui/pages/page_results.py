@@ -72,6 +72,15 @@ def layout():
                         ],
                         style={"display": "flex", "alignItems": "center", "gap": "10px", "flexWrap": "wrap", "marginTop": "10px"},
                     ),
+                    # Plan 3.3: the same run without the interface.
+                    html.Div(
+                        [
+                            html.Button("Save run file", id="btn-run-file", className="btn-parafish"),
+                            dcc.Download(id="results-run-file"),
+                            html.Span("A .toml file with everything the run used, for «parafish run» on this or another computer.", className="mini-note"),
+                        ],
+                        style={"display": "flex", "alignItems": "center", "gap": "10px", "flexWrap": "wrap", "marginTop": "10px"},
+                    ),
                     html.Div(id="results-repeat-status"),
                 ],
                 className="card card-body",

@@ -1,5 +1,40 @@
 # DEVLOG
 
+## 2026-12-26 — Plan 3.3: the `parafish` command and the run file
+
+**The command.** `parafish run`, `check`, `export`, `serve` and `worker` (`core/cli.py`), installed with
+`pip install --no-deps -e .` or present in the image. A run started this way writes the same request as
+the Start button and uses the same engine. SIGTERM (what a cluster sends) or Ctrl-C marks the run as
+interrupted, and `--reuse-from auto` continues it.
+
+**The run file.** One TOML file describes a run (`core/run_file.py`). Written by hand it needs only the
+reads; saved from a run ("Save run file" on Results, or `parafish export`) it holds every sample and
+setting. A name or value that is not known is an error with a suggestion. `examples/` has a minimal file
+and the two Guadiana assays.
+
+**Bug found: the tree mode chosen in Setup was ignored.** Setup sent "fast" and "robust" and the run
+knows these modes as `fasttree` and `raxml`, so both became `hybrid`, since the first version. Every run
+started from the page made both trees; its record says `hybrid`, which is what was done. "Fast" now really
+skips RAxML-NG and "Robust" really skips FastTree. Runs from the command line were not affected.
+
+**Removed.** `run_guadiana.py` (now `examples/guadiana_*.toml`), `run_coi_bold_demo.py`, and four shell
+scripts that only printed a line. `run_blind18.py` was not in the repository. `run_pipeline.py` stays: the
+golden outputs and the tests use it.
+
+**Also.** Starting PARAFISH from any folder no longer leaves `projects/`, `uploads/` and `databases/`
+there. The `.env` of the clone is read from any folder.
+
+**Checks.** 1120 tests pass, 2 skipped (1079 before). Golden outputs unchanged. A run configured through the
+Setup callback with changed settings, exported and run again by the command, has the same keys in every
+stage (inputs, settings, versions and code) and the same tables, byte for byte. A file with only the reads
+gives exactly what an untouched Setup gives. The same in Chrome, with the file downloaded from Results. The
+built package, installed in an empty folder away from the clone, served the interface and ran the public
+18S reads.
+
+**Not done.** The Guadiana runs were not repeated with the new files: the reads are not on this machine.
+The package puts folders with common names (`core`, `ui`) in the environment, so it needs one of its
+own. `parafish db` is plan 3.4.
+
 ## 2026-12-26 — Plan 3.2: a run takes the stages that would come out the same
 
 **What it does.** Trying another reference no longer repeats the whole run. `core/stage_reuse.py`

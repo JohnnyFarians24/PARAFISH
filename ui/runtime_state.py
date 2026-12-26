@@ -171,7 +171,7 @@ def normalize_upload_filename(filename: str) -> str:
 
 def enum_from_value(enum_cls, value, default):
 	for item in enum_cls:
-		if item.value == value or item.name == value:
+		if item.value == value or item.name == value or item.name.lower() == str(value).lower():
 			return item
 	return default
 

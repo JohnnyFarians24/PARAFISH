@@ -8,11 +8,10 @@ from dataclasses import dataclass
 from datetime import datetime
 
 
+# Made by whoever writes in them, not here: importing this used to leave two empty folders
+# wherever a command was started.
 UPLOAD_DIRECTORY = os.path.join(os.getcwd(), "uploads")
-os.makedirs(UPLOAD_DIRECTORY, exist_ok=True)
-
 PROJECTS_ROOT = os.path.join(os.getcwd(), "projects")
-os.makedirs(PROJECTS_ROOT, exist_ok=True)
 
 
 @dataclass

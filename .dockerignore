@@ -32,3 +32,5 @@ logs/
 databases/bold/
 databases/ncbi/
 .ruff_cache/
+*.egg-info/
+build/

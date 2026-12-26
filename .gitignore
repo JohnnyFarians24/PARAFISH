@@ -95,3 +95,8 @@ tests/data/public/references/*.fasta
 tests/data/public/references/*.tax
 tests/data/public/references/taxdump_mini/*.sqlite
 .parafish_cache/
+
+# Packaging (pip install -e .)
+*.egg-info/
+build/
+dist/

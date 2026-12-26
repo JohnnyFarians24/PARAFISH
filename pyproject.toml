@@ -1,3 +1,31 @@
+# Plan 3.3: the parafish command. The Python packages come from requirements.lock and the
+# programs from conda-lock.yml, with checksums, so they are not repeated here:
+#   pip install --no-deps -e .
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "parafish"
+version = "1.2.0rc1"
+description = "Metabarcoding of fish parasites: quality control, OTUs and ASVs, taxonomy and trees, in the browser or from the command line."
+readme = "README.md"
+requires-python = ">=3.13"
+license-files = ["LICENSE"]
+
+[project.urls]
+Source = "https://github.com/JohnnyFarians24/PARAFISH"
+
+[project.scripts]
+parafish = "core.cli:main"
+
+[tool.setuptools]
+py-modules = ["app", "wsgi"]
+packages = ["analysis", "assets", "assets.css", "core", "databases", "phylo", "preprocess", "qc", "ui", "ui.components", "ui.pages"]
+
+[tool.setuptools.package-data]
+"*" = ["*.json", "*.js", "*.css", "*.png", "*.R"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 markers = [

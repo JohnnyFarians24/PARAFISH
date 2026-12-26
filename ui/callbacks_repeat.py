@@ -169,6 +169,27 @@ def register_callbacks(app: Any) -> None:
         )
 
     @app.callback(
+        Output("results-run-file", "data"),
+        Output("results-repeat-status", "children", allow_duplicate=True),
+        Input("btn-run-file", "n_clicks"),
+        State("store-run-config", "data"),
+        State("store-project", "data"),
+        prevent_initial_call=True,
+    )
+    def _save_run_file(n_clicks, run_config_data, project_data):
+        """Plan 3.3: the run as a file for ``parafish run`` (core/run_file.py)."""
+        if not n_clicks:
+            raise PreventUpdate
+        from core.run_file import of_run
+        from core.run_registry import run_dir_for
+
+        run_dir = run_dir_for(run_config_data, project_data)
+        text = of_run(run_dir) if run_dir else None
+        if text is None:
+            return no_update, html.Div("This run was made by a version that did not keep what was asked, so it cannot be saved as a file.", className="badge badge-amber")
+        return {"content": text, "filename": f"{run_dir.parent.name}_{run_dir.name}.toml", "type": "application/toml"}, ""
+
+    @app.callback(
         Output("setup-repeat-note", "children", allow_duplicate=True),
         Input("btn-run-pipeline", "n_clicks"),
         prevent_initial_call=True,
