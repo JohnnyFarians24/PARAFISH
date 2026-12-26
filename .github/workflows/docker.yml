@@ -19,6 +19,7 @@ on:
       - "requirements.lock"
       - "scripts/env_manifest.sh"
       - "docker/env-manifest.txt"
+      - "scripts/image_vulnerabilities.py"
       - ".dockerignore"
       - ".github/workflows/docker.yml"
       - "docker-compose.yml"
@@ -136,12 +137,13 @@ jobs:
           grep -q "PARAFISH worker" ci_logs/06_worker.log
           docker compose down
 
-      # Plan 4.4: known vulnerabilities in the image that have a fix. It reports (job summary
-      # and ci_logs) and does not fail the workflow until a first report says what the
-      # image starts from. The release binary is checked against its SHA-256 and used
+      # Plan 4.4: known vulnerabilities in the image that have a fix. A critical one fails the
+      # workflow (next step); the full report is in ci_logs. A scan that could not run, for
+      # example because Trivy's database was unreachable, is a warning and not a failure.
+      # The release binary is checked against its SHA-256 and used
       # directly: the tags of Trivy's GitHub Action were replaced with malicious code in
       # March 2026 (GHSA-69fq-xp46-6x23).
-      - name: Known vulnerabilities in the image (Trivy, report only)
+      - name: Scan the image (Trivy)
         continue-on-error: true
         env:
           TRIVY_VERSION: "0.76.2"
@@ -154,7 +156,14 @@ jobs:
           tar xzf "$archive" -C "$RUNNER_TEMP" trivy
           "$RUNNER_TEMP/trivy" image --timeout 20m --skip-version-check --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --format json --output ci_logs/07_trivy.json parafish:ci
           "$RUNNER_TEMP/trivy" convert --scanners vuln --format table --output ci_logs/07_trivy.txt ci_logs/07_trivy.json
-          { echo '## Known vulnerabilities in the image (HIGH and CRITICAL, with a fix)'; echo '```'; head -c 500000 ci_logs/07_trivy.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: No critical vulnerability with a fix
+        run: |
+          if [ ! -s ci_logs/07_trivy.json ]; then
+            echo "::warning::The image was not scanned for vulnerabilities: see the previous step."
+            exit 0
+          fi
+          python3 scripts/image_vulnerabilities.py ci_logs/07_trivy.json | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Upload logs
         if: always()

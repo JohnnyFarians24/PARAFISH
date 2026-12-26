@@ -196,3 +196,7 @@ docker compose build --build-arg PARAFISH_COMMIT=$(git rev-parse HEAD) && docker
 
 Results of earlier runs stay where they are; their `PROVENANCE.txt` names the version that
 produced them.
+
+Every few months, build once with `docker compose build --no-cache` (and the same
+`--build-arg`), even with no new version: it brings the security fixes of the system packages.
+The analysis tools keep the same versions.

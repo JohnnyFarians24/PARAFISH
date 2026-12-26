@@ -41,5 +41,7 @@ or open it only to the server itself and use an SSH tunnel
 - **Python packages:** the `security` workflow runs `scripts/audit_dependencies.sh`
   (pip-audit) when the locks change and every week. The ones accepted for now, and why, are
   in `.github/pip-audit-ignore.txt`; any other fails the workflow.
-- **The image:** the `docker-validation` workflow scans it with Trivy and puts the result in
-  the job summary. For now it reports and does not fail.
+- **The image:** the `docker-validation` workflow scans it with Trivy, when the image changes
+  and every week, and puts the result in the job summary. A critical vulnerability that has a
+  fix fails it. Debian's fixes enter when the image is built, so an old image does not get them:
+  rebuild it (`docker compose build --no-cache`).
