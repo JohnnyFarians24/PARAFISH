@@ -663,6 +663,31 @@ def _run_button():
                 ],
                 className="control-row",
             ),
+            # Plan 3.2: what an earlier run already made does not have to be made again.
+            html.Div(
+                [
+                    _param_label(
+                        "Stages already made",
+                        "A stage is taken from an earlier run of this project only when the reads, the settings, the versions of "
+                        "the tools and PARAFISH itself are the same. The run's log says which stages were taken and from which run. "
+                        "Answers of NCBI and BOLD change with time, so they are asked again unless you choose to repeat from Phylo.",
+                    ),
+                    dcc.Dropdown(
+                        id="setup-reuse-from",
+                        options=[
+                            {"label": "Do not repeat what is the same as in an earlier run", "value": "auto"},
+                            {"label": "Repeat from Preprocess", "value": "Preprocess"},
+                            {"label": "Repeat from Analysis", "value": "Analysis"},
+                            {"label": "Repeat from Databases", "value": "Databases"},
+                            {"label": "Repeat from Phylo (keeps the taxonomy)", "value": "Phylo"},
+                            {"label": "Run every stage again", "value": "never"},
+                        ],
+                        value="auto",
+                        clearable=False,
+                    ),
+                ],
+                style={"marginBottom": "8px"},
+            ),
             html.Div(id="setup-run-target", style={"marginBottom": "8px"}),
             html.Button("Run Pipeline", id="btn-run-pipeline", className="btn-run"),
         ],
@@ -681,6 +706,7 @@ def layout():
                 className="page-header",
             ),
             html.Div(id="setup-active-project"),
+            html.Div(id="setup-repeat-note", style={"marginBottom": "8px"}),
             html.Div(
                 [
                     html.Div(

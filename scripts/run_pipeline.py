@@ -179,6 +179,12 @@ def main() -> int:
         default=None,
         help="vsearch --minuniquesize: 1 (default) keeps singletons as OTU seeds, 2 does not",
     )
+    parser.add_argument(
+        "--reuse-from",
+        choices=["auto", "Preprocess", "Analysis", "Databases", "Phylo", "never"],
+        default="never",
+        help="take stages from an earlier run beside --out (plan 3.2): auto takes every stage that is the same; a stage's name repeats from it",
+    )
     args = parser.parse_args()
 
     from core.models import SAMPLE_TYPES
@@ -259,6 +265,7 @@ def main() -> int:
         phylo_mode=args.phylo_mode, hosts=hosts, merger=args.merger, merge_order=args.merge_order,
         sample_types=sample_types,
     )
+    run_config_data["reuse_from"] = args.reuse_from
     run_config = run_config_from_store(project_data, samples_data, run_config_data)
     run_config.run_id = run_id
     run_config.output_dir = out_dir

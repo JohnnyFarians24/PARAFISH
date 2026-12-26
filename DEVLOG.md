@@ -1,5 +1,38 @@
 # DEVLOG
 
+## 2026-12-26 — Plan 3.2: a run takes the stages that would come out the same
+
+**What it does.** Trying another reference no longer repeats the whole run. `core/stage_reuse.py`
+gives each stage a key: a checksum of its inputs, its settings, the versions of its tools and
+PARAFISH's own code, chained from Preprocess to Phylo. The keys are recorded in `progress.json`. A new
+run of the same project copies the finished stages whose key is equal, from the run that spares the
+most. Setup has the choice "Stages already made"; Results has "Repeat this run", which opens Setup with
+the settings that run recorded. An interrupted run is continued the same way.
+
+**When in doubt, the stage runs.** A setting counts for every stage unless it is listed as belonging to
+a later one, and a test checks that no stage's code names a setting listed so. Reads and references
+are compared by content. A stage that failed, or had a problem that the reads do not explain, is not
+taken; one with, say, a blank left without reads is taken with its warning. NCBI and BOLD are asked
+again unless the person chooses otherwise. Any change to the code of the stages repeats them.
+
+**The earlier run is not touched.** Files are copied; only the intermediate files that nothing writes to
+again (the list of plan 3.7) are hard links, which take no disk. The record of the new run points to its
+own copies, so the old run can be deleted. The log, Results and `PROVENANCE.txt` say which run each
+stage came from, the one that made it even after several repeats.
+
+**Checks.** 1079 tests pass, 2 skipped (1035 before). Golden outputs unchanged. On the public 18S set,
+with OTUs and with ASVs, changing only the sources ran only Databases and Phylo (2.2 s instead of
+8.0 s with OTUs); every table, sequence file and tree was byte for byte that of a complete run, and the
+first run's files were unchanged. The same held repeating from Analysis with a sample now declared a
+blank. Four faults put in the code on purpose were each caught. In Chrome: a run with settings that are not the
+defaults, the page reloaded, "Repeat this run", PR2 removed, and a second run that took three stages.
+
+**Limits.** Runs made before this version have no keys, so nothing is taken from them. The gain on a
+real data set was not measured. `scripts/run_pipeline.py` repeats everything unless `--reuse-from` is given.
+
+**Also.** Two entries of the README's limitations (uploads, no queue) described how it was before plans 3.1
+and 3.5.
+
 ## 2026-12-26 — Plan 4.3 (code): HTTPS, a login, and backups
 
 **The proxy.** `docker-compose.https.yml` puts Caddy in front of the interface: HTTPS, and a name

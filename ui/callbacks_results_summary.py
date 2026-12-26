@@ -69,6 +69,10 @@ def register_callbacks(app: Any) -> None:
             html.Div(f"Run: {run_id}", className="status-pill"),
             html.Div(f"Databases: {', '.join(db_sources).upper() or 'none'}", className="status-pill"),
         ]
+        # Plan 3.2: which stages this run did not make itself, and which run did.
+        for origin in dict.fromkeys((state.get("reused") or {}).values()):
+            names = ", ".join(stage for stage, run in state["reused"].items() if run == origin)
+            chips.append(html.Div(f"Taken from run {origin}: {names}", className="status-pill"))
         summary = " · ".join(f"{s['label']} {s['status']}" for s in stages)
         return html.Div(
             [
