@@ -168,7 +168,6 @@ jobs:
           scripts/proxy_user.sh remove tester
           sleep 5
           check "removed" "$(code -u "tester:$password" $site/)" 401
-          echo "::notice title=Proxy image::$(docker image inspect caddy:2.11.9-alpine --format '{{index .RepoDigests 0}}')"
           docker compose down
 
       # Plan 4.4: known vulnerabilities in the image that have a fix. A critical one fails the
