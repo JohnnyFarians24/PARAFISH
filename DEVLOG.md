@@ -1,5 +1,34 @@
 # DEVLOG
 
+## 2026-12-26 — Plan 3.6: remote searches that go on from where they failed
+
+**Answers are kept.** Each answer of NCBI and BOLD is saved as it arrives, by sequence, source and settings
+(`databases/remote_cache.py`), for 30 days. A search asks only about what has no answer. A failure used to
+lose everything; now the message says how many are answered, and repeating from Databases asks the rest. Kept
+answers are dated in the results, and Setup can ask for all of them again.
+
+**BOLD.** BOLDigger3 is used as it is. Its answers are read while it works, and in a later run its own table
+is written beforehand with the known ones, so it asks for the others and finishes on all of them. With
+nothing left to ask it needs no internet. The time limit (`BOLDIGGER_TIMEOUT_SEC`, 900 s) now counts from
+the last answer: as a limit for the whole search it ended every large one.
+
+**GenBank.** Each request has its own time limit, and a failed one is tried twice more with a growing wait. An
+answer cut short, or a web page instead of a result, is now a failure; before, the first counted as "no
+hits" for the missing sequences and the second ended the stage with a crash.
+
+**Also.** One search at a time per service, across runs and containers; the others wait and say so. The run's
+log shows how many sequences are answered. Setup estimates the time from this project's last run and names
+a local reference for the same marker.
+
+**Checks.** 1159 tests pass, 2 skipped (1138 before). Golden outputs unchanged. With the real BOLDigger3 against
+a local server that is cut after two of three requests: the second run asked only for the missing sequences,
+and its table equals that of an uninterrupted search. A real NCBI search of the public OTUs, cut on purpose
+after 2 of 5 sequences, was resumed with 3 questions; repeating it took none.
+
+**Not checked.** The real BOLD: its site is not reachable from the machine this was written on. The estimate for
+NCBI (3 minutes per 100 sequences) comes from few searches; BOLD's is the one measured in the dissertation.
+The optional route `NCBI_REMOTE_METHOD=blastn` keeps no answers.
+
 ## 2026-12-26 — Plan 3.4: references installed by one command
 
 **What it does.** `parafish db fetch` downloads, checks and installs SILVA 138.2 (with the rank file that

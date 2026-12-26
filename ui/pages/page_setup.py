@@ -515,6 +515,20 @@ def _databases_card():
                                             dcc.Input(id="setup-contaminant-threshold", type="number", value=0.1, min=0, max=1, step=0.05, className="dash-input", style={"width": "80px"}),
                                         ],
                                     ),
+                                    # Plan 3.6: remote answers are kept for some days.
+                                    html.Div(
+                                        dcc.Checklist(
+                                            id="setup-remote-fresh",
+                                            options=[{"label": " Ask NCBI and BOLD again what they already answered", "value": "on"}],
+                                            value=[],
+                                            className="checkbox-group",
+                                        ),
+                                        title=(
+                                            "Their answers are kept for 30 days (PARAFISH_REMOTE_CACHE_DAYS) and a new run asks only about "
+                                            "sequences without one. The results say how many were kept and from when. Turn this on to get "
+                                            "today's answer for all of them."
+                                        ),
+                                    ),
                                     # Plan 3.7: the disk a finished run keeps.
                                     html.Div(
                                         dcc.Checklist(

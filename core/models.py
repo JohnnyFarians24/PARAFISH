@@ -149,6 +149,8 @@ class StepOutput:
 	log: Optional[Path] = None
 	metrics: Dict[str, float] = field(default_factory=dict)
 	error_message: Optional[str] = None
+	# Plan 3.6: where a remote search's answers came from, when some were kept ones.
+	origin: str = ""
 
 
 @dataclass
@@ -222,6 +224,8 @@ class RunConfig:
 		# Plan 1.7: decontam's prevalence threshold (contaminants.csv): a feature scoring
 		# under it, presence skewed toward the negative controls, is a contaminant.
 		"contaminant_threshold": 0.1,
+		# Plan 3.6: ask NCBI and BOLD again what they already answered (databases/remote_cache.py).
+		"remote_fresh": False,
 		# Plan 3.7: delete the reads after each step and the pooled sequences when a run
 		# succeeds (core/disk.py); the tables, sequences and metrics stay.
 		"delete_intermediates": False,

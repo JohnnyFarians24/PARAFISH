@@ -205,7 +205,7 @@ def _run_checks(request: dict, output_dir) -> List[tuple]:
             if source.lower().startswith(PACKAGE_SOURCE_PREFIX) and source[len(PACKAGE_SOURCE_PREFIX):].lower() not in installed:
                 lines.append((FAIL, "Package", f"{source[len(PACKAGE_SOURCE_PREFIX):]} is not installed (DB_PACKAGES_PATH)"))
         inapplicable = [key for key in SOURCE_SUPPORTED_MARKERS if _marker_incompatible(key, config.marker)]
-        notes = preflight_notes(sources, get_db_paths(), len(config.samples), config.analysis_method, inapplicable=inapplicable)
+        notes = preflight_notes(sources, get_db_paths(), len(config.samples), config.analysis_method, inapplicable=inapplicable, marker=config.marker)
         lines += [(WARN, "", note) for note in notes]
     return lines
 

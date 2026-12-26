@@ -1576,6 +1576,12 @@ def _run_reference_package(package_path: Path, fasta_path, output_dir, marker, t
 	)
 
 
+def _with_origin(detail: str, result) -> str:
+	"""Plan 3.6: a result made with answers kept from another day says so."""
+	origin = getattr(result, "origin", "")
+	return f"{detail} ({origin})" if isinstance(origin, str) and origin else detail
+
+
 def run_taxonomy_pipeline(
 	fasta_path: Path,
 	output_dir: Path,
@@ -1595,8 +1601,11 @@ def run_taxonomy_pipeline(
 	identity_floor: Optional[dict] = None,
 	taxdump_path: Optional[Path] = None,
 	reference_packages: Optional[List[Path]] = None,
+	say=lambda _line: None,
 ) -> StepOutput:
 	"""Run all active taxonomy sources for ONE feature set and build its consensus.
+
+	``say`` gets a line whenever a remote search moves on (plan 3.6).
 
 	``marker`` and ``primers`` come from the run's own configuration and are used to cut
 	SILVA/PR2 down to the region this run amplified (see ``databases.reference_filter``).
@@ -1819,7 +1828,7 @@ def run_taxonomy_pipeline(
 			source_status.append({"source": "Custom database (SINTAX)", "status": status, "detail": detail, "key": "CUSTOM", "raw": custom_path})
 
 	if ncbi_config is not None:
-		ncbi_result = run_blast(fasta_path, ncbi_config, output_dir / "ncbi")
+		ncbi_result = run_blast(fasta_path, ncbi_config, output_dir / "ncbi", say=say)
 		if ncbi_result.success:
 			files.update(ncbi_result.files)
 			blast_tsv = ncbi_result.files.get("blast_tsv")
@@ -1845,7 +1854,7 @@ def run_taxonomy_pipeline(
 				hits = int((getattr(ncbi_result, "metrics", {}) or {}).get("hit_count", 0))
 				# hit_count counts BLAST rows; a hit with no resolvable species name is not
 				# an assignment. Reconciliation decides.
-				source_status.append({"source": "NCBI", "status": "ok" if hits > 0 else "no_hits", "detail": f"{hits} hits BLAST", "key": "NCBI", "raw": blast_tsv})
+				source_status.append({"source": "NCBI", "status": "ok" if hits > 0 else "no_hits", "detail": _with_origin(f"{hits} hits BLAST", ncbi_result), "key": "NCBI", "raw": blast_tsv})
 			else:
 				metrics["ncbi_error"] = 1.0
 				log_lines.append("NCBI result missing blast_tsv path.")
@@ -1869,7 +1878,7 @@ def run_taxonomy_pipeline(
 		# presence — doing so silently skipped BOLD on every run. ``run_boldigger``
 		# handles skipping cleanly (with an explicit reason surfaced to the user)
 		# when the tool or credentials are missing.
-		bold_result = run_boldigger_step(fasta_path, bold_config, output_dir / "bold")
+		bold_result = run_boldigger_step(fasta_path, bold_config, output_dir / "bold", say=say)
 		if bold_result.success:
 			files.update(bold_result.files)
 			bold_path = bold_result.files.get("bold_parquet") or bold_result.files.get("bold_xlsx")
@@ -1883,7 +1892,7 @@ def run_taxonomy_pipeline(
 				)
 				# "ok" here means only that BOLD returned a file; whether it identified
 				# anything is settled by _reconcile_source_status against the records.
-				source_status.append({"source": "BOLD", "status": "ok", "detail": "BOLD identification complete", "key": "BOLD", "raw": bold_path})
+				source_status.append({"source": "BOLD", "status": "ok", "detail": _with_origin("BOLD identification complete", bold_result), "key": "BOLD", "raw": bold_path})
 			else:
 				metrics["bold_error"] = 1.0
 				log_lines.append("BOLD result missing parquet/xlsx path.")
@@ -1894,7 +1903,7 @@ def run_taxonomy_pipeline(
 			log_lines.append(message)
 			lowered = message.lower()
 			status = "skipped" if ("credenciais" in lowered or "credentials" in lowered or "ignorado" in lowered) else "failed"
-			source_status.append({"source": "BOLD", "status": status, "detail": message[:160]})
+			source_status.append({"source": "BOLD", "status": status, "detail": message[:300]})
 
 	# Plan 1.5: reference packages (local BOLD, MIDORI2, NCBI SSU, lab libraries) are
 	# BLASTed and join the consensus as alignment sources, like NCBI.

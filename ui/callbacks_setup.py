@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from typing import Any
 
@@ -37,6 +38,36 @@ def identity_floor_from_setup(current, species=None, genus=None, family=None) ->
         if value not in (None, ""):
             floor[rank] = float(value)
     return floor
+
+def _features_of_last_run(project_data):
+    """How many OTUs and ASVs the project's last finished run had, to estimate the remote sources."""
+    from ui.runtime_state import latest_run_dir
+
+    try:
+        run_dir = latest_run_dir(project_data)
+        if run_dir is None:
+            return None
+        sets = ((json.loads((run_dir / "progress.json").read_text(encoding="utf-8")).get("analysis_record") or {}).get("outputs") or {}).get("feature_sets") or []
+        return sum(sum(line.startswith(">") for line in Path(item["fasta"]).open(encoding="utf-8")) for item in sets) or None
+    except (OSError, ValueError, KeyError):
+        return None
+
+
+def _packages_for(marker: str) -> list:
+    """The reference packages installed here that name this marker."""
+    from core.config import get_db_paths
+    from databases.reference_package import PackageError, discover_packages, load_package
+
+    found = []
+    for folder in discover_packages(get_db_paths().packages).values():
+        try:
+            package = load_package(folder)
+        except PackageError:
+            continue
+        if str(marker).upper() in package.markers:
+            found.append(package.label)
+    return found
+
 
 def register_callbacks(app: Any) -> None:
     """Register setup page callbacks."""
@@ -240,8 +271,9 @@ def register_callbacks(app: Any) -> None:
         Input("setup-primer-preset", "value"),
         Input("setup-primer-fwd", "value"),
         Input("setup-primer-rev", "value"),
+        State("store-project", "data"),
     )
-    def _render_preflight(samples_data, db_sources, analysis_method, primer_preset, primer_fwd, primer_rev):
+    def _render_preflight(samples_data, db_sources, analysis_method, primer_preset, primer_fwd, primer_rev, project_data=None):
         """What this machine can and cannot do with the run as configured.
 
         The OOM killer gives no warning and leaves no error of its own: it SIGKILLs
@@ -293,6 +325,9 @@ def register_callbacks(app: Any) -> None:
             analysis_method or "",
             marker_filter=marker_filter,
             inapplicable=inapplicable,
+            marker=marker,
+            features=_features_of_last_run(project_data),  # the number of this run is not known yet
+            local_packages=_packages_for(marker),
         )
 
         pills = [
@@ -419,6 +454,7 @@ def register_callbacks(app: Any) -> None:
         State("setup-phylo-fast-above", "value"),
         State("setup-delete-intermediates", "value"),
         State("setup-reuse-from", "value"),
+        State("setup-remote-fresh", "value"),
         prevent_initial_call=True,
     )
     def _run_pipeline(n_clicks,
@@ -477,6 +513,7 @@ def register_callbacks(app: Any) -> None:
                       phylo_fast_above=None,
                       delete_intermediates=None,
                       reuse_from=None,
+                      remote_fresh=None,
     ):
         import sys
         import traceback
@@ -539,6 +576,7 @@ def register_callbacks(app: Any) -> None:
                 phylo_fast_above,
                 delete_intermediates,
                 reuse_from,
+                remote_fresh,
             )
         except PreventUpdate:
             raise
@@ -603,6 +641,7 @@ def register_callbacks(app: Any) -> None:
                       phylo_fast_above=None,
                       delete_intermediates=None,
                       reuse_from=None,
+                      remote_fresh=None,
     ):
         if not n_clicks:
             raise PreventUpdate
@@ -702,6 +741,7 @@ def register_callbacks(app: Any) -> None:
         if phylo_fast_above not in (None, ""):
             run_config.phylo_params["fast_above"] = max(0, int(phylo_fast_above))
         run_config.vsearch_params["delete_intermediates"] = "on" in (delete_intermediates or [])
+        run_config.vsearch_params["remote_fresh"] = "on" in (remote_fresh or [])
 
         # Databases
         run_config.vsearch_params["sintax_cutoff"] = float(sintax_cutoff) if sintax_cutoff else 0.8

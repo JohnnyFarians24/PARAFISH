@@ -229,6 +229,21 @@ Taxonomy can fill the lineage; `NCBI_API_KEY` raises the rate limit. A refused o
 unanswered search is reported as a failure, never as an absence of hits. A local BLAST
 database can be used instead (`PARAFISH_NCBI_LOCAL_DB=1` and `DB_BLAST_PATH`).
 
+### When a remote service fails
+
+What NCBI and BOLD answer is kept as it arrives, for 30 days, in `RUNS_DIR/remote_answers.sqlite`. If the
+connection is lost, or the service stops answering, the run says how many sequences were answered:
+**Repeat this run** from Databases asks only about the others. A new run of any project also uses the
+answers kept for the same sequence, source and settings.
+
+- The databases grow, so the results say when kept answers were used and from which days
+  (`source_status.csv`, `ncbi_search.json`, `bold_search.json`). **Ask NCBI and BOLD again** (Setup,
+  Databases, advanced) asks about everything today.
+- A failed request is tried again after a growing wait. A search that fails in the end is a failure,
+  never "no matches", and its partial answers do not enter the results.
+- Only one run at a time asks each service; the others wait and their log says so.
+- Setup shows about how long each service will take and which local reference does the same.
+
 ### BOLD (remote, or a local copy)
 
 The remote route queries the BOLD identification engine through BOLDigger3. It needs no
@@ -303,9 +318,10 @@ cannot pass silently.
 |---|---|---|
 | `RUNS_DIR` | `/data/runs` | Where runs are written; persists across restarts |
 | `KEEP_INTERMEDIATES` | `0` | Keep intermediate FASTQ/FASTA |
-| `NCBI_TIMEOUT_SEC` | `1800` | Remote BLAST timeout |
+| `NCBI_TIMEOUT_SEC` | `1800` | How long to wait for the answer to each request (100 sequences) |
+| `PARAFISH_REMOTE_CACHE_DAYS` | `30` | Days the answers of NCBI and BOLD are kept; `0` keeps none |
 | `BLAST_TIMEOUT_SEC`, `MAKEBLASTDB_TIMEOUT_SEC` | `900`, `1800` | Local BLAST timeouts; raise them for large references |
-| `BOLDIGGER_TIMEOUT_SEC` | `900` | BOLDigger3 timeout |
+| `BOLDIGGER_TIMEOUT_SEC` | `900` | BOLD is given up after this time without a new answer, however long the whole search takes |
 
 Tool paths (`FASTQC_PATH`, `VSEARCH_PATH`, `MAFFT_PATH`, and so on) can be overridden for
 use outside Docker. The top bar shows a `Tools n/m` badge naming any missing tool.
