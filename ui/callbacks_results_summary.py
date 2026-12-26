@@ -13,6 +13,7 @@ from dash import Input, Output, State, dcc, html
 from dash.exceptions import PreventUpdate
 
 from ui.components.cards import empty_state, kpi, status_badge
+from ui.components.failures import failures_panel
 from ui.components.table import data_table
 
 _GRAPH_CONFIG = {"displaylogo": False, "responsive": True}
@@ -80,6 +81,7 @@ def register_callbacks(app: Any) -> None:
                 ),
                 html.Div(chips, className="chip-list", style={"marginTop": "8px"}),
                 html.Div(summary, className="mini-note"),
+                failures_panel(state, run_dir),
             ]
         )
 

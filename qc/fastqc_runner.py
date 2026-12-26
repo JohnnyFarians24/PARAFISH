@@ -6,6 +6,7 @@ import subprocess
 import zipfile
 from pathlib import Path
 
+from core.failures import tool_failure
 from core.config import FASTQC_PATH
 from core.models import AnalysisMode, Sample, StepOutput
 
@@ -86,7 +87,7 @@ def run_fastqc(sample: Sample, output_dir: Path, threads: int = 4) -> StepOutput
             success=False,
             files={},
             log=log_path,
-            error_message=f"FastQC failed: {str(exc.stderr or exc.stdout or exc)[:500]}",
+            error_message=f"FastQC failed: {tool_failure(exc)}",
         )
 
     files: dict[str, Path] = {}

@@ -6,6 +6,7 @@ import subprocess
 from pathlib import Path
 from typing import Dict
 
+from core.failures import tool_failure, tool_log
 from core.config import RAXML_PATH
 from core.models import StepOutput
 from core.validation import validate_fasta_headers
@@ -61,14 +62,14 @@ def run_raxml(aligned_fasta: Path, output_dir: Path, params: Dict) -> StepOutput
             log_lines.append(completed.stdout or "")
             log_lines.append(completed.stderr or "")
     except subprocess.CalledProcessError as exc:
-        log_lines.append(str(exc))
+        log_lines.append(tool_log(exc))
         log_path.write_text("\n".join(log_lines), encoding="utf-8")
         return StepOutput(
             step_name="raxml",
             success=False,
             files={},
             log=log_path,
-            error_message=f"RAxML-NG failed: {exc}",
+            error_message=f"RAxML-NG failed: {tool_failure(exc)}",
         )
 
     log_path.write_text("\n".join(log_lines), encoding="utf-8")

@@ -72,13 +72,19 @@ def _connect(path=None) -> sqlite3.Connection:
     return connection
 
 
+def write_request(output_dir, request: dict) -> None:
+    """What the page asked for, kept in the run's folder: core.run_job starts the run from it."""
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    (output_dir / REQUEST_FILE).write_text(json.dumps(request, default=str), encoding="utf-8")
+
+
 def submit(run_id: str, output_dir, request: dict, path=None) -> None:
     """Write the run's request into its folder and queue it."""
     from core.progress_writer import write_progress_state
 
     output_dir = Path(output_dir)
-    output_dir.mkdir(parents=True, exist_ok=True)
-    (output_dir / REQUEST_FILE).write_text(json.dumps(request, default=str), encoding="utf-8")
+    write_request(output_dir, request)
     write_progress_state(
         output_dir / "progress.json",
         {"run_id": run_id, "overall": QUEUED, "queued_at": time.time(), "stages": {}, "log_lines": []},

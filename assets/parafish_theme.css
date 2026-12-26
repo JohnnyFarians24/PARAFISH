@@ -889,3 +889,14 @@ html, body { background: radial-gradient(1200px 600px at 50% -200px, #0e141c 0%,
    numbers effectively invisible. */
 .dash-table-container .dash-cell div.dash-cell-value { color: var(--text-0) !important; }
 .dash-table-container .dash-header div { color: #f4f7fb !important; }
+
+/* ── What failed, why and what to do (plan 3.8) ──────── */
+.failures { margin: 12px 0; display: flex; flex-direction: column; gap: 8px; }
+.failure { background: var(--bg-2); border: 1px solid var(--bg-4); border-left-width: 3px; border-radius: var(--radius-lg); padding: 10px 12px; }
+.failure-error { border-left-color: var(--red); }
+.failure-warning { border-left-color: var(--amber); }
+.failure-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 6px; }
+.failure-title { font-weight: 600; }
+.failure-row { display: flex; gap: 10px; font-size: 13px; line-height: 1.45; margin-top: 3px; overflow-wrap: anywhere; }
+.failure-label { flex: 0 0 110px; color: var(--text-2); }
+@media (max-width: 600px) { .failure-row { flex-direction: column; gap: 0; } .failure-label { flex-basis: auto; } }

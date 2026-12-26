@@ -25,6 +25,20 @@ def layout():
             html.Button("Cancel run", id="btn-cancel-progress", className="btn-parafish btn-secondary", style={"marginLeft": "8px"}),
             html.Div(id="progress-queue-note", className="mini-note"),
             html.Div(id="progress-stage-rows"),
+            # Plan 3.8: each failure with its probable cause and what to do about it.
+            html.Div(id="progress-failures"),
+            html.Div(
+                [
+                    html.Button("Download support package", id="btn-support-package", className="btn-parafish btn-secondary"),
+                    html.Span(
+                        "If you need help with a run: its settings, versions and logs, without reads or sequences.",
+                        className="mini-note", style={"marginLeft": "8px"},
+                    ),
+                    dcc.Download(id="download-support-package"),
+                ],
+                id="support-package-row",
+                style={"display": "none", "margin": "8px 0"},
+            ),
             html.Div(id="progress-logs", className="monospace"),
         ],
         className="main-content",

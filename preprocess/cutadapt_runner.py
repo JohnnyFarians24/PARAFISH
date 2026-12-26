@@ -20,6 +20,7 @@ import subprocess
 from pathlib import Path
 from typing import Dict, Optional, Tuple
 
+from core.failures import tool_failure
 from core.config import CUTADAPT_PATH, DISCARD_UNTRIMMED
 from core.models import AnalysisMode, RunConfig, Sample, StepOutput
 
@@ -217,7 +218,7 @@ def run_cutadapt(sample: Sample, config: RunConfig) -> StepOutput:
     except subprocess.CalledProcessError as exc:
         log_path.write_text((exc.stdout or "") + (exc.stderr or ""), encoding="utf-8")
         # Fall back to the untrimmed reads rather than killing the whole stage.
-        return _passthrough(sample, f"cutadapt failed ({str(exc)[:200]}) — reads pass through with primers left in.")
+        return _passthrough(sample, f"cutadapt failed ({tool_failure(exc)}) — reads pass through with primers left in.")
 
     metrics: Dict[str, float] = {"primers_removed": 1.0}
     metrics.update(_counts_from_json(report_path))

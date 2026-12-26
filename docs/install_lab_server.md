@@ -181,6 +181,10 @@ elsewhere, use the VPN or an SSH tunnel: `ssh -L 8050:localhost:8050 <user>@<ser
    downloads. **Download all** gives a ZIP with every table and a `PROVENANCE.txt` that
    records versions, parameters and reference checksums — keep it with the results.
 
+If something fails, Progress says what happened, the probable cause and what to do. If that does
+not solve it, press **Download support package** there and send the ZIP to whoever maintains
+PARAFISH: it has the settings and the logs, and no reads or sequences.
+
 Reading the taxonomy: `databases/otu/taxonomy_consensus.csv` gives, per feature, the
 deepest rank the sources agree on and that an alignment supports (species needs ≥97%
 identity, genus ≥95%, family ≥90%). `Consensus_Support` says how many sources back it.

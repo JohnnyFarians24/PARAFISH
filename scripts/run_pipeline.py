@@ -296,6 +296,12 @@ def main() -> int:
         for line in errors[:15]:
             print(f"  ERR {line.get('msg')}")
 
+    from core.failures import as_text, run_failures
+
+    failures = run_failures(progress, out_dir)
+    if failures:
+        print("\n" + as_text(failures))
+
     return 0 if overall not in ("failure", "failed") else 1
 
 
