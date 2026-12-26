@@ -75,7 +75,7 @@ class BOLDCredentialTests(unittest.TestCase):
 			with patch("databases.bold_db.shutil.which", return_value="/usr/bin/boldigger3"), \
 				patch("databases.bold_db.boldigger_version", return_value=None), \
 				patch("databases.bold_db.get_bold_credentials", return_value=None), \
-				patch("databases.bold_db.subprocess.run", side_effect=fake_run) as mocked_run:
+				patch("databases.bold_db._run_identify", side_effect=fake_run) as mocked_run:
 				result = run_boldigger(query, BOLDConfig(db_path=bold_db), out_dir)
 
 			self.assertTrue(result.success, result.error_message)

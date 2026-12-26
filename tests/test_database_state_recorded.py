@@ -26,7 +26,7 @@ class UrlApiSearchInfoTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             tmp = Path(d)
             query = tmp / "otus.fasta"
-            query.write_text(f">OTU1;size=3\n{QUERY}\n", encoding="utf-8")
+            query.write_text(f">OTU1;size=156789 extra\n{QUERY}\n", encoding="utf-8")
             config = NCBIConfig(use_remote=True, remote_method="urlapi", timeout=60)
             with patch("databases.ncbi_db._qblast_xml", return_value=sample_xml()), \
                     patch("databases.ncbi_db._accession_taxids", return_value={}), \
@@ -79,7 +79,7 @@ class LocalDatabaseInfoTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             tmp = Path(d)
             query = tmp / "otus.fasta"
-            query.write_text(f">OTU1;size=3\n{QUERY}\n", encoding="utf-8")
+            query.write_text(f">OTU1;size=156789 extra\n{QUERY}\n", encoding="utf-8")
             config = ncbi.NCBIConfig(use_remote=False, local_db_path=tmp / "core_nt")
             completed = subprocess.CompletedProcess(["blastn"], 0, stdout="", stderr="")
             with patch.object(ncbi.NCBIConfig, "validate", return_value=[]), \

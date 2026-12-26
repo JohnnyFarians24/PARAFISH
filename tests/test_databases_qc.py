@@ -139,7 +139,7 @@ class TestBOLDigger(unittest.TestCase):
 			with patch("databases.bold_db.shutil.which", return_value="/usr/bin/boldigger3"), \
 				patch("databases.bold_db.boldigger_version", return_value=None), \
 				patch("databases.bold_db.get_bold_credentials", return_value=BOLDCredentials(username="u", password="p")), \
-				patch("databases.bold_db.subprocess.run", side_effect=fake_run):
+				patch("databases.bold_db._run_identify", side_effect=fake_run):
 				result = run_boldigger(query, cfg, temp_path)
 			self.assertTrue(result.success, result.error_message)
 			self.assertIn("bold_parquet", result.files)
@@ -165,7 +165,7 @@ class TestBOLDigger(unittest.TestCase):
 			with patch("databases.bold_db.shutil.which", return_value="/usr/bin/boldigger3"), \
 				patch("databases.bold_db.boldigger_version", return_value=(3, 0, 2)), \
 				patch("databases.bold_db.get_bold_credentials", return_value=None), \
-				patch("databases.bold_db.subprocess.run", side_effect=fake_run):
+				patch("databases.bold_db._run_identify", side_effect=fake_run):
 				result = run_boldigger(query, BOLDConfig(db_path=bold_db), temp_path / "out")
 			self.assertTrue(result.success, result.error_message)
 			self.assertEqual(Path(result.files["bold_parquet"]).parent.name, "boldigger3_data")
@@ -192,7 +192,7 @@ class TestBOLDigger(unittest.TestCase):
 			with patch("databases.bold_db.shutil.which", return_value="/usr/bin/boldigger3"), \
 				patch("databases.bold_db.boldigger_version", return_value=None), \
 				patch("databases.bold_db.get_bold_credentials", return_value=BOLDCredentials(username="u", password="p")), \
-				patch("databases.bold_db.subprocess.run", side_effect=fake_run):
+				patch("databases.bold_db._run_identify", side_effect=fake_run):
 				result = run_boldigger(query, cfg, temp_path)
 			self.assertTrue(result.success, result.error_message)
 			remapped = Path(result.files["bold_parquet"]).read_text(encoding="utf-8")

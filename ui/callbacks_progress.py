@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import threading
+import time
 import traceback
 from dataclasses import replace
 from datetime import datetime, timezone
@@ -1011,6 +1012,9 @@ def _run_pipeline_thread(run_config, run_config_data, progress_path):
                     db_paths,
                     len(run_config.samples),
                     marker_filter=run_marker if marker_filter_applies(run_marker, run_primers) else "",
+                    inapplicable=[source for source in ("BOLD",) if marker_incompatible(source, run_marker)],
+                    marker=run_marker,
+                    features=sum(_count_features(feature_set["fasta"]) for feature_set in feature_sets) or None,
                 ):
                     entry = _log_entry(utc_now_iso(), "WARN", note)
                     logs.append(entry)
@@ -1041,6 +1045,14 @@ def _run_pipeline_thread(run_config, run_config_data, progress_path):
                 # megablast (blastn/dc-megablast are refused with SIGXCPU); a local db is
                 # our own CPU and can afford the sensitive search that finds a parasite at
                 # ~90% identity, which megablast's 28 bp seed can miss.
+                # Plan 3.6: with "Ask NCBI and BOLD again", nothing answered before this moment.
+                answers_since = time.time() if run_config.vsearch_params.get("remote_fresh") else None
+
+                def _say_remote(line: str) -> None:
+                    entry = _log_entry(utc_now_iso(), "OK", line)
+                    logs.append(entry)
+                    append_log(progress_path, entry)
+
                 from databases.ncbi_db import blast_db_exists
                 use_local_blast = NCBI_USE_LOCAL_DB and bool(blast_db_exists(db_paths.blast))
                 ncbi_config = (
@@ -1051,6 +1063,7 @@ def _run_pipeline_thread(run_config, run_config_data, progress_path):
                         word_size=int(run_config.vsearch_params["ncbi_word_size"]) if run_config.vsearch_params.get("ncbi_word_size") else (11 if use_local_blast else None),
                         evalue=float(run_config.vsearch_params.get("ncbi_evalue", 1e-10)),
                         max_target_seqs=int(run_config.vsearch_params.get("ncbi_maxhits", 20)),
+                        answers_since=answers_since,
                     )
                     if "ncbi" in db_sources
                     else None
@@ -1069,6 +1082,7 @@ def _run_pipeline_thread(run_config, run_config_data, progress_path):
                         db_path=db_paths.bold_dir or Path("databases/bold"),
                         db_source=int(run_config.bold_params.get("db", 1)),
                         mode=int(run_config.bold_params.get("mode", 2)),
+                        answers_since=answers_since,
                     )
                     if "bold" in db_sources
                     else None
@@ -1104,6 +1118,7 @@ def _run_pipeline_thread(run_config, run_config_data, progress_path):
                         identity_floor=run_config.vsearch_params.get("identity_floor"),
                         taxdump_path=getattr(get_db_paths(), "taxdump", None),
                         reference_packages=selected_packages(db_sources, getattr(get_db_paths(), "packages", ())),
+                        say=_say_remote,
                     )
                     taxonomy_by_set[key] = serialize_step_output(tax_result)
                     any_success = any_success or tax_result.success

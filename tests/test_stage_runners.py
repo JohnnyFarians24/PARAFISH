@@ -225,7 +225,7 @@ class RunnerContractTests(unittest.TestCase):
             fasta.write_text(">ASV1\n" + "A" * 120 + "\n", encoding="utf-8")
             with patch("databases.bold_db.boldigger_available", return_value=True), \
                     patch("databases.bold_db.boldigger_version", return_value=None), \
-                    patch("databases.bold_db.subprocess.run", side_effect=refused):
+                    patch("databases.bold_db._run_identify", side_effect=refused):
                 result = run_boldigger(fasta, {"db": 1, "mode": 2, "thresholds": [97, 95, 90, 85]}, temp_path / "missing.ddb")
             self.assertTrue(result.exists())
             self.assertEqual(result.stat().st_size, 0)

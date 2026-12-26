@@ -94,6 +94,7 @@ class URLAPIRemoteTests(unittest.TestCase):
 		with patch("databases.ncbi_db._qblast_xml", side_effect=fake_qblast), \
 			patch("databases.ncbi_db._accession_taxids", return_value=taxids), \
 			patch("databases.ncbi_db._taxid_names", return_value={"8061": "Micromesistius poutassou", "8063": "Merluccius merluccius"}), \
+			patch("databases.ncbi_db.REMOTE_BACKOFF_SEC", (0,)), \
 			patch("databases.ncbi_db.shutil.which", return_value=None):
 			result = run_blast(query, cfg, tmp / "ncbi")
 		return result, tmp / "ncbi"

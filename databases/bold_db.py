@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import csv
+import json
 import os
 import re
 import shutil
 import subprocess
+import sys
 import time
 from dataclasses import dataclass, field
 from functools import lru_cache
@@ -20,6 +22,7 @@ except Exception:  # pragma: no cover
 
 from core.config import BOLD_CACHE_ROOT, BOLDIGGER_PYTHON, BOLDIGGER_TIMEOUT_SEC, get_bold_credentials
 from core.models import StepOutput
+from databases import remote_cache
 
 
 # boldigger3 < 2.0 crashes with ``TypeError: 'int' object is not callable`` in
@@ -188,7 +191,9 @@ class BOLDConfig:
 	db_source: int = 1
 	mode: int = 2
 	thresholds: List[int] = field(default_factory=lambda: [97, 95, 90, 85])
-	timeout: int = BOLDIGGER_TIMEOUT_SEC
+	timeout: int = BOLDIGGER_TIMEOUT_SEC  # without a new answer, not in all
+	# Plan 3.6: kept answers given before this moment (seconds) are not taken. None: the usual age.
+	answers_since: Optional[float] = None
 
 	def validate(self) -> List[str]:
 		errors: List[str] = []
@@ -529,8 +534,145 @@ def _salvage_bold_results(output_dir: Path, fasta_stem: str, config: BOLDConfig)
 	return files
 
 
-def run_boldigger(fasta_path: Path, config: BOLDConfig, output_dir: Path) -> StepOutput:
-	"""Run BOLDigger3 on a FASTA file and return a StepOutput."""
+# ── answers kept as they arrive (plan 3.6) ───────────────────────────────
+#
+# BOLDigger3 3.x sends the sequences in small requests and writes each answer to
+# boldigger3_data/request_id_<n>_<name>.parquet.snappy; when all have arrived it moves them to
+# the table id_engine_results of <name>.duckdb, and it never asks for an id that is already in
+# that table. So the files are read while it works, and in a later run the table is written
+# beforehand with the answers already known: BOLDigger3 asks only for the others, and does the
+# rest of its work on all of them exactly as if it had asked for all.
+
+_ANSWER_COLUMNS = {
+	"id": "VARCHAR", "phylum": "VARCHAR", "class": "VARCHAR", "order": "VARCHAR", "family": "VARCHAR", "genus": "VARCHAR", "species": "VARCHAR",
+	"pct_identity": "DOUBLE", "process_id": "VARCHAR", "bin_uri": "VARCHAR", "request_date": "VARCHAR", "database": "BIGINT", "operating_mode": "BIGINT",
+	"status": "VARCHAR", "fasta_order": "BIGINT",
+}
+_TRANSIENT = ("503", "KeyError", "ConnectionError", "Max retries", "timed out", "RemoteDisconnected", "NewConnectionError", "NameResolutionError", "ProtocolError")
+_POLL_SEC = 2.0
+
+
+def _read_sequences(fasta_path: Path) -> dict[str, str]:
+	sequences: dict[str, list[str]] = {}
+	name = None
+	for line in fasta_path.read_text(encoding="utf-8", errors="replace").splitlines():
+		if line.startswith(">"):
+			name = (line[1:].split() or [""])[0]
+			sequences[name] = []
+		elif name is not None:
+			sequences[name].append(line.strip())
+	return {name: "".join(parts) for name, parts in sequences.items()}
+
+
+def _answers_on_disk(data_dir: Path, stem: str, skip: set, finished: bool) -> dict[str, list[dict]]:
+	"""``{id: rows}`` of the answers BOLDigger3 has written so far, besides those in ``skip``.
+
+	The table is read only when BOLDigger3 has ``finished``: opening it locks it, and
+	BOLDigger3 would fail for not being able to open its own file.
+	"""
+	frames = []
+	for path in sorted(data_dir.glob("request_id_*.parquet.snappy")):
+		try:
+			frames.append(pd.read_parquet(path))
+		except Exception:  # still being written: it is read the next time
+			continue
+	store = data_dir / f"{stem}.duckdb"
+	if finished and store.is_file():
+		try:
+			import duckdb
+
+			with duckdb.connect(str(store), read_only=True) as con:
+				frames.append(con.execute("SELECT * FROM id_engine_results").fetchdf())
+		except Exception:  # no table yet: it stopped before the first answers were moved
+			pass
+	found: dict[str, list[dict]] = {}
+	for frame in frames:
+		if "id" not in frame.columns:
+			continue
+		frame = frame[[column for column in _ANSWER_COLUMNS if column in frame.columns]]
+		for name, group in frame.groupby("id", sort=False):
+			if str(name) not in skip and str(name) not in found:
+				kept = group.drop(columns=[column for column in ("id", "fasta_order") if column in group.columns]).astype(object)
+				found[str(name)] = kept.where(kept.notna(), None).to_dict("records")
+	return found
+
+
+def _write_known_answers(data_dir: Path, stem: str, known: dict[str, list[dict]], order: list[str]) -> None:
+	import duckdb
+
+	data_dir.mkdir(parents=True, exist_ok=True)
+	store = data_dir / f"{stem}.duckdb"
+	store.unlink(missing_ok=True)
+	place = {name: number for number, name in enumerate(order)}
+	rows = [[name if column == "id" else place[name] if column == "fasta_order" else row.get(column) for column in _ANSWER_COLUMNS] for name, answers in known.items() for row in answers]
+	with duckdb.connect(str(store)) as con:
+		con.execute("CREATE TABLE id_engine_results (" + ", ".join(f'"{column}" {kind}' for column, kind in _ANSWER_COLUMNS.items()) + ")")
+		if rows:
+			con.executemany(f"INSERT INTO id_engine_results VALUES ({', '.join('?' * len(_ANSWER_COLUMNS))})", rows)
+
+
+def _run_identify(command, *, input: str, cwd: str, timeout: float, tick=lambda: False) -> subprocess.CompletedProcess:
+	"""Like ``subprocess.run(check=True)``, but ``timeout`` counts from the last news.
+
+	``tick`` is called every few seconds and says whether something new arrived: a search that
+	takes a day is fine while BOLD goes on answering, and one that stopped is ended.
+	"""
+	import tempfile
+
+	with tempfile.TemporaryFile("w+", encoding="utf-8", errors="replace") as output:
+		process = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=output, stderr=subprocess.STDOUT, text=True, cwd=cwd)
+		try:
+			try:
+				process.stdin.write(input)
+				process.stdin.close()
+			except OSError:
+				pass
+			last = time.monotonic()
+			while True:
+				try:
+					process.wait(_POLL_SEC)
+					break
+				except subprocess.TimeoutExpired:
+					pass
+				if tick():
+					last = time.monotonic()
+				elif time.monotonic() - last > timeout:
+					raise subprocess.TimeoutExpired(command, timeout)
+		finally:
+			if process.poll() is None:
+				process.kill()
+				process.wait()
+		output.seek(0)
+		text = output.read()
+	if process.returncode:
+		raise subprocess.CalledProcessError(process.returncode, command, output=text)
+	return subprocess.CompletedProcess(command, 0, stdout=text, stderr="")
+
+
+def _offline_command(fasta_path: Path, local_db: Path, config: BOLDConfig) -> List[str]:
+	"""The last two phases of ``boldigger3 identify``, for when nothing is left to ask.
+
+	The command itself starts by asking PyPI for its latest version, and fails without internet.
+	"""
+	thresholds = [*config.thresholds, *[97, 95, 90, 85, 75][len(config.thresholds):], 50]
+	code = (
+		"from boldigger3 import add_metadata, select_top_hit; "
+		f"add_metadata.main(fasta_path={str(fasta_path)!r}, db_path={str(local_db)!r}); "
+		f"select_top_hit.main(fasta_path={str(fasta_path)!r}, thresholds={thresholds!r})"
+	)
+	return [BOLDIGGER_PYTHON or sys.executable, "-c", code]
+
+
+def _clear_kept_output(output_dir: Path) -> None:
+	"""BOLDigger3 goes on from what it finds; an earlier search here must not be mixed with this one."""
+	shutil.rmtree(output_dir / "boldigger3_data", ignore_errors=True)
+
+
+def run_boldigger(fasta_path: Path, config: BOLDConfig, output_dir: Path, say=lambda _line: None) -> StepOutput:
+	"""Run BOLDigger3 on a FASTA file and return a StepOutput.
+
+	``say`` gets a line whenever the search moves on.
+	"""
 	output_dir.mkdir(parents=True, exist_ok=True)
 	log_path = output_dir / "boldigger.log"
 	sanitized_fasta = output_dir / "sanitized_input.fasta"
@@ -546,57 +688,93 @@ def run_boldigger(fasta_path: Path, config: BOLDConfig, output_dir: Path) -> Ste
 	# v3 needs a local DuckDB to exist and to hold a ``bold_public`` table, or its
 	# metadata phase aborts and takes a successful identification down with it.
 	version = boldigger_version()
-	if version is not None and version >= MIN_BOLDIGGER_VERSION:
+	current = version is not None and version >= MIN_BOLDIGGER_VERSION
+	if current:
 		_, note = ensure_bold_metadata_db(config.db_path)
 		if note:
 			log_lines.append(note)
+
+	with remote_cache.turn("BOLD", say):
+		return _identify(sanitized_fasta, header_mapping, config, output_dir, log_path, log_lines, current, say)
+
+
+def _identify(sanitized_fasta: Path, header_mapping, config: BOLDConfig, output_dir: Path, log_path: Path, log_lines: List[str], current: bool, say) -> StepOutput:
+	stem, data_dir = sanitized_fasta.stem, output_dir / "boldigger3_data"
+	sequences = _read_sequences(sanitized_fasta)
+	answers = remote_cache.Answers("BOLD", {"db": config.db_source, "mode": config.mode}, config.answers_since)
+	keeps = current and answers.enabled and pd is not None  # the older BOLDigger3 stores its answers in another way
+	kept, known = {}, {}
+	if keeps:
+		_clear_kept_output(output_dir)
+		kept = answers.get(sequences.values())
+		known = {name: kept[sequence][0] for name, sequence in sequences.items() if sequence in kept}
+		if known:
+			_write_known_answers(data_dir, stem, known, list(sequences))
+			log_lines.append(remote_cache.in_words(remote_cache.summary(kept, len(sequences) - len(known))))
+			say(f"BOLD: {len(known)} of {len(sequences)} sequences were already answered")
+	origin = remote_cache.summary(kept, len(sequences) - len(known))
+	told = [time.monotonic()]
+
+	def keep_new_answers(finished: bool = False) -> bool:
+		if not keeps:
+			return False
+		new = {name: rows for name, rows in _answers_on_disk(data_dir, stem, set(known), finished).items() if name in sequences}
+		if not new:
+			return False
+		answers.put({sequences[name]: rows for name, rows in new.items()})
+		known.update(new)
+		if time.monotonic() - told[0] > 60 or len(known) == len(sequences):
+			told[0] = time.monotonic()
+			say(f"BOLD: {len(known)} of {len(sequences)} sequences answered")
+		return True
 
 	# BOLDigger3 drives the public BOLD v5 identification engine and does not log
 	# in, so credentials are optional. They are still forwarded on stdin when
 	# configured, for builds that do prompt.
 	credentials = get_bold_credentials()
 	credential_input = f"{credentials.username}\n{credentials.password}\n" if credentials else "\n"
-	command = _boldigger_command(sanitized_fasta, config)
 
 	last_error = ""
 	for attempt in range(1, BOLD_ATTEMPTS + 1):
+		local_db = find_local_bold_db(config.db_path)
+		all_answered = keeps and sequences and len(known) == len(sequences) and local_db is not None
+		command = _offline_command(sanitized_fasta, local_db, config) if all_answered else _boldigger_command(sanitized_fasta, config)
 		log_lines.append(f"--- boldigger3 attempt {attempt}/{BOLD_ATTEMPTS}: {' '.join(command)}")
 		try:
-			completed = subprocess.run(
-				command,
-				input=credential_input,
-				capture_output=True,
-				text=True,
-				timeout=config.timeout,
-				cwd=str(output_dir),
-				check=True,
-			)
+			completed = _run_identify(command, input=credential_input, cwd=str(output_dir), timeout=config.timeout, tick=keep_new_answers)
+			keep_new_answers(finished=True)
 			log_lines.append((completed.stdout or "") + "\n" + (completed.stderr or ""))
 			last_error = ""
 			break
 		except subprocess.TimeoutExpired:
-			last_error = f"BOLDigger3 exceeded the timeout of {config.timeout}s."
+			keep_new_answers(finished=True)
+			last_error = f"BOLDigger3 exceeded the timeout of {config.timeout}s without a new answer from BOLD."
 			log_lines.append(last_error)
 			break
 		except subprocess.CalledProcessError as exc:
+			keep_new_answers(finished=True)
 			output = (exc.stdout or "") + "\n" + (exc.stderr or "")
 			log_lines.append(output)
-			last_error = f"boldigger3 failed: {str(exc.stderr or exc.stdout or exc)[:400]}"
-			# A 503 is BOLD rate-limiting us, not a bad request: waiting and resuming
-			# is the correct response, and the run so far is preserved on disk.
-			transient = "503" in output or "KeyError" in output
+			said = [line.strip() for line in output.splitlines() if line.strip()]
+			last_error = f"boldigger3 failed: {(said[-1] if said else str(exc))[:400]}"
+			# A 503 is BOLD rate-limiting us, and a lost connection comes back: waiting and
+			# going on is the correct response, and what was answered is on disk.
+			transient = any(sign in output for sign in _TRANSIENT)
 			if transient and attempt < BOLD_ATTEMPTS:
-				log_lines.append(f"BOLD unavailable (503). Retrying in {BOLD_RETRY_BACKOFF_SEC}s...")
-				time.sleep(BOLD_RETRY_BACKOFF_SEC)
+				wait = BOLD_RETRY_BACKOFF_SEC * 4 ** (attempt - 1)
+				log_lines.append(f"BOLD unavailable. Retrying in {wait}s...")
+				say(f"BOLD: no answer from the service; trying again in {wait} s")
+				time.sleep(wait)
 				continue
 			break
 
-	files = _find_boldigger_outputs(output_dir, sanitized_fasta.stem)
+	files = _find_boldigger_outputs(output_dir, stem)
 	salvaged = False
-	if not files:
+	unanswered = len(sequences) - len(known) if keeps else 0
+	if not files and not unanswered:
 		# boldigger3 never reached select_top_hit. Its identification results are
 		# still on disk, so rebuild the top hits from them rather than losing the run.
-		files = _salvage_bold_results(output_dir, sanitized_fasta.stem, config)
+		files = _salvage_bold_results(output_dir, stem, config)
 		if files:
 			salvaged = True
 			log_lines.append(
@@ -607,18 +785,25 @@ def run_boldigger(fasta_path: Path, config: BOLDConfig, output_dir: Path) -> Ste
 
 	for path in files.values():
 		_remap_bold_output_ids(path, header_mapping)
+	if answers.problem:
+		log_lines.append(answers.problem)
 	log_path.write_text("\n".join(log_lines), encoding="utf-8")
 
 	if not files:
 		message = last_error or "BOLDigger3 exited cleanly but produced no outputs."
+		if known and unanswered and not answers.problem:
+			message += f" {len(known)} of {len(sequences)} sequences are answered and kept: repeat the run from Databases and only the others are asked."
 		return StepOutput(step_name="boldigger", success=False, files={}, log=log_path, error_message=message)
 
+	if keeps:
+		(output_dir / "bold_search.json").write_text(json.dumps({"db": config.db_source, "mode": config.mode, **origin}, indent=2), encoding="utf-8")
 	return StepOutput(
 		step_name="boldigger",
 		success=True,
 		files=files,
 		log=log_path,
 		error_message=("BOLD results salvaged after a boldigger3 failure (see log)." if salvaged else None),
+		origin=remote_cache.in_words(origin) if keeps else "",
 	)
 
 

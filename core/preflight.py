@@ -110,6 +110,48 @@ def dada2_memory_shortfall(available: Optional[int] = None) -> Optional[str]:
     )
 
 
+# Plan 3.6: how long the remote sources take. BOLD alone answered 4,767 OTUs in 25 h 48 min
+# (thesis 5.4.1); NCBI takes requests of 100 sequences, a few minutes each, one after the other.
+BOLD_SECONDS_EACH = 19.5
+NCBI_SECONDS_PER_REQUEST = 180.0
+NCBI_SEQUENCES_PER_REQUEST = 100
+
+
+def remote_seconds(source: str, features: int) -> float:
+    if source.upper() == "BOLD":
+        return BOLD_SECONDS_EACH * features
+    return NCBI_SECONDS_PER_REQUEST * -(-features // NCBI_SEQUENCES_PER_REQUEST)
+
+
+def in_time(seconds: float) -> str:
+    minutes = max(1, round(seconds / 60))
+    if minutes < 90:
+        return f"{minutes} min"
+    return f"{round(minutes / 60)} h"
+
+
+def remote_note(remote: list[str], marker: str, features: Optional[int], local: Iterable[str]) -> str:
+    """What asking the remote sources will take, and what does the same without them."""
+    if features:
+        times = " and ".join(f"{name} about {in_time(remote_seconds(name, features))}" for name in remote)
+        cost = f"for {features} OTUs/ASVs, {times}"
+    else:
+        cost = "; ".join(f"{name} takes about {in_time(remote_seconds(name, 100))} for 100 OTUs/ASVs and {in_time(remote_seconds(name, 1000))} for 1,000" for name in remote)
+    local = list(local)
+    if local:
+        advice = f"Installed on this computer for the same marker, and much faster: {', '.join(local)}. Choose it instead, or as well."
+    elif str(marker).upper() == "COI":
+        advice = "A local copy does the same in minutes: a BOLD package (parafish db build bold) or MIDORI2 (parafish db fetch midori2)."
+    elif str(marker).upper() == "18S":
+        advice = "SILVA and PR2 are local and take minutes; NCBI's own 18S set can be installed too (parafish db fetch ncbi-ssu)."
+    else:
+        advice = "A reference package on this computer (parafish db build) does the same in minutes."
+    return (
+        f"{' and '.join(remote)} {'are' if len(remote) > 1 else 'is'} asked over the internet: {cost}. The time depends on the service. What is answered is kept, "
+        f"so a run that fails goes on from there. {advice}"
+    )
+
+
 def preflight_notes(
     db_sources: Iterable[str],
     db_paths,
@@ -117,6 +159,9 @@ def preflight_notes(
     analysis_method: str = "",
     marker_filter: str = "",
     inapplicable: Iterable[str] = (),
+    marker: str = "",
+    features: Optional[int] = None,
+    local_packages: Iterable[str] = (),
 ) -> list[str]:
     """Warnings to emit before a run. Empty when all is well.
 
@@ -186,16 +231,11 @@ def preflight_notes(
     # so on a small box the only working taxonomy is unavoidably the slow remote one.
     remote = sorted({"BOLD", "NCBI"} & {s.upper() for s in sources})
     if remote:
-        notes.append(
-            f"{' and '.join(remote)} query remote servers, one feature at a time — by far the slowest "
-            f"stage (minutes to over an hour, depending on the number of OTUs/ASVs). The Databases "
-            f"stage can look «stuck» when it is only waiting on the network. For a quick run, "
-            f"deselect these sources (you get no taxonomy, but QC→Analysis finishes in seconds)."
-        )
+        notes.append(remote_note(remote, marker, features, local_packages))
     if str(analysis_method).lower() == "both" and remote:
         notes.append(
-            "Method «both»: since you generate both OTUs and ASVs, the remote sources run TWICE (once per "
-            "set), which doubles the time. Choose «vsearch» or «dada2» if you only need one."
+            "Method «both»: since you generate both OTUs and ASVs, the remote sources are asked about the two "
+            "sets, up to twice the time (a sequence in both is asked once). Choose «vsearch» or «dada2» if you only need one."
         )
 
     if total and total < 4 * 1024 * 1024 * 1024:

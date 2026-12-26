@@ -15,6 +15,7 @@ from typing import List, Optional
 from core.process import find_failure_signature
 from core.config import BLASTDB_PATH, BLASTN_PATH, BLAST_TIMEOUT_SEC, NCBI_BLAST_DB, NCBI_REMOTE_FALLBACK, NCBI_TIMEOUT_SEC
 from core.models import StepOutput
+from databases import remote_cache
 
 
 # NCBI kills a remote search that costs too much CPU on its shared public quota, and it
@@ -117,6 +118,8 @@ class NCBIConfig:
 	# Remote route and database (see NCBI_REMOTE_METHOD and NCBI_REMOTE_DB above).
 	remote_method: str = NCBI_REMOTE_METHOD
 	remote_db: str = NCBI_REMOTE_DB
+	# Plan 3.6: kept answers given before this moment (seconds) are not taken. None: the usual age.
+	answers_since: Optional[float] = None
 
 	def effective_timeout(self) -> int:
 		"""Seconds to allow this BLAST. Local searches never inherit the remote gate."""
@@ -361,6 +364,15 @@ def _utc_now() -> str:
 	return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def _xml_queries(xml_text: str) -> set[str]:
+	"""The sequences an answer is about, with hits or without: an answer cut short lacks some."""
+	from io import StringIO
+
+	from Bio.Blast import NCBIXML
+
+	return {((record.query or record.query_id or "").split() or [""])[0] for record in NCBIXML.parse(StringIO(xml_text))}
+
+
 def _xml_database_info(xml_text: str) -> dict:
 	"""Database name, BLAST version and size, as the URL API reports them."""
 	from io import StringIO
@@ -423,7 +435,7 @@ def _write_search_info(output_dir: Path, info: dict) -> Path:
 	return path
 
 
-def _run_remote_urlapi(fasta_path: Path, config: NCBIConfig, result_path: Path, nohit_path: Path, log_path: Path) -> StepOutput:
+def _run_remote_urlapi(fasta_path: Path, config: NCBIConfig, result_path: Path, nohit_path: Path, log_path: Path, say=lambda _line: None) -> StepOutput:
 	"""Remote search through the BLAST URL API, written in blastn's tabular format.
 
 	The output file has exactly the columns of ``config.outfmt``, so every reader of
@@ -438,67 +450,108 @@ def _run_remote_urlapi(fasta_path: Path, config: NCBIConfig, result_path: Path, 
 
 	records = _read_fasta(fasta_path)
 	fields = config.outfmt.split()[1:]
-	deadline = time.monotonic() + config.effective_timeout()
-	rows: list[dict] = []
+	names = {header: (header.split() or [""])[0] for header, _ in records}
+	answers = remote_cache.Answers(
+		"NCBI",
+		{
+			"db": config.remote_db, "task": config.task, "word_size": config.word_size, "evalue": config.evalue,
+			"max_target_seqs": config.max_target_seqs, "perc_identity": config.perc_identity, "qcov": config.qcov_hsp_perc,
+		},
+		config.answers_since,
+	)
+	found: dict[str, list[dict]] = {}  # header -> its hits
 	batches_info: list[dict] = []
-	for start in range(0, len(records), NCBI_REMOTE_BATCH):
-		batch = records[start : start + NCBI_REMOTE_BATCH]
-		if start:
-			time.sleep(REMOTE_REQUEST_GAP_SEC)
-		remaining = deadline - time.monotonic()
-		if remaining <= 0:
-			remaining = 0
-		fasta_text = "".join(f">{header}\n{seq}\n" for header, seq in batch)
-		xml_text, error, timed_out = _call_with_timeout(lambda: _qblast_xml(fasta_text, config), remaining)
-		label = f"batch {start // NCBI_REMOTE_BATCH + 1} ({len(batch)} sequences)"
-		if timed_out:
-			log_lines.append(f"{label}: no answer before the time limit")
-			log_path.write_text("\n".join(log_lines), encoding="utf-8")
-			return StepOutput(
-				step_name="blast",
-				success=False,
-				files={},
-				log=log_path,
-				error_message=(
-					f"NCBI did not answer within {config.effective_timeout()}s (URL API, db={config.remote_db}). "
-					f"Raise NCBI_TIMEOUT_SEC in .env, try again later, or use a local BLAST database."
-				),
-			)
-		if error is not None:
-			text = str(error)
-			log_lines.append(f"{label}: {text[:400]}")
-			log_path.write_text("\n".join(log_lines), encoding="utf-8")
-			refusal = _server_refusal(text)
-			detail = (
-				f"NCBI refused the search (URL API): {refusal}" if refusal else f"NCBI URL API search failed: {text[:400]}"
-			)
-			return StepOutput(step_name="blast", success=False, files={}, log=log_path, error_message=detail)
-		batch_rows = _xml_to_rows(xml_text or "", config)
-		try:
-			database_info = _xml_database_info(xml_text or "")
-		except Exception:
-			database_info = {}
-		batches_info.append({"batch": start // NCBI_REMOTE_BATCH + 1, "searched_at": _utc_now(), **database_info})
-		log_lines.append(
-			f"{label}: {len(batch_rows)} hits"
-			+ (
-				f" (db {database_info.get('database')}: {database_info.get('db_sequences')} sequences, "
-				f"{database_info.get('db_letters')} letters; {database_info.get('blast_version')})"
-				if database_info else ""
-			)
-		)
-		rows.extend(batch_rows)
 
-	taxids = _accession_taxids([row["accession"] for row in rows if row["accession"]])
-	names = _taxid_names(sorted(set(taxids.values())))
-	for row in rows:
+	def failed(message: str) -> StepOutput:
+		log_lines.append(message)
+		if answers.enabled and found and not answers.problem:
+			message += f" {len(found)} of {len(records)} sequences are answered and kept: repeat the run from Databases and only the others are asked."
+		log_path.write_text("\n".join(log_lines), encoding="utf-8")
+		return StepOutput(step_name="blast", success=False, files={}, log=log_path, error_message=message)
+
+	with remote_cache.turn("NCBI", say):
+		# Read inside the turn: the run before this one may have asked the same.
+		kept = answers.get(sequence for _, sequence in records)
+		found.update({header: kept[sequence][0] for header, sequence in records if sequence in kept})
+		pending = [(header, sequence) for header, sequence in records if header not in found]
+		if kept:
+			log_lines.append(remote_cache.in_words(remote_cache.summary(kept, len(pending))))
+			say(f"NCBI: {len(found)} of {len(records)} sequences were already answered")
+		for start in range(0, len(pending), NCBI_REMOTE_BATCH):
+			batch = pending[start : start + NCBI_REMOTE_BATCH]
+			label = f"batch {start // NCBI_REMOTE_BATCH + 1} ({len(batch)} sequences)"
+			fasta_text = "".join(f">{header}\n{seq}\n" for header, seq in batch)
+			waits = (*REMOTE_BACKOFF_SEC[:-1], None) if REMOTE_BACKOFF_SEC else (None,)
+			for wait in waits:
+				if start or wait != waits[0]:
+					time.sleep(REMOTE_REQUEST_GAP_SEC)
+				xml_text, error, timed_out = _call_with_timeout(lambda: _qblast_xml(fasta_text, config), config.effective_timeout())
+				batch_rows, answered = [], set()
+				if error is None and not timed_out:
+					try:
+						batch_rows, answered = _xml_to_rows(xml_text or "", config), _xml_queries(xml_text or "")
+						missing_queries = [header for header, _ in batch if names[header] not in answered]
+						if missing_queries:
+							error = ValueError(f"the answer lacks {len(missing_queries)} of the {len(batch)} sequences")
+					except Exception as exc:  # an HTML page, or an answer cut in the middle
+						error = ValueError(f"the answer is not a BLAST result ({exc})")
+				if timed_out:
+					return failed(
+						f"NCBI did not answer within {config.effective_timeout()}s (URL API, db={config.remote_db}). "
+						f"Raise NCBI_TIMEOUT_SEC in .env, try again later, or use a local BLAST database."
+					)
+				if error is None:
+					break
+				text = str(error)[:400]
+				if wait is None:
+					refusal = _server_refusal(text)
+					return failed(f"NCBI refused the search (URL API): {refusal}." if refusal else f"NCBI URL API search failed: {text}.")
+				log_lines.append(f"{label}: {text}; trying again in {wait}s")
+				say(f"NCBI: {text[:160]}; trying again in {wait} s")
+				time.sleep(wait)
+			by_name: dict[str, list[dict]] = {}
+			for row in batch_rows:
+				by_name.setdefault(row["qseqid"], []).append(row)
+			found.update({header: by_name.get(names[header], []) for header, _ in batch})
+			answers.put({sequence: found[header] for header, sequence in batch})
+			try:
+				database_info = _xml_database_info(xml_text or "")
+			except Exception:
+				database_info = {}
+			batches_info.append({"batch": start // NCBI_REMOTE_BATCH + 1, "searched_at": _utc_now(), **database_info})
+			log_lines.append(
+				f"{label}: {len(batch_rows)} hits"
+				+ (
+					f" (db {database_info.get('database')}: {database_info.get('db_sequences')} sequences, "
+					f"{database_info.get('db_letters')} letters; {database_info.get('blast_version')})"
+					if database_info else ""
+				)
+			)
+			say(f"NCBI: {len(found)} of {len(records)} sequences answered")
+
+	# The name of the query is this run's: a kept answer may come from another run.
+	rows = [{**row, "qseqid": names[header]} for header, _ in records for row in found[header]]
+	unnamed = [row for row in rows if not row["staxids"]]
+	taxids = _accession_taxids([row["accession"] for row in unnamed if row["accession"]])
+	species = _taxid_names(sorted(set(taxids.values())))
+	for row in unnamed:
 		tid = taxids.get(row["accession"]) or taxids.get(row["accession"].split(".")[0], "")
 		row["staxids"] = tid
-		if names.get(tid):
-			row["sscinames"] = names[tid]
+		if species.get(tid):
+			row["sscinames"] = species[tid]
+	if taxids:  # not asked again either; the date stays that of the search
+		by_query: dict[str, list[dict]] = {}
+		for row in rows:
+			by_query.setdefault(row["qseqid"], []).append(row)
+		for header, sequence in records:
+			if by_query.get(names[header]):
+				answers.put({sequence: by_query[names[header]]}, kept[sequence][1] if sequence in kept else None)
 	missing = sum(1 for row in rows if not row["staxids"])
 	if missing:
 		log_lines.append(f"{missing} hit(s) without a taxid (Entrez unavailable or ENTREZ_EMAIL not set)")
+	if answers.problem:
+		log_lines.append(answers.problem)
+	origin = remote_cache.summary(kept, len(pending))
 
 	with result_path.open("w", encoding="utf-8") as handle:
 		for row in rows:
@@ -506,18 +559,22 @@ def _run_remote_urlapi(fasta_path: Path, config: NCBIConfig, result_path: Path, 
 	log_path.write_text("\n".join(log_lines), encoding="utf-8")
 	_write_no_hit_list(fasta_path, result_path, nohit_path)
 	info_path = _write_search_info(
-		result_path.parent, {"route": "urlapi", "database": str(config.remote_db), "batches": batches_info}
+		result_path.parent, {"route": "urlapi", "database": str(config.remote_db), **origin, "batches": batches_info}
 	)
 	return StepOutput(
 		step_name="blast",
 		success=True,
 		files={"blast_tsv": result_path, "blast_no_hit": nohit_path, "log": log_path, "ncbi_search_info": info_path},
 		metrics={"hit_count": float(len(rows))},
+		origin=remote_cache.in_words(origin),
 	)
 
 
-def run_blast(fasta_path: Path, config: NCBIConfig, output_dir: Path) -> StepOutput:
-	"""Run a BLAST search against NCBI: local database, URL API (default remote) or blastn -remote."""
+def run_blast(fasta_path: Path, config: NCBIConfig, output_dir: Path, say=lambda _line: None) -> StepOutput:
+	"""Run a BLAST search against NCBI: local database, URL API (default remote) or blastn -remote.
+
+	``say`` gets a line whenever a remote search moves on (plan 3.6).
+	"""
 	output_dir.mkdir(parents=True, exist_ok=True)
 	log_path = output_dir / "blast.log"
 	result_path = output_dir / "blast_result.tsv"
@@ -529,7 +586,7 @@ def run_blast(fasta_path: Path, config: NCBIConfig, output_dir: Path) -> StepOut
 		return StepOutput(step_name="blast", success=False, files={}, log=log_path, error_message="\n".join(errors))
 
 	if config.use_remote and config.remote_method == "urlapi":
-		return _run_remote_urlapi(fasta_path, config, result_path, nohit_path, log_path)
+		return _run_remote_urlapi(fasta_path, config, result_path, nohit_path, log_path, say)
 
 	command = [
 		BLASTN_PATH,

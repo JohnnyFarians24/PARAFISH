@@ -58,6 +58,7 @@ _FIELDS = {
     "setup-detection-min-relative": ("vsearch", "detection_min_relative_abundance", _percent),
     "setup-contaminant-threshold": ("vsearch", "contaminant_threshold", None),
     "setup-host-sequences": ("vsearch", "host_sequences", lambda path: path or ""),
+    "setup-remote-fresh": ("vsearch", "remote_fresh", lambda on: ["on"] if on else []),
     "setup-delete-intermediates": ("vsearch", "delete_intermediates", lambda on: ["on"] if on else []),
     "setup-threads": ("vsearch", "threads", None),
 }

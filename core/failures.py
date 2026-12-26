@@ -204,7 +204,7 @@ _RULES = (
         r"Read timed out",
         "A remote server did not answer",
         "The NCBI or BOLD server is busy or down, or this machine has no internet access.",
-        "Check the internet connection and try again later. A local reference (SILVA, PR2 or a BOLD package) does not depend on it.",
+        "Check the internet connection and try again later. What was already answered is kept: repeat the run from Databases and only the rest is asked. A local reference (SILVA, PR2, a BOLD package or MIDORI2) does not depend on them.",
         in_log=True,
     ),
     _Rule(

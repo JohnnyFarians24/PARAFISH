@@ -51,7 +51,7 @@ AUTO, NEVER = "auto", "never"
 _DATABASE_SETTINGS = frozenset({
     "db_sources", "db_consensus", "sintax_cutoff", "custom_db_path", "custom_db_kind", "identity_floor", "species_threshold",
     "ncbi_task", "ncbi_word_size", "ncbi_evalue", "ncbi_maxhits", "contaminant_threshold", "detection_min_reads",
-    "detection_min_relative_abundance", "host_sequences",
+    "detection_min_relative_abundance", "host_sequences", "remote_fresh",
 })
 _NO_RESULT = frozenset({"delete_intermediates", "disk_check", "primer_check_min_pct", "workers"})
 _LATER_SETTINGS = {
