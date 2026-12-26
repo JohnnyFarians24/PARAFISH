@@ -6,6 +6,7 @@ import subprocess
 from pathlib import Path
 from typing import Dict
 
+from core.failures import tool_failure, tool_log
 from core.config import FASTTREE_PATH
 from core.models import StepOutput
 from core.validation import validate_fasta_headers
@@ -56,13 +57,13 @@ def run_fasttree(aligned_fasta: Path, output_dir: Path, params: Dict) -> StepOut
         tree_nwk.write_text(completed.stdout or "", encoding="utf-8")
         log_path.write_text(completed.stderr or "", encoding="utf-8")
     except subprocess.CalledProcessError as exc:
-        log_path.write_text(str(exc), encoding="utf-8")
+        log_path.write_text(tool_log(exc), encoding="utf-8")
         return StepOutput(
             step_name="fasttree",
             success=False,
             files={},
             log=log_path,
-            error_message=f"FastTree failed: {exc}",
+            error_message=f"FastTree failed: {tool_failure(exc)}",
         )
 
     if not tree_nwk.exists() or tree_nwk.stat().st_size == 0:

@@ -22,6 +22,7 @@ import subprocess
 from pathlib import Path
 from typing import Dict, Optional
 
+from core.failures import tool_failure, tool_log
 from core.config import MIN_UNIQUE_SIZE, VSEARCH_PATH
 from core.models import RunConfig, StepOutput
 from core.utils import _count_fasta_seqs
@@ -155,7 +156,7 @@ def run_vsearch_filter_sample(assembled_fastq: Path, config: RunConfig, output_d
     try:
         _run(command)
     except subprocess.CalledProcessError as exc:
-        return StepOutput(step_name="vsearch_filter", success=False, files={"log": log_path}, log=log_path, error_message=f"VSEARCH filter failed: {exc}")
+        return StepOutput(step_name="vsearch_filter", success=False, files={"log": log_path}, log=log_path, error_message=f"VSEARCH filter failed: {tool_failure(exc)}")
 
     # Illumina FASTQ headers carry a description after a space
     # (e.g. "A01426:...:1423 1:N:0:ACGTATGG+CTCTTGTC"). VSEARCH's --sample appends
@@ -368,8 +369,8 @@ def run_vsearch_pool_and_cluster(
             completed = _run(command)
             pieces.append((completed.stdout or "") + "\n" + (completed.stderr or ""))
     except subprocess.CalledProcessError as exc:
-        combined_log.write_text("\n".join(pieces) + "\n" + str(exc), encoding="utf-8")
-        return StepOutput(step_name="vsearch_pool", success=False, files={}, log=combined_log, error_message=f"VSEARCH (pool/cluster/chimera) failed: {exc}")
+        combined_log.write_text("\n".join(pieces) + "\n" + tool_log(exc), encoding="utf-8")
+        return StepOutput(step_name="vsearch_pool", success=False, files={}, log=combined_log, error_message=f"VSEARCH (pool/cluster/chimera) failed: {tool_failure(exc)}")
 
     otu_map = output_dir / "otu_id_map.csv"
 
@@ -403,8 +404,8 @@ def run_vsearch_pool_and_cluster(
         ])
         pieces.append((completed.stdout or "") + "\n" + (completed.stderr or ""))
     except subprocess.CalledProcessError as exc:
-        combined_log.write_text("\n".join(pieces) + "\n" + str(exc), encoding="utf-8")
-        return StepOutput(step_name="vsearch_pool", success=False, files={"otus_fasta": otus}, log=combined_log, error_message=f"Building the OTU table failed: {exc}")
+        combined_log.write_text("\n".join(pieces) + "\n" + tool_log(exc), encoding="utf-8")
+        return StepOutput(step_name="vsearch_pool", success=False, files={"otus_fasta": otus}, log=combined_log, error_message=f"Building the OTU table failed: {tool_failure(exc)}")
 
     # Plan 2.2: the pairs the merger could not overlap, as joined features (JOTU*) appended
     # to the same OTU FASTA and table, so every later stage sees them.

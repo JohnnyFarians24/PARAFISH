@@ -6,6 +6,7 @@ without primers kept them in every feature (run 20261019T155214Z of the thesis).
 
 from __future__ import annotations
 
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -44,6 +45,16 @@ class RealReadsTests(unittest.TestCase):
         other = primer_presence(READS / "SRR35620923_R1.fastq.gz", READS / "SRR35620923_R2.fastq.gz", *FISHATL)
         self.assertGreater(own["both_pct"], 80)
         self.assertLess(other["both_pct"], 5)
+
+    def test_a_damaged_file_stops_the_run_and_is_named(self):
+        """Reading it raised EOFError, which left Setup's Run button doing nothing."""
+        with tempfile.TemporaryDirectory() as folder:
+            cut = Path(folder) / "CUT_R1.fastq.gz"
+            cut.write_bytes((READS / "SRR35620923_R1.fastq.gz").read_bytes()[:3000])
+            sample = Sample("cut_01", "CUT", SamplePaths(cut, READS / "SRR35620923_R2.fastq.gz"), AnalysisMode.PE, Marker.COI)
+            problems = run_problems(_config([_micoi(), sample], primer_fwd=LERAY[0], primer_rev=LERAY[1]))
+        self.assertIn("damaged or incomplete", problems[0])
+        self.assertEqual([line.split(":")[0] for line in problems[1:]], ["CUT"])
 
     def test_swapped_primers_stop_the_run(self):
         sample = _micoi()

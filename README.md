@@ -302,6 +302,17 @@ directory on disk.
 
 ---
 
+### When a run fails
+
+Progress, Results and the page of the stage show each failure with what happened, the probable
+cause and what to do. An amber entry is a warning: part of the stage failed and the rest was
+kept. An error PARAFISH does not recognise says so and names the log to read.
+
+**Download support package** (Progress) gives a ZIP for whoever maintains PARAFISH: the failures,
+the run's record and settings, the versions, the machine's memory and disk, and the tools' logs.
+It has no reads, sequences, tables of results, sample metadata values or passwords. It does have
+the names of samples, files and folders. Its `README.txt` says how to start the same run again.
+
 ## Outputs
 
 Everything goes to `RUNS_DIR/<project>/<run_id>/`, and **Download all** on the Results page

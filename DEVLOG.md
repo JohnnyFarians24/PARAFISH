@@ -1,5 +1,39 @@
 # DEVLOG
 
+## 2026-12-26 — Plan 3.8: errors with a cause and an action, and a support package
+
+**Errors.** `core/failures.py` reads what a run recorded and gives, for each failure, what
+happened, the probable cause and what to do. It is shown on Progress, Results and the page of the
+stage, and printed by `scripts/run_pipeline.py`. It works on old runs too. The same failure in
+several samples is one entry; a failure in a stage that still delivered results is a warning; a
+consequence comes after its cause. An error no rule recognises says that the cause is not known.
+
+**Support package.** `core/support_package.py`: failures, record, settings, versions, machine and
+logs in one ZIP. Only logs and two small status files are taken, and all text is cleaned of
+sequences, passwords and metadata values (MAFFT writes the alignment in its own log). For three
+failures (length filter, wrong primers, unknown preset) a test starts a run again from the
+package's request and gets the same failures. Runs started without the worker now keep
+`run_request.json` as well.
+
+**Found by provoking twelve real failures** (killed and failing programs, full disk, damaged and
+missing reads, missing references, wrong primers) with the public 18S reads:
+
+- **A killed classifier was reported as "ran and found nothing".** When the system killed SINTAX
+  for lack of memory, `source_status.csv` said `no_hits` for SILVA or PR2: the empty table it left
+  counted as output. It now says `failed`, with the reason. Check that file in old runs where a
+  local source has `no_hits` for every feature.
+- **One damaged FASTQ ended the whole run.** Now that sample fails and the others go on. Setup also
+  finds it before the run; before, its Run button did nothing.
+- **A selected source whose file was missing was left out without a word.** It is now an error in the log.
+- **The programs' own words were lost:** "No space left on device" was recorded as an exit code.
+  The last line each program wrote is now part of the message and its output is in the log.
+- **MAFFT's failures were always blamed on memory.** Now only when there is evidence.
+- **After a crash the stage stayed "running".** It is marked failed, and the traceback is kept.
+
+**Checks.** 1028 tests pass, 2 skipped (993 before). Golden outputs unchanged. In Chrome: a damaged
+file stopped in Setup, a run with failures explained on Progress, Analysis and Results, also at phone
+width, and the package downloaded. A package of a full run was searched for pieces of its reads: none.
+
 ## 2026-12-26 — Plan 4.4: the image without critical vulnerabilities
 
 The first Trivy report of the image (HIGH and CRITICAL, only those with a fix), and the same

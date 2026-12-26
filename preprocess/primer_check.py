@@ -14,6 +14,7 @@ spacers and inline tags sit in front of it).
 from __future__ import annotations
 
 import gzip
+import zlib
 from pathlib import Path
 from typing import Dict, Iterable, List, Optional, Tuple
 
@@ -117,6 +118,9 @@ def check_samples(samples: Iterable, forward: str, reverse: str, min_pct: float 
             continue
         try:
             measure = primer_presence(Path(r1), Path(r2) if r2 and Path(r2).exists() else None, forward, reverse, pairs)
+        except (EOFError, gzip.BadGzipFile, zlib.error) as exc:
+            measures[str(sample_id)] = {"pairs": 0, "damaged": str(exc)}
+            continue
         except (OSError, UnicodeError):
             continue
         measures[str(sample_id)] = measure
@@ -150,7 +154,14 @@ def run_problems(config) -> List[str]:
             "Choose a primer preset or type the primers in Setup (Analysis → Primers)."
         ]
     forward, reverse = resolve_primers(config)
-    problems, _ = check_samples(getattr(config, "samples", None) or [], forward, reverse, min_pct)
+    problems, measures = check_samples(getattr(config, "samples", None) or [], forward, reverse, min_pct)
+    damaged = [f"{sample}: {measure['damaged']}" for sample, measure in measures.items() if measure.get("damaged")]
+    if damaged:
+        # Plan 3.8: this used to end the page's action with nothing on the screen.
+        return [
+            f"The reads file of {len(damaged)} sample(s) is damaged or incomplete, probably cut short when it was copied or "
+            "uploaded. Copy or upload it again and compare its size with the original, or leave the sample out in Samples."
+        ] + damaged[:8] + ([f"... and {len(damaged) - 8} more"] if len(damaged) > 8 else [])
     if problems:
         shown = problems[:8] + ([f"... and {len(problems) - 8} more"] if len(problems) > 8 else [])
         return [

@@ -456,9 +456,13 @@ def register_callbacks(app: Any) -> None:
 		if not run_id or not output_dir:
 			return "", "", "", "", ""
 		state = load_run_state(output_dir)
-		if state.get("run_id") != run_id or state.get("done") or state.get("interrupted"):
-			# Not a live run: nothing is pending, so there is nothing to wait for.
+		if state.get("run_id") != run_id or state.get("cancelled"):
 			return "", "", "", "", ""
+		if state.get("done") or state.get("interrupted"):
+			# Not a live run: nothing is pending. A stage that failed says why (plan 3.8).
+			from ui.components.failures import failures_panel
+
+			return tuple(failures_panel(state, output_dir, stage=stage) for stage in ("QC", "Preprocess", "Analysis", "Databases", "Phylo"))
 
 		stages = state.get("stages") or {}
 

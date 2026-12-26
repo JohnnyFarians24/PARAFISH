@@ -10,15 +10,25 @@ The exit code is 0 when the run finished with at least one stage delivered.
 from __future__ import annotations
 
 import json
+import os
 import sys
 from pathlib import Path
+
+
+def _with_home(value):
+    """Paths written as ``~/...`` in full: a support package hides the user's folder (plan 3.8)."""
+    if isinstance(value, dict):
+        return {key: _with_home(inner) for key, inner in value.items()}
+    if isinstance(value, list):
+        return [_with_home(inner) for inner in value]
+    return os.path.expanduser(value) if isinstance(value, str) and value.startswith("~/") else value
 
 
 def run(output_dir) -> int:
     from core.run_queue import REQUEST_FILE
 
     output_dir = Path(output_dir)
-    request = json.loads((output_dir / REQUEST_FILE).read_text(encoding="utf-8"))
+    request = _with_home(json.loads((output_dir / REQUEST_FILE).read_text(encoding="utf-8")))
 
     from ui.callbacks_progress import _run_pipeline_thread, _selected_samples
     from ui.runtime_state import run_config_from_store

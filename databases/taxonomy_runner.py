@@ -18,6 +18,7 @@ except Exception:  # pragma: no cover
 
 from core.config import VSEARCH_PATH
 from core.models import StepOutput
+from core.failures import readable
 from core.preflight import available_memory_bytes, sintax_memory_required
 
 from databases.bold_db import BOLDConfig, run_boldigger as run_boldigger_step
@@ -956,6 +957,11 @@ def _reconcile_source_status(
 					f"{key} indexes {'/'.join(sorted(supported))}; this run is {marker_upper} — "
 					f"the source could not identify these features, so 0/{feature_total} is not a real absence"
 				)
+			elif status == "failed" and log is None:
+				# It already said it failed (SINTAX killed for lack of memory, say). The table
+				# it left holds only a header, and counting that as output turned "SILVA was
+				# killed" into "SILVA ran and found nothing", a result nobody measured.
+				pass
 			elif produced_output:
 				entry["status"] = "no_hits"
 				entry["detail"] = f"ran but assigned taxonomy to none of the {feature_total} features"
@@ -1538,7 +1544,7 @@ def _run_reference_package(package_path: Path, fasta_path, output_dir, marker, t
 		package = load_package(package_path)
 	except PackageError as exc:
 		log_lines.append(f"Reference package {package_path}: {exc}")
-		source_status.append({"source": package_path.name, "status": "failed", "detail": str(exc)[:200]})
+		source_status.append({"source": package_path.name, "status": "failed", "detail": readable(exc)[:300]})
 		return
 	if not package.applies_to(marker):
 		detail = (
@@ -1555,7 +1561,7 @@ def _run_reference_package(package_path: Path, fasta_path, output_dir, marker, t
 	except (PackageError, OSError) as exc:
 		metrics[f"{package.name.lower()}_error"] = 1.0
 		log_lines.append(f"{package.label}: {exc}")
-		source_status.append({"source": package.name, "status": "failed", "detail": str(exc)[:200]})
+		source_status.append({"source": package.name, "status": "failed", "detail": readable(exc)[:300]})
 		return
 	merge_rows(best, hits)
 	log_lines.append(f"{package.label}: {len(best)} features with a BLAST hit ({package.licence})")
@@ -1686,7 +1692,7 @@ def run_taxonomy_pipeline(
 		except Exception as exc:
 			metrics["silva_error"] = 1.0
 			log_lines.append(f"SILVA reference preparation failed: {exc}")
-			source_status.append({"source": "SILVA", "status": "failed", "detail": f"erro a preparar a base: {exc}"})
+			source_status.append({"source": "SILVA", "status": "failed", "detail": f"preparing the reference failed: {readable(exc)}"})
 		else:
 			# Cut the reference to this run's marker before asking whether it fits: a
 			# full SILVA never fits on a small box, but its 18S V4 slice comfortably does.
@@ -1723,7 +1729,7 @@ def run_taxonomy_pipeline(
 		except Exception as exc:
 			metrics["pr2_error"] = 1.0
 			log_lines.append(f"PR2 reference preparation failed: {exc}")
-			source_status.append({"source": "PR2", "status": "failed", "detail": f"erro a preparar a base: {exc}"})
+			source_status.append({"source": "PR2", "status": "failed", "detail": f"preparing the reference failed: {readable(exc)}"})
 		else:
 			# PR2 is eukaryote-only already, so here it is the amplicon cut, not the
 			# lineage filter, that does the shrinking.

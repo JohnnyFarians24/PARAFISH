@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import threading
+import traceback
 from dataclasses import replace
 from datetime import datetime, timezone
 from pathlib import Path
@@ -11,7 +12,7 @@ from typing import Any
 
 import pandas as pd
 from Bio import SeqIO
-from dash import Input, Output, State, html, no_update
+from dash import Input, Output, State, dcc, html, no_update
 from dash.exceptions import PreventUpdate
 
 from app import _pipeline_threads, _progress_lock
@@ -32,7 +33,7 @@ from databases.pr2_db import PR2Config
 from databases.reference_package import selected_packages
 from databases.reference_filter import marker_filter_applies, resolve_run_marker
 from databases.silva_db import SILVAConfig, silva_rank_path
-from databases.taxonomy_runner import run_taxonomy_pipeline
+from databases.taxonomy_runner import _marker_incompatible as marker_incompatible, run_taxonomy_pipeline
 from phylo import phylo_input_error
 from phylo.phylo_metrics import build_metrics_from_files
 from phylo.phylo_runner import run_phylo as run_phylo_step
@@ -959,6 +960,14 @@ def _run_pipeline_thread(run_config, run_config_data, progress_path):
                     logs.append(entry)
                     append_log(progress_path, entry)
 
+                # A source chosen in Setup whose file is not there was left out without a word.
+                for source, setting, path in (("SILVA", "DB_SILVA_PATH", db_paths.silva), ("PR2", "DB_PR2_PATH", db_paths.pr2)):
+                    if source.lower() in db_sources and not (path and path.exists()) and not marker_incompatible(source, run_marker):
+                        where = f"{setting} points to {path}" if path else f"{setting} is not set"
+                        entry = _log_entry(utc_now_iso(), "ERR", f"Databases: {source} is selected but its reference was not found ({where}): not used")
+                        logs.append(entry)
+                        append_log(progress_path, entry)
+
                 silva_ranks, silva_ranks_note = silva_rank_path(db_paths)
                 if silva_ranks_note and "silva" in db_sources:
                     entry = _log_entry(utc_now_iso(), "WARN", silva_ranks_note)
@@ -1172,6 +1181,10 @@ def _run_pipeline_thread(run_config, run_config_data, progress_path):
                 phylo_by_set[key] = {
                     "files": {k: str(v) for k, v in getattr(phylo_result, "files", {}).items()},
                     "metrics": getattr(phylo_result, "metrics", {}),
+                    "step_name": "phylo",
+                    "success": phylo_result.success,
+                    "error_message": phylo_result.error_message,
+                    "log": str(phylo_result.log) if phylo_result.log else None,
                 }
                 any_phylo_success = any_phylo_success or phylo_result.success
                 entry = _log_entry(
@@ -1267,6 +1280,14 @@ def _run_pipeline_thread(run_config, run_config_data, progress_path):
         entry = _log_entry(utc_now_iso(), "ERR", f"Pipeline crashed: {exc}")
         logs.append(entry)
         append_log(progress_path, entry)
+        # Plan 3.8: the stage it died in is failed, not "running" for ever, and the traceback
+        # is kept for the support package.
+        crashed_in = next((name for name, status in stages.items() if status == "running"), "")
+        if crashed_in:
+            stages[crashed_in] = "failure"
+        progress_state["crash"] = {
+            "stage": crashed_in, "type": type(exc).__name__, "message": str(exc)[:2000], "traceback": traceback.format_exc()[-8000:],
+        }
         stages["Pipeline"] = "failure"
         progress_state.update(
             {
@@ -1331,6 +1352,12 @@ def _launch_pipeline_run(run_config, run_config_data) -> bool:
     return True
 
 
+def _active_run_dir(run_config_data):
+    """The folder of the run the page is on, when it has a record; never another run's."""
+    output_dir = (run_config_data or {}).get("output_dir")
+    return Path(output_dir) if output_dir and (Path(output_dir) / "progress.json").exists() else None
+
+
 def register_callbacks(app: Any) -> None:
     @app.callback(
         Output("progress-interval", "disabled", allow_duplicate=True),
@@ -1349,24 +1376,66 @@ def register_callbacks(app: Any) -> None:
         run_config.samples = _selected_samples(run_config.samples)
         from core import run_queue
 
+        request = {
+            "run_id": run_config.run_id,
+            "project_data": project_data,
+            "samples_data": samples_data,
+            "run_config_data": {**(run_config_data or {}), "run_id": run_config.run_id, "output_dir": str(run_config.output_dir)},
+        }
         if run_queue.run_mode() == "queue":
             # Plan 3.1: the interface only asks; the worker runs it in a process of its own.
-            request = {
-                "run_id": run_config.run_id,
-                "project_data": project_data,
-                "samples_data": samples_data,
-                "run_config_data": {**(run_config_data or {}), "run_id": run_config.run_id, "output_dir": str(run_config.output_dir)},
-            }
             existing = run_queue.get(run_config.run_id)
             if existing and existing["state"] in (run_queue.QUEUED, run_queue.RUNNING):
                 return False, f"Already {existing['state']}", False
             run_queue.submit(run_config.run_id, run_config.output_dir, request)
             place = run_queue.position(run_config.run_id)
             return False, f"Queued (position {place})" if place else "Queued", False
+        # Kept with the run, as in the queue: the support package needs it (plan 3.8), and
+        # python -m core.run_job can start the same run again from it.
+        if not _any_pipeline_running():
+            run_queue.write_request(run_config.output_dir, request)
         started = _launch_pipeline_run(run_config, run_config_data)
         # Disable the button the instant a run is live, so a second click or tab cannot
         # even attempt a launch; the backend guard is the real lock, this is the UI half.
         return False, "Running..." if started else "Already running...", _any_pipeline_running()
+
+    # Plan 3.8. Fires when the status line changes, so it reads the logs once, at the end of
+    # the run, and not at every tick.
+    @app.callback(
+        Output("progress-failures", "children"),
+        Output("support-package-row", "style"),
+        Input("progress-overall-status", "children"),
+        State("store-run-config", "data"),
+    )
+    def _show_failures(overall_text, run_config_data):
+        from ui.components.failures import failures_panel
+
+        run_dir = _active_run_dir(run_config_data)
+        state = read_progress(run_dir / "progress.json") if run_dir else {}
+        row = {"margin": "8px 0", "display": "block" if state else "none"}
+        if not (state.get("done") or state.get("interrupted")) or state.get("cancelled"):
+            return "", row
+        return failures_panel(state, run_dir), row
+
+    @app.callback(
+        Output("download-support-package", "data"),
+        Input("btn-support-package", "n_clicks"),
+        State("store-run-config", "data"),
+        State("store-project", "data"),
+        State("store-samples", "data"),
+        prevent_initial_call=True,
+    )
+    def _download_support_package(n_clicks, run_config_data, project_data, samples_data):
+        from core.support_package import build_support_package
+        from ui.callbacks_results_summary import _resolve_tool_versions
+
+        run_dir = _active_run_dir(run_config_data)
+        if not n_clicks or not run_dir:
+            raise PreventUpdate
+        request = {"run_id": run_dir.name, "project_data": project_data, "samples_data": samples_data, "run_config_data": run_config_data}
+        versions = [(tool, version) for tool, version, _ in _resolve_tool_versions()]
+        package = build_support_package(run_dir, request, versions)
+        return dcc.send_bytes(package.getvalue(), f"parafish_support_{run_dir.name}.zip")
 
     @app.callback(
         Output("progress-queue-note", "children"),

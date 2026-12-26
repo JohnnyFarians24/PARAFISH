@@ -7,6 +7,7 @@ import subprocess
 from pathlib import Path
 from typing import Dict
 
+from core.failures import tool_failure, tool_log
 from core.config import MAFFT_PATH
 from core.models import StepOutput
 from core.validation import validate_fasta_headers
@@ -77,8 +78,7 @@ def run_mafft(fasta_path: Path, output_dir: Path, params: Dict) -> StepOutput:
             )
         except subprocess.CalledProcessError as fallback_exc:
             log_path.write_text(
-                f"MAFFT failed with both strategies.\nPrimary: {primary_exc}\nMemory-saving: {fallback_exc}\n"
-                "Likely cause: not enough memory (RAM) for this number of sequences.",
+                f"MAFFT failed with both strategies.\nPrimary: {tool_log(primary_exc)}\nMemory-saving: {tool_log(fallback_exc)}\n",
                 encoding="utf-8",
             )
             return StepOutput(
@@ -86,7 +86,7 @@ def run_mafft(fasta_path: Path, output_dir: Path, params: Dict) -> StepOutput:
                 success=False,
                 files={},
                 log=log_path,
-                error_message="MAFFT failed (most likely out of memory). See phylo/mafft/mafft.log.",
+                error_message=f"MAFFT failed: {tool_failure(fallback_exc)}",
             )
 
     # write mapping of ASV -> original header

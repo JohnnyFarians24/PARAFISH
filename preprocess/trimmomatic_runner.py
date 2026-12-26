@@ -5,9 +5,11 @@ from __future__ import annotations
 import gzip
 import json
 import subprocess
+import zlib
 from pathlib import Path
 from typing import List
 
+from core.failures import tool_failure
 from core.config import TRIMMOMATIC_ADAPTERS, TRIMMOMATIC_ADAPTERS_PE, TRIMMOMATIC_JAR_PATH
 from core.models import AnalysisMode, RunConfig, Sample, StepOutput
 
@@ -124,6 +126,15 @@ def _skip_trimming(sample: Sample, config: RunConfig) -> StepOutput:
 
 
 def run_trimmomatic(sample: Sample, config: RunConfig) -> StepOutput:
+    """Quality trimming of one sample. A damaged reads file fails that sample, with the
+    reason: raised from here, it ended the whole run and lost the other samples."""
+    try:
+        return _run_trimmomatic(sample, config)
+    except (EOFError, gzip.BadGzipFile, zlib.error) as exc:
+        return StepOutput(step_name="trimmomatic", success=False, files={}, error_message=f"The reads file is damaged or incomplete: {exc}")
+
+
+def _run_trimmomatic(sample: Sample, config: RunConfig) -> StepOutput:
     """Run Trimmomatic for a single sample and return the standard step output.
 
     With ``pear_params["order"] == "merge_first"`` a paired sample is not trimmed: the
@@ -210,7 +221,7 @@ def run_trimmomatic(sample: Sample, config: RunConfig) -> StepOutput:
             success=False,
             files=files,
             log=log_path,
-            error_message=f"Trimmomatic failed: {exc}",
+            error_message=f"Trimmomatic failed: {tool_failure(exc)}",
         )
 
     read_counts = []
