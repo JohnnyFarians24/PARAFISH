@@ -53,7 +53,7 @@ _DATABASE_SETTINGS = frozenset({
     "ncbi_task", "ncbi_word_size", "ncbi_evalue", "ncbi_maxhits", "contaminant_threshold", "detection_min_reads",
     "detection_min_relative_abundance", "host_sequences",
 })
-_NO_RESULT = frozenset({"delete_intermediates", "check_disk", "primer_check_min_pct", "workers"})
+_NO_RESULT = frozenset({"delete_intermediates", "disk_check", "primer_check_min_pct", "workers"})
 _LATER_SETTINGS = {
     PREPROCESS: _DATABASE_SETTINGS | _NO_RESULT | {"id", "fastq_minlen", "min_unique_size"},
     ANALYSIS: _DATABASE_SETTINGS | _NO_RESULT,

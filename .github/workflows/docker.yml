@@ -27,6 +27,8 @@ on:
       - "docker/Caddyfile"
       - "scripts/proxy_user.sh"
       - "gunicorn.conf.py"
+      - "core/gunicorn_settings.py"
+      - "core/cli.py"
       - "core/worker.py"
       - "core/run_queue.py"
       - "core/run_job.py"
@@ -94,6 +96,12 @@ jobs:
             echo "trimmomatic jar: $(ls -l /opt/Trimmomatic/ 2>&1)"
             python -c "import dash, skbio, pandas; print(\"dash\", dash.__version__, \"| scikit-bio\", skbio.__version__, \"| pandas\", pandas.__version__)"
           ' 2>&1 | tee ci_logs/02_versions.txt
+
+      # Plan 3.3: every program is there, by the command an administrator would use.
+      - name: parafish check inside the image
+        run: |
+          set -o pipefail
+          docker run --rm parafish:ci parafish check 2>&1 | tee -a ci_logs/02_versions.txt
 
       - name: Test suite inside the image
         run: |

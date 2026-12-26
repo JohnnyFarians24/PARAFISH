@@ -66,6 +66,11 @@ WORKDIR /app
 ARG PARAFISH_COMMIT=unknown
 ENV PARAFISH_COMMIT=$PARAFISH_COMMIT
 COPY --chown=$MAMBA_USER:$MAMBA_USER . /app
+# Plan 3.3: "docker compose exec parafish parafish check". A small script and not a pip install,
+# which would change the environment that docker/env-manifest.txt describes at every version.
+RUN printf '#!%s/bin/python\nimport sys\n\nsys.path.insert(0, "/app")\nfrom core.cli import main\n\nsys.exit(main())\n' "$MAMBA_ROOT_PREFIX" > "$MAMBA_ROOT_PREFIX/bin/parafish" \
+    && chmod +x "$MAMBA_ROOT_PREFIX/bin/parafish" \
+    && (cd /tmp && parafish --version)
 
 EXPOSE 8050
 HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \

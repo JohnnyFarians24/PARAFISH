@@ -129,9 +129,18 @@ def _load_env_file(path: Path) -> None:
 			os.environ[key] = value
 
 
+# The folder of the code: a clone (or /app in the image), or site-packages once installed.
+CODE_ROOT = Path(__file__).resolve().parent.parent
+
+
 def _bootstrap_env() -> None:
+	"""The first file that sets a variable wins; what the environment already has wins over all."""
+	if os.environ.get("PARAFISH_ENV_FILE", "").strip():
+		_load_env_file(Path(os.environ["PARAFISH_ENV_FILE"].strip()).expanduser())
 	_load_env_file(Path("/data/config/.env"))
 	_load_env_file(Path.cwd() / ".env")
+	# Plan 3.3: the parafish command is started from any folder.
+	_load_env_file(CODE_ROOT / ".env")
 
 
 _bootstrap_env()
@@ -139,7 +148,10 @@ _bootstrap_env()
 
 def _resolve_db_root():
 	preferred = os.getenv("GLOBAL_DB_ROOT") or os.getenv("DB_ROOT") or "/data/dbs"
-	fallback = os.path.join(os.getcwd(), "databases")
+	# In the clone as always; elsewhere (the parafish command, plan 3.3) not in the folder the
+	# person happens to be in.
+	in_clone = Path.cwd() == CODE_ROOT
+	fallback = os.path.join(os.getcwd(), "databases") if in_clone else os.path.expanduser("~/.local/share/parafish/databases")
 	try:
 		os.makedirs(preferred, exist_ok=True)
 		return preferred

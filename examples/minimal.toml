@@ -1,0 +1,16 @@
+# The least a run needs: a folder of FASTQ files. Everything not said here is what the Setup page
+# has when nobody touches it. A run made on the interface can be saved in this format, with every
+# setting, on the Results page ("Save run file").
+[run]
+project = "my_project"
+
+[reads]
+folder = "my_reads"
+
+# To name the samples and say which are blanks, replace [reads] with one of these per sample:
+# [[samples]]
+# id = "blank_1"
+# r1 = "my_reads/B1_R1.fastq.gz"
+# r2 = "my_reads/B1_R2.fastq.gz"
+# marker = "18S"
+# type = "extraction_blank"
