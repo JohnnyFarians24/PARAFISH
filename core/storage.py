@@ -18,8 +18,6 @@ from .paths import _project_exports_dir
 class StorageConfig:
     """Configuration for storage management policies."""
 
-    MAX_RUNS_TO_KEEP = int(os.getenv("MAX_RUNS_TO_KEEP", "1"))
-    MAX_RUN_AGE_DAYS = int(os.getenv("MAX_RUN_AGE_DAYS", "30"))
     AUTO_DELETE_TEMP = str(os.getenv("AUTO_DELETE_TEMP", "1")).strip().lower() in {"1", "true", "yes", "on"}
     TEMP_FILE_MAX_AGE_DAYS = int(os.getenv("TEMP_FILE_MAX_AGE_DAYS", "3"))
     DELETE_INTERMEDIATE_STEPS = [
@@ -31,13 +29,17 @@ class StorageConfig:
 
 
 def _apply_cleanup_post_run(project_dir, run_dir):
-    """Apply cleanup after a run completes."""
+    """Apply cleanup after a run completes. It never deletes another run.
+
+    It used to keep only the newest folder of ``<project_dir>/runs``, from a layout with one
+    ``runs`` folder per project. ``project_dir`` is now the folder of ALL runs, so that
+    was the project named "runs", which lost every run but its last.
+    """
     if not project_dir or not isinstance(project_dir, str):
         return False
     if not run_dir or not isinstance(run_dir, str):
         return False
     try:
-        StorageManager.cleanup_old_runs(project_dir)
         if StorageConfig.AUTO_DELETE_TEMP:
             StorageManager.cleanup_temp_files(project_dir)
         StorageManager.compact_run_outputs(run_dir)
@@ -49,29 +51,6 @@ def _apply_cleanup_post_run(project_dir, run_dir):
 
 class StorageManager:
     """Manages storage cleanup and retention policies."""
-
-    @staticmethod
-    def cleanup_old_runs(project_dir):
-        runs_dir = os.path.join(project_dir, "runs")
-        if not os.path.exists(runs_dir):
-            return []
-        deleted = []
-        try:
-            entries = []
-            for entry in os.listdir(runs_dir):
-                entry_path = os.path.join(runs_dir, entry)
-                if os.path.isdir(entry_path):
-                    entries.append((os.path.getmtime(entry_path), entry_path, entry))
-            entries.sort(reverse=True)
-            for _, entry_path, entry in entries[StorageConfig.MAX_RUNS_TO_KEEP:]:
-                try:
-                    shutil.rmtree(entry_path)
-                    deleted.append(entry)
-                except Exception:
-                    pass
-        except Exception:
-            pass
-        return deleted
 
     @staticmethod
     def cleanup_temp_files(project_dir):
