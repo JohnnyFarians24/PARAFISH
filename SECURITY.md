@@ -12,11 +12,14 @@ Fixes go to the newest version; older tags are not patched.
 
 On a person's own computer, or on a laboratory server that only the group can reach.
 
-**There is no login yet.** Anyone who can open the page can see every project, start and
-cancel runs, and download results. Until accounts and HTTPS are in place (plan 4.3), do not
-make port 8050 reachable from the internet: keep it inside the laboratory network or a VPN,
-or open it only to the server itself and use an SSH tunnel
-(`ssh -L 8050:localhost:8050 <user>@<server>`).
+**The interface has no login of its own**, so by default it opens only on the machine it runs on.
+For other computers, use the HTTPS proxy, which asks each person for a name and a password
+([docs/admin/https_and_backups.md](docs/admin/https_and_backups.md)), or an SSH tunnel
+(`ssh -L 8050:localhost:8050 <user>@<server>`). `PARAFISH_BIND=0.0.0.0` opens it to the whole
+network without a login: do not use it on a shared network.
+
+Everyone who logs in can see every project, start and cancel runs, and download results. The
+login does not block repeated guesses. Keep the server inside the laboratory network or a VPN.
 
 ## What the application enforces
 
@@ -25,6 +28,9 @@ or open it only to the server itself and use an SSH tunnel
   runs, every path must lie in the runs, the projects, the data folders of
   `PARAFISH_DATA_ROOTS` or a configured reference, with links followed. Another path is
   replaced by one that cannot exist, and the original is written to the server's log.
+- **Login** (with the proxy). Nothing is served before it, and a request that changes something is
+  refused if it comes from another site. The proxy keeps only a hash of each password, and the
+  application is told the person's name and never sees the password.
 - **Uploads.** Names are reduced to one component; hidden names, names starting with `-` and
   control characters are refused. Only plain files are read from an archive, never links. An
   archive that would not fit in the memory (or on the disk) is refused before it is unpacked.

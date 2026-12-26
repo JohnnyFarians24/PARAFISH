@@ -115,8 +115,8 @@ docker compose up -d
 docker compose logs -f parafish        # Ctrl+C leaves it running
 ```
 
-The interface is at `http://<server address>:8050` from any computer on the network (from
-the server itself, `http://localhost:8050`). The first run with the taxdump spends about
+The interface is at `http://localhost:8050` on the server itself; other computers reach it after
+the step **Who can open it**, below. The first run with the taxdump spends about
 30 s building the taxonomy index, and the first COI run with a BOLD package builds its
 BLAST database once (minutes to an hour for the whole of BOLD); both are reused afterwards.
 
@@ -149,11 +149,10 @@ Stop everything with `docker compose down`; `docker compose up -d` starts it aga
 the queue and the projects are kept in the runs folder on the server, so stopping the
 containers loses nothing.
 
-**Who can open it.** There is no login yet: anyone who can reach port 8050 can see every
-project, start runs and download results. Keep the port inside the laboratory network (ask
-the administrator to block it from outside), and never open it to the internet. From
-elsewhere, use the VPN or an SSH tunnel: `ssh -L 8050:localhost:8050 <user>@<server>`, then
-`http://localhost:8050`. [SECURITY.md](../SECURITY.md) has the details.
+**Who can open it.** As installed, only the server itself. For the group, turn on HTTPS and the
+login: [docs/admin/https_and_backups.md](admin/https_and_backups.md) (four lines in `.env` and one
+command per person). For one person, an SSH tunnel is enough: `ssh -L 8050:localhost:8050
+<user>@<server>`, then `http://localhost:8050` on their own computer.
 
 ## 6. First analysis (quick start)
 
@@ -200,6 +199,9 @@ docker compose build --build-arg PARAFISH_COMMIT=$(git rev-parse HEAD) && docker
 
 Results of earlier runs stay where they are; their `PROVENANCE.txt` names the version that
 produced them.
+
+Back up the runs and the settings:
+[docs/admin/https_and_backups.md](admin/https_and_backups.md#5-backups).
 
 Every few months, build once with `docker compose build --no-cache` (and the same
 `--build-arg`), even with no new version: it brings the security fixes of the system packages.

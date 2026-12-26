@@ -30,10 +30,17 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      args:
+        # The server user the files belong to (id -u, id -g), from .env.
+        PARAFISH_UID: ${PARAFISH_UID:-1000}
+        PARAFISH_GID: ${PARAFISH_GID:-1000}
     image: parafish:latest
     container_name: parafish_app
+    # Only this machine (plan 4.3): the interface has no login of its own. For other computers
+    # use docker-compose.https.yml; PARAFISH_BIND=0.0.0.0 in .env opens the port to the
+    # network without a login (Docker's ports also pass through the ufw firewall).
     ports:
-      - "8050:8050"
+      - "${PARAFISH_BIND:-127.0.0.1}:8050:8050"
     env_file:
       - .env
     volumes: *parafish-volumes

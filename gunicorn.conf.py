@@ -21,5 +21,7 @@ keepalive = 5
 
 # Logs to stdout/stderr, where `docker compose logs` reads them.
 accesslog = "-"
+# The person is the one the HTTPS proxy let in (plan 4.3); "-" without the proxy.
+access_log_format = '%(h)s %({x-parafish-user}i)s %(t)s "%(r)s" %(s)s %(b)s "%(f)s" "%(a)s"'
 errorlog = "-"
 loglevel = os.environ.get("PARAFISH_LOG_LEVEL", "info")

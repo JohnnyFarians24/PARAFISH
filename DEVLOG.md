@@ -1,5 +1,32 @@
 # DEVLOG
 
+## 2026-12-26 — Plan 4.3 (code): HTTPS, a login, and backups
+
+**The proxy.** `docker-compose.https.yml` puts Caddy in front of the interface: HTTPS, and a name
+and password per person before anything is served. The certificate can be the university's, one
+Caddy makes itself, or Let's Encrypt. `scripts/proxy_user.sh` adds, changes, removes and lists
+people; it keeps a bcrypt hash and never puts the password in a command line. The application gets
+the person's name, which is now in its access log, and not the password.
+
+**Changed default.** Port 8050 was open to the whole network without a login. It now answers only
+the machine itself. Other computers use the proxy or an SSH tunnel; `PARAFISH_BIND=0.0.0.0` in
+`.env` brings the old behaviour back.
+
+**Also.** Requests that change something are refused (403) when they come from another site, since
+the browser would add the login by itself. `PARAFISH_UID` and `PARAFISH_GID` can be set in `.env`,
+not only as build arguments. `docs/admin/https_and_backups.md` covers certificates, people, backups
+and restoring.
+
+**Checks.** 1035 tests pass, 2 skipped (1028 before). In docker-validation, with the real containers:
+401 without a login, with a wrong password and after removing the person; 200 with the right one; 403
+from another site; `http://` redirected; port 8050 closed to the network. In Chrome through the
+proxy: an upload, a full run with the queue and the worker, the 25 result links, the ZIP, and a 26 MB
+upload in parts.
+
+**Not done.** Projects still have no owners: everyone who logs in sees everything (a decision for
+the group). The login does not block repeated guesses. The installation on the laboratory server
+and the tutorial by someone new, which close task 4.3, need the server.
+
 ## 2026-12-26 — Plan 3.8: errors with a cause and an action, and a support package
 
 **Errors.** `core/failures.py` reads what a run recorded and gives, for each failure, what
