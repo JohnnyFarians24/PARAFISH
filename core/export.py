@@ -269,6 +269,12 @@ def _recorded_provenance_lines(config: dict) -> list:
             else:
                 lines.append(f"  working tree: {tree['state']}")
 
+    reused = config.get("reused_stages")
+    if isinstance(reused, dict) and reused:
+        lines += ["", "Stages taken from earlier runs", "-" * 46]
+        lines.append("  (same reads, settings, tool versions and code, by checksum; not repeated)")
+        lines += [f"  {stage:12s} run {origin}" for stage, origin in reused.items()]
+
     references = config.get("references")
     if isinstance(references, list) and references:
         lines += ["", "References", "-" * 46]

@@ -347,7 +347,7 @@ def _log_messages(state: dict) -> Iterable[tuple]:
     current, seen = "", set()
     for line in state.get("log_lines") or []:
         level, message = str(line.get("level") or ""), str(line.get("msg") or "")
-        started = re.match(r"Starting (\w+) stage", message)
+        started = re.match(r"(?:Starting|Taken) (\w+) stage", message)
         if started:
             current = started.group(1)
         elif level == "RUN" and message.startswith("Tree for"):

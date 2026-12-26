@@ -15,6 +15,7 @@ from __future__ import annotations
 
 from dash import dcc, html
 
+from ui.callbacks_repeat import REPEAT_OPTIONS
 from ui.components.collapsible import details
 from ui.components.ordination_panel import panel as ordination_panel
 
@@ -59,7 +60,22 @@ def layout():
             ),
 
             # ── Bloco A — Run header (Layer 1) ───────────────────────
-            html.Div(id="results-run-header", className="card card-body"),
+            html.Div(
+                [
+                    html.Div(id="results-run-header"),
+                    # Plan 3.2: outside the header, which is drawn again at every change.
+                    html.Div(
+                        [
+                            html.Button("Repeat this run", id="btn-repeat-run", className="btn-parafish"),
+                            dcc.Dropdown(id="results-repeat-from", options=REPEAT_OPTIONS, value="Databases", clearable=False, style={"width": "190px"}),
+                            html.Span("Opens Setup with this run's settings; the stages before are not repeated.", className="mini-note"),
+                        ],
+                        style={"display": "flex", "alignItems": "center", "gap": "10px", "flexWrap": "wrap", "marginTop": "10px"},
+                    ),
+                    html.Div(id="results-repeat-status"),
+                ],
+                className="card card-body",
+            ),
 
             # ── Bloco B — Read funnel (Layer 1, hero) ────────────────
             html.Div(

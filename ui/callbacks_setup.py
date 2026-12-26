@@ -418,6 +418,7 @@ def register_callbacks(app: Any) -> None:
         State("setup-dada2-pool", "value"),
         State("setup-phylo-fast-above", "value"),
         State("setup-delete-intermediates", "value"),
+        State("setup-reuse-from", "value"),
         prevent_initial_call=True,
     )
     def _run_pipeline(n_clicks,
@@ -475,6 +476,7 @@ def register_callbacks(app: Any) -> None:
                       dada2_pool=None,
                       phylo_fast_above=None,
                       delete_intermediates=None,
+                      reuse_from=None,
     ):
         import sys
         import traceback
@@ -536,6 +538,7 @@ def register_callbacks(app: Any) -> None:
                 dada2_pool,
                 phylo_fast_above,
                 delete_intermediates,
+                reuse_from,
             )
         except PreventUpdate:
             raise
@@ -599,6 +602,7 @@ def register_callbacks(app: Any) -> None:
                       dada2_pool=None,
                       phylo_fast_above=None,
                       delete_intermediates=None,
+                      reuse_from=None,
     ):
         if not n_clicks:
             raise PreventUpdate
@@ -778,6 +782,8 @@ def register_callbacks(app: Any) -> None:
         config_data = serialize_run_config(run_config)
         config_data["db_sources"] = list(db_sources or [])
         config_data["workflow_mode"] = workflow_mode
+        # Plan 3.2: which stages may come from an earlier run (core/stage_reuse.py).
+        config_data["reuse_from"] = reuse_from or "auto"
         # "Run Pipeline" configures the run and navigates to Progress, but does NOT
         # launch it. Starting a pipeline consumes hours of remote NCBI/BOLD queries and,
         # on this box (3 GB, active OOM killer), a second concurrent run is a guaranteed

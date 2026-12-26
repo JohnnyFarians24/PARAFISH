@@ -20,6 +20,7 @@ from analysis.analysis_metrics import build_metrics_from_outputs, feature_sets_f
 from analysis.dada2_runner import run_dada2
 from analysis.feature_set_comparison import build_feature_set_comparison
 from analysis.vsearch_runner import run_vsearch_filter_sample, run_vsearch_pool_and_cluster
+from core import stage_reuse
 from core.config import MIN_UNIQUE_SIZE, NCBI_USE_LOCAL_DB, get_db_paths
 from core.preflight import preflight_notes
 from core.progress_writer import append_log, read_progress, start_heartbeat, write_progress, write_progress_state
@@ -414,15 +415,30 @@ def _run_pipeline_thread(run_config, run_config_data, progress_path):
 
         if enabled.get("preprocess", True) and unknown_preset(run_config):
             raise ValueError(unknown_preset_message(unknown_preset(run_config)))
+        # Plan 3.2: the stages an earlier run of this project already made, exactly as this one
+        # would. Only when the run asks for it (the page does); the keys are always recorded.
+        first_stage = str((run_config_data or {}).get("reuse_from") or stage_reuse.NEVER)
+        keys, reuse, taken = stage_reuse.prepare(run_config, progress_state["run_config"], first_stage, utc_now_iso())
+        progress_state["stage_keys"] = keys
+        progress_state["reused"] = dict(reuse.origins)
+        progress_state["run_config"]["reused_stages"] = dict(reuse.origins)
+        _write_progress_state()
+        if (run_config_data or {}).get("reuse_from") and reuse.why:
+            entry = _log_entry(utc_now_iso(), "OK", f"{'The other stages run' if taken else 'Every stage runs'} ({reuse.why})")
+            logs.append(entry)
+            append_log(progress_path, entry)
+        carried = stage_reuse.carried_messages(reuse) if taken else {}
         # Plan 3.7: refuse at once a run the disk cannot hold, instead of dying hours in.
         from core.disk import check_disk_enabled, disk_problem, run_read_files
 
-        if check_disk_enabled(run_config.vsearch_params) and (enabled.get("preprocess", True) or enabled.get("analysis", True)):
+        if stage_reuse.ANALYSIS in taken:
+            pass  # what is left to run writes little
+        elif check_disk_enabled(run_config.vsearch_params) and (enabled.get("preprocess", True) or enabled.get("analysis", True)):
             problem = disk_problem(
                 run_read_files(run_config.samples),
                 run_config.output_dir,
                 getattr(run_config, "analysis_method", "vsearch"),
-                {"preprocess": enabled.get("preprocess", True), "analysis": enabled.get("analysis", True)},
+                {"preprocess": enabled.get("preprocess", True) and stage_reuse.PREPROCESS not in taken, "analysis": enabled.get("analysis", True)},
             )
             if problem:
                 raise ValueError(problem)
@@ -435,9 +451,23 @@ def _run_pipeline_thread(run_config, run_config_data, progress_path):
         run_vsearch_branch = analysis_method in ("vsearch", "both")
         run_dada2_branch = analysis_method in ("dada2", "both")
 
+        def _take_stage(stage: str, record_name: str) -> dict:
+            stages[stage] = "success"
+            progress_state[record_name] = taken[stage]
+            messages = [("OK", f"Taken {stage} stage from run {reuse.origins[stage]}: same inputs, settings, versions and code (not repeated)")]
+            for level, message in messages + carried.get(stage, []):
+                entry = _log_entry(utc_now_iso(), level, message)
+                logs.append(entry)
+                append_log(progress_path, entry)
+            _write_progress_state()
+            active_stage_results.append(True)
+            return taken[stage]
+
         # QC
         qc_outputs = {}
-        if run_qc:
+        if stage_reuse.QC in taken:
+            qc_record = _take_stage("QC", "qc_record")
+        elif run_qc:
             stages["QC"] = "running"
             _publish()
             entry = _log_entry(utc_now_iso(), "RUN", "Starting QC stage")
@@ -499,7 +529,27 @@ def _run_pipeline_thread(run_config, run_config_data, progress_path):
         # Preprocess
         preprocess_outputs = {}
         next_samples = []
-        if run_preprocess:
+        if stage_reuse.PREPROCESS in taken:
+            preprocess_record = _take_stage("Preprocess", "preprocess_record")
+            preprocess_outputs = preprocess_record.get("outputs") or {}
+            preprocess_metrics_files = dict(preprocess_record.get("metrics_files") or {})
+            # The reads are the earlier run's; what is known about each sample is today's.
+            current = {sample.internal_id: sample for sample in run_config.samples}
+            next_samples = preprocess_record["next_samples"] = [
+                {
+                    **record,
+                    "is_control": current[record["internal_id"]].is_control,
+                    "sample_type": current[record["internal_id"]].sample_type,
+                    "metadata": dict(current[record["internal_id"]].metadata),
+                    "group": current[record["internal_id"]].group,
+                    "host": current[record["internal_id"]].host,
+                }
+                for record in preprocess_record.get("next_samples") or []
+            ]
+            # What the stage tells the next one besides its files (see run_cutadapt below).
+            if any(((steps.get("cutadapt") or {}).get("metrics") or {}).get("primers_removed") for steps in preprocess_outputs.values()):
+                run_config.vsearch_params["primers_removed_upstream"] = True
+        elif run_preprocess:
             stages["Preprocess"] = "running"
             _publish()
             entry = _log_entry(utc_now_iso(), "RUN", "Starting Preprocess stage")
@@ -654,7 +704,11 @@ def _run_pipeline_thread(run_config, run_config_data, progress_path):
         # Each analysis branch contributes one feature set (OTU and/or ASV). Every
         # later stage iterates this list, so it must exist even when Analysis is off.
         feature_sets: list[dict] = []
-        if run_analysis:
+        if stage_reuse.ANALYSIS in taken:
+            analysis_record = _take_stage("Analysis", "analysis_record")
+            analysis_outputs = analysis_record.get("outputs") or {}
+            feature_sets = feature_sets_from_outputs(analysis_outputs)
+        elif run_analysis:
             stages["Analysis"] = "running"
             _publish()
             entry = _log_entry(utc_now_iso(), "RUN", "Starting Analysis stage")
@@ -901,7 +955,9 @@ def _run_pipeline_thread(run_config, run_config_data, progress_path):
         # Databases — run once per feature set, into its own directory.
         databases_outputs: dict = {}
         db_record = _skipped_record()
-        if run_databases:
+        if stage_reuse.DATABASES in taken:
+            db_record = _take_stage("Databases", "db_record")
+        elif run_databases:
             stages["Databases"] = "running"
             _publish()
             if not feature_sets:
@@ -1144,7 +1200,9 @@ def _run_pipeline_thread(run_config, run_config_data, progress_path):
         # Phylo
         phylo_outputs = {}
         phylo_record = _skipped_record()
-        if run_phylo_stage:
+        if stage_reuse.PHYLO in taken:
+            phylo_record = _take_stage("Phylo", "phylo_record")
+        elif run_phylo_stage:
             stages["Phylo"] = "running"
             _publish()
             # One tree per feature set: an OTU tree and an ASV tree are different

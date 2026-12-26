@@ -302,6 +302,24 @@ directory on disk.
 
 ---
 
+### Trying another reference or setting
+
+**Repeat this run** (Results) opens Setup with the settings of the run on the page. Change what you
+want to try and press Run: the stages before are taken from the earlier run and not repeated. With
+"from Databases", trying other sources takes only Databases and the tree.
+
+Setup does the same by itself (**Stages already made**): a stage is taken from an earlier run of the
+project when the reads, the settings, the versions of the tools and PARAFISH's code are the same, all
+compared by checksum. This is also how an interrupted run goes on: start it again with the same
+settings and the stages it had finished are kept.
+
+- When in doubt, the stage runs. Updating PARAFISH or a tool repeats what depends on it.
+- NCBI and BOLD are asked again, since their answers change, unless you choose "Repeat from Phylo".
+- The earlier run is not changed, and can be deleted afterwards. The new one is complete by itself.
+- The log, Results and `PROVENANCE.txt` say which stages were taken and from which run.
+- If the intermediate files of the earlier run were deleted, Databases can still be repeated, but
+  Analysis needs Preprocess again.
+
 ### When a run fails
 
 Progress, Results and the page of the stage show each failure with what happened, the probable
@@ -423,10 +441,10 @@ outputs; that diff goes into a pull request of its own.
 
 - **Tested only on Linux:** a server, WSL2 on Windows, and the Docker image. Native
   Windows and macOS installs were not tested.
-- **Uploads:** browser uploads of large archives failed above about 150 MB, and references
-  over 500 MB can only be given as a path from the command line.
-- **One run at a time**, with no queue. Runs launched from the command line are marked as
-  interrupted when the application starts, although they keep running.
+- **References over 500 MB** cannot be uploaded in the browser: put them in one of the data
+  folders of the server (`PARAFISH_DATA_ROOTS`) and pick them in Setup.
+- **One run at a time.** With the worker, as in the Docker Compose installation, the others wait in
+  a queue.
 - **One primer pair per run**, so primer cocktails are only partly supported.
 - **A FASTA uploaded in Setup** is still compared with BLAST outside the consensus; to
   make a local reference count, build a reference package instead.
