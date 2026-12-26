@@ -13,8 +13,11 @@ ENV HOST=0.0.0.0
 USER root
 
 # Only what the code calls outside the Conda environment: bsdtar extracts RAR uploads
-# (ui/callbacks_samples.py, core/utils.py). Java, FastTree, curl and wget come from Conda.
+# (ui/callbacks_samples.py). Java, FastTree, curl and wget come from Conda.
+# The base image is pinned, so its Debian packages stay as they were that day: "upgrade" brings
+# Debian's security fixes. The scientific tools are not Debian's, and do not change with it.
 RUN apt-get update \
+    && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y --no-install-recommends \
     && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends libarchive-tools \
     && rm -rf /var/lib/apt/lists/*
 
@@ -34,8 +37,11 @@ ENV MAMBA_USER_GID=$PARAFISH_GID
 USER $MAMBA_USER
 
 # Tools and libraries from the lock, never from a fresh solve (see environment.yml).
+# MAFFT's dash_client is left out: it is only for "mafft --dash", which asks a remote server
+# and PARAFISH never uses, and it was built with a Go version that has known vulnerabilities.
 COPY --chown=$MAMBA_USER:$MAMBA_USER conda-lock.yml /tmp/conda-lock.yml
 RUN micromamba install -y -n base -f /tmp/conda-lock.yml \
+    && rm "$MAMBA_ROOT_PREFIX/libexec/mafft/dash_client" \
     && micromamba clean -afy
 ENV PATH="$MAMBA_ROOT_PREFIX/bin:$PATH"
 # The environment is reached through PATH, as in the previous image, and not activated by
