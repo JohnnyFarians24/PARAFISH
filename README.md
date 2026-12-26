@@ -434,7 +434,8 @@ outputs; that diff goes into a pull request of its own.
   accepts only ranks every source names. Without an NCBI taxdump (`DB_TAXDUMP_PATH`) the
   names above family cannot be compared across references, so only family, genus and
   species are checked there.
-- **The interface starts in Dash debug mode.** Do not expose it on a network.
+- **There is no login.** Anyone who can open the page can see and run everything: keep it
+  inside the laboratory network. See [SECURITY.md](SECURITY.md).
 - **No input data in the repository.** The Guadiana reads are public (PRJNA1334324); the 18S
   data used in development belong to the Blue Bioeconomy Pact project and are not published.
 

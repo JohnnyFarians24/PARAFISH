@@ -37,6 +37,10 @@ def create_app() -> Any:
 
 	flask_module = import_module("flask")
 	server = flask_module.Flask(__name__)
+	# Plan 4.4: the paths the browser sends back are checked before any callback uses them.
+	from core.path_guard import install as install_path_guard, run_folder_of
+
+	install_path_guard(server)
 
 	def _resolve_within_runs(candidate: str) -> Path | None:
 		"""Resolve ``candidate`` and confirm it stays inside the runs root.
@@ -85,7 +89,7 @@ def create_app() -> Any:
 			"databases": state.get("db_record"),
 			"phylo": state.get("phylo_record"),
 		}
-		buf = build_run_zip(run_id, stage_outputs)
+		buf = build_run_zip(run_id, stage_outputs, run_dir=run_dir)
 		return send_file(buf, mimetype="application/zip", as_attachment=True, download_name=f"{run_id}.zip")
 
 	@server.route("/health")
@@ -110,8 +114,12 @@ def create_app() -> Any:
 		root = get_runs_dir()
 		# Defense in depth: reject any path that escapes the runs root before
 		# delegating to send_from_directory (which also enforces safe joins).
-		if _resolve_within_runs(str(root / relpath)) is None:
+		resolved = _resolve_within_runs(str(root / relpath))
+		if resolved is None:
 			abort(403)
+		# Only the files of a run: not the queue, the projects or the uploads beside them.
+		if run_folder_of(resolved) is None:
+			abort(404)
 		return send_from_directory(str(root), relpath, as_attachment=True)
 	server.config["MAX_CONTENT_LENGTH"] = 4 * 1024 * 1024 * 1024
 	# Plan 3.5: uploads in parts that resume (assets/chunked_upload.js).

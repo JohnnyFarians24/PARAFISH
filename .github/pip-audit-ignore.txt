@@ -1,0 +1,18 @@
+# Known vulnerabilities accepted for now, read by scripts/audit_dependencies.sh (plan 4.4).
+# One per line: the identifier, then why. Anything not listed here fails the audit.
+# Remove a line as soon as the package can be updated.
+#
+# urllib3 1.26.20: the fixes are in the 2.x series, and BOLDigger3 3.0.3 cannot use it
+# (boldigger3 -> requests-html -> pyppeteer 2.0.0, which requires urllib3 < 2). PARAFISH only
+# reaches the public BOLD and NCBI servers with it, through no proxy settings of its own.
+PYSEC-2026-1994  urllib3: a server's compressed answer can use too much memory
+PYSEC-2026-1996  urllib3: the same, on a redirect
+PYSEC-2026-1998  urllib3: the same, with a chain of compressions
+PYSEC-2026-4177  urllib3: the same, with the size of a chunk
+PYSEC-2026-1999  urllib3: redirects disabled for a whole pool are followed
+PYSEC-2026-141   urllib3: headers kept on a redirect to another site, low-level API only
+PYSEC-2026-4175  urllib3: TLS settings of an HTTPS proxy mixed with those of the server
+# tables (PyTables) 3.11.1: no fixed version exists. Opening a malicious HDF5 file can run
+# code. It is only installed because BOLDigger3 lists it: neither BOLDigger3 3.0.3 nor
+# PARAFISH opens HDF5 files, and the page accepts none.
+CVE-2026-134019  tables: HDF5 attributes are unpickled

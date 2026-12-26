@@ -10,6 +10,7 @@ from dash.exceptions import PreventUpdate
 
 from core.config import get_db_paths
 from databases.bold_db import BOLDConfig
+from core.path_guard import NameRefused, upload_name
 from databases.custom_db import CustomDBConfig
 from databases.ncbi_db import NCBIConfig
 from databases.pr2_db import PR2Config
@@ -21,7 +22,7 @@ from preprocess.cutadapt_runner import resolve_primers
 from ui.components.collapsible import details
 from ui.components.table import data_table
 from ui.pipeline_state import _normalize_store, get_stage_record, stage_ready, stage_status, utc_now_iso
-from ui.runtime_state import decode_upload_content, latest_run_dir, resolve_project_data, run_config_from_store, serialize_step_output
+from ui.runtime_state import decode_upload_content, latest_run_dir, resolve_project_data, run_config_from_store, serialize_step_output, slugify
 
 
 # Plain-language headers: "Best_Identity" is a column name, "% identidade" is what the
@@ -1423,9 +1424,13 @@ def register_callbacks(app: Any) -> None:
         project_name = project.get("project_name") or "project"
         from core.project_store import projects_root
 
-        db_dir = projects_root() / project_name / "custom_dbs"
+        try:
+            name = upload_name(filename)
+        except NameRefused as exc:
+            return html.Div(str(exc), style={"color": "red"}), no_update
+        db_dir = projects_root() / slugify(project_name) / "custom_dbs"
         db_dir.mkdir(parents=True, exist_ok=True)
-        dest = db_dir / Path(filename).name
+        dest = db_dir / name
         dest.write_bytes(decode_upload_content(contents))
         config = CustomDBConfig(dest)
         valid, error = config.validate()

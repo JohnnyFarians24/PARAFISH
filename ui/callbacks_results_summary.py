@@ -278,7 +278,7 @@ def _zip_download(run_dir: Path):
         state.get("run_config") or {},
         [(tool, version) for tool, version, _ in _resolve_tool_versions()],
     )
-    buf: io.BytesIO = build_run_zip(run_dir.name, stage_outputs, provenance_text=provenance)
+    buf: io.BytesIO = build_run_zip(run_dir.name, stage_outputs, provenance_text=provenance, run_dir=run_dir)
     return dcc.send_bytes(buf.getvalue(), f"{run_dir.name}.zip")
 
 

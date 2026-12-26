@@ -345,7 +345,12 @@ def render_provenance(config: dict, tool_versions=None) -> str:
     return "\n".join(lines) + "\n"
 
 
-def build_run_zip(run_id: str, stage_outputs: dict, provenance_text: str | None = None) -> io.BytesIO:
+def build_run_zip(run_id: str, stage_outputs: dict, provenance_text: str | None = None, run_dir=None) -> io.BytesIO:
+    if run_dir:
+        # Plan 4.4: the record names the files, and only the run's own go into its ZIP.
+        from core.path_guard import only_inside_run
+
+        stage_outputs = only_inside_run(stage_outputs, run_dir)
     buf = io.BytesIO()
     seen: set[str] = set()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:

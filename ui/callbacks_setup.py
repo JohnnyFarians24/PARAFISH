@@ -10,6 +10,7 @@ from dash.exceptions import PreventUpdate
 
 from core.config import MIN_UNIQUE_SIZE
 from core.models import PhyloMode
+from core.path_guard import NameRefused, is_refused, upload_name
 from ui.callbacks_databases import SUPPORTED_CUSTOM_DB_SUFFIXES, _is_supported_custom_db_filename
 from ui.components.sample_table import render_sample_table
 from ui.runtime_state import build_run_config, decode_upload_content, enum_from_value, resolve_project_data, serialize_run_config, slugify
@@ -186,9 +187,13 @@ def register_callbacks(app: Any) -> None:
         project_name = project.get("project_name") or "project"
         from core.project_store import projects_root
 
+        try:
+            name = upload_name(filename)
+        except NameRefused as exc:
+            return html.Div(str(exc), className="badge badge-amber"), no_update
         db_dir = projects_root() / slugify(project_name) / "custom_dbs"
         db_dir.mkdir(parents=True, exist_ok=True)
-        dest = db_dir / Path(filename).name
+        dest = db_dir / name
         try:
             dest.write_bytes(decode_upload_content(contents))
         except Exception as exc:
@@ -727,6 +732,15 @@ def register_callbacks(app: Any) -> None:
         # Plan 1.7: decontam's threshold for the contamination screen (contaminants.csv).
         if contaminant_threshold not in (None, ""):
             run_config.vsearch_params["contaminant_threshold"] = min(1.0, max(0.0, float(contaminant_threshold)))
+        # Plan 4.4: a file outside the folders the page may use arrives as a refused path. Say it
+        # here, not hours later in the Databases stage.
+        if is_refused(host_sequences):
+            warning = html.Div(
+                "The host reference sequences are outside the folders PARAFISH may read. Put the FASTA in one of the "
+                "data folders (PARAFISH_DATA_ROOTS, see docs/install_lab_server.md) and give that path.",
+                className="status-pill badge badge-amber",
+            )
+            return no_update, no_update, no_update, warning, no_update, no_update
         # Plan 1.6: features that align to these sequences (97%) are marked as host.
         run_config.vsearch_params["host_sequences"] = str(host_sequences).strip() or None if host_sequences else None
         run_config.analysis_method = analysis_method or run_config.analysis_method

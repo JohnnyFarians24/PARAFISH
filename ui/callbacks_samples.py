@@ -9,6 +9,7 @@ import re
 import tempfile
 import os
 import shutil
+import stat
 import subprocess
 import zipfile
 from pathlib import Path, PurePosixPath
@@ -24,6 +25,7 @@ from ui.runtime_state import (
 	resolve_default_dada2_reference,
 	serialize_run_config,
 )
+from core.path_guard import NameRefused, upload_name
 from ui.components.sample_table import render_sample_table
 
 
@@ -168,7 +170,7 @@ def _write_uploaded_files(entries: list[dict], project_data: dict | None) -> tup
 	raw_dir.mkdir(parents=True, exist_ok=True)
 	written = []
 	for entry in entries:
-		filename = PurePosixPath(entry["filename"]).name
+		filename = upload_name(entry["filename"])
 		file_path = raw_dir / filename
 		content = entry["content"]
 		file_bytes = decode_upload_content(content) if isinstance(content, str) else bytes(content)
@@ -252,6 +254,33 @@ def _samples_from_files(written_files: list[dict], run_root: Path, project_data,
 	)
 
 
+# Left free on the disk when an archive is unpacked.
+DISK_RESERVE_BYTES = 1_000_000_000
+# An archive through the page is unpacked in memory; this when the free memory is unknown.
+DEFAULT_UNPACKED_BYTES = 2_000_000_000
+
+
+class ArchiveRefused(ValueError):
+	"""An uploaded archive that would fill the server's disk or memory."""
+
+
+def _refuse_oversized(name: str, unpacked: int, limit: int, of_what: str) -> None:
+	"""A small archive can unpack to thousands of times its size (plan 4.4): stop before, not after."""
+	if unpacked > max(0, limit):
+		raise ArchiveRefused(
+			f"{name} unpacks to {unpacked / 1e9:.1f} GB and only {max(0, limit) / 1e9:.1f} GB {of_what} can be used for it. "
+			f"Nothing was loaded."
+		)
+
+
+def _memory_for_uploads() -> int:
+	"""Half of the free memory: the page, and any run in it, need the rest."""
+	from core.preflight import available_memory_bytes
+
+	available = available_memory_bytes()
+	return available // 2 if available else DEFAULT_UNPACKED_BYTES
+
+
 def _move_into_run(files: list[Path], input_dir: Path) -> list[dict]:
 	"""Move uploaded files into the run's input folder; a ZIP gives its FASTQ members, read as a stream."""
 	import shutil
@@ -263,10 +292,13 @@ def _move_into_run(files: list[Path], input_dir: Path) -> list[dict]:
 	for path in files:
 		if path.name.lower().endswith(".zip"):
 			with zipfile.ZipFile(path) as archive:
-				for member in archive.infolist():
-					name = PurePosixPath(member.filename).name
-					if member.is_dir() or not name.lower().endswith(fastq) or name.startswith("."):
-						continue
+				members = [
+					member for member in archive.infolist()
+					if not member.is_dir() and member.filename.lower().endswith(fastq) and not PurePosixPath(member.filename).name.startswith(".")
+				]
+				_refuse_oversized(path.name, sum(member.file_size for member in members), shutil.disk_usage(input_dir).free - DISK_RESERVE_BYTES, "of disk")
+				for member in members:
+					name = upload_name(member.filename)
 					target = input_dir / name
 					with archive.open(member) as source, target.open("wb") as sink:
 						shutil.copyfileobj(source, sink, 8 * 1024 * 1024)
@@ -300,6 +332,7 @@ def _extract_and_collect_fastqs(contents_list, filenames_list, temp_dir):
 
 		if filename.lower().endswith(".zip"):
 			with zipfile.ZipFile(io.BytesIO(raw_bytes)) as zf:
+				_refuse_oversized(filename, sum(info.file_size for info in zf.infolist()), _memory_for_uploads(), "of memory")
 				for member in zf.namelist():
 					member_path = Path(member)
 					if member_path.name.startswith(".") or member.endswith("/"):
@@ -315,12 +348,27 @@ def _extract_and_collect_fastqs(contents_list, filenames_list, temp_dir):
 	return fastq_files
 
 
+RAR_SIGNATURE = b"Rar!\x1a\x07"
+
+
+def _is_plain_file(path: Path) -> bool:
+	"""A regular file with one name: not a symbolic link, nor a hard link to a file elsewhere."""
+	info = path.lstat()
+	return stat.S_ISREG(info.st_mode) and info.st_nlink == 1
+
+
 def _extract_rar(content_bytes: bytes) -> list[tuple[str, bytes]]:
 	"""Extract FASTQ-like files from RAR archive bytes using system tools.
 
 	This attempts to use `unrar` first, falling back to `bsdtar` if available.
 	Returns a list of (filename, bytes) for extracted FASTQ files.
+
+	Only plain files are read back (plan 4.4). An archive can hold a link to any file of the
+	server, and reading the link gave that file's content as a sample. bsdtar also opens
+	other formats whatever the name says, so the content must be a RAR.
 	"""
+	if not content_bytes.startswith(RAR_SIGNATURE):
+		return []
 	fastq_extensions = {".fastq", ".fq", ".fastq.gz", ".fq.gz"}
 	with tempfile.TemporaryDirectory(prefix="parafish_rar_") as tmp_dir:
 		# write the uploaded bytes to a temp rar file
@@ -333,10 +381,10 @@ def _extract_rar(content_bytes: bytes) -> list[tuple[str, bytes]]:
 		try:
 			if unrar_bin:
 				# extract quietly to tmp_dir
-				subprocess.run([unrar_bin, "x", "-y", str(temp_rar), str(tmp_dir)], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+				subprocess.run([unrar_bin, "x", "-y", str(temp_rar), str(tmp_dir)], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=600)
 				extracted = True
 			elif bsdtar_bin:
-				subprocess.run([bsdtar_bin, "-xvf", str(temp_rar), "-C", str(tmp_dir)], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+				subprocess.run([bsdtar_bin, "-xvf", str(temp_rar), "-C", str(tmp_dir)], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=600)
 				extracted = True
 		except Exception:
 			# extraction failed
@@ -344,20 +392,18 @@ def _extract_rar(content_bytes: bytes) -> list[tuple[str, bytes]]:
 		if not extracted:
 			return []
 		# walk tmp_dir and collect fastq files
+		plain = [Path(root) / name for root, _, files in os.walk(tmp_dir) for name in files]
+		plain = [path for path in plain if path != temp_rar and _is_plain_file(path)]
+		_refuse_oversized("The RAR", sum(path.stat().st_size for path in plain), _memory_for_uploads(), "of memory")
 		results: list[tuple[str, bytes]] = []
-		for root, _, files in os.walk(tmp_dir):
-			for name in files:
-				path = Path(root) / name
-				# skip the temporary rar itself
-				if path == temp_rar:
+		for path in plain:
+			suffix = "".join(path.suffixes[-2:]).lower()
+			if suffix in fastq_extensions or path.suffix.lower() in fastq_extensions:
+				try:
+					results.append((path.name, path.read_bytes()))
+				except OSError:
+					# skip unreadable
 					continue
-				suffix = "".join(path.suffixes[-2:]).lower()
-				if suffix in fastq_extensions or path.suffix.lower() in fastq_extensions:
-					try:
-						results.append((name, path.read_bytes()))
-					except Exception:
-						# skip unreadable
-						continue
 		return results
 
 
@@ -391,11 +437,16 @@ def register_callbacks(app: Any) -> None:
 		if not entries:
 			return no_update, no_update, no_update
 		has_rar = any(str(entry["filename"]).lower().endswith(".rar") for entry in entries)
-		fastq_entries = _extract_and_collect_fastqs(
-			[entry["content"] for entry in entries],
-			[entry["filename"] for entry in entries],
-			temp_dir=None,
-		)
+		try:
+			fastq_entries = _extract_and_collect_fastqs(
+				[entry["content"] for entry in entries],
+				[entry["filename"] for entry in entries],
+				temp_dir=None,
+			)
+			for filename, _ in fastq_entries:
+				upload_name(filename)
+		except (ArchiveRefused, NameRefused) as exc:
+			return no_update, no_update, html.Div(str(exc), className="status-pill badge badge-red")
 		if not fastq_entries:
 			message = "RAR not supported, please use ZIP" if has_rar else "No FASTQ files found in the upload."
 			warning_class = "status-pill badge badge-red" if has_rar else "status-pill"
@@ -424,7 +475,10 @@ def register_callbacks(app: Any) -> None:
 		if not files:
 			return no_update, no_update, html.Div("The upload left no complete file.", className="status-pill badge badge-red")
 		run_root = project_run_dir(project_data)
-		written = _move_into_run(files, run_root / "input")
+		try:
+			written = _move_into_run(files, run_root / "input")
+		except (ArchiveRefused, NameRefused) as exc:
+			return no_update, no_update, html.Div(str(exc), className="status-pill badge badge-red")
 		if not written:
 			return no_update, no_update, html.Div("No FASTQ files found in the upload.", className="status-pill")
 		return _samples_from_files(written, run_root, project_data, existing_samples_data, "Upload complete")

@@ -136,6 +136,26 @@ jobs:
           grep -q "PARAFISH worker" ci_logs/06_worker.log
           docker compose down
 
+      # Plan 4.4: known vulnerabilities in the image that have a fix. It reports (job summary
+      # and ci_logs) and does not fail the workflow until a first report says what the
+      # image starts from. The release binary is checked against its SHA-256 and used
+      # directly: the tags of Trivy's GitHub Action were replaced with malicious code in
+      # March 2026 (GHSA-69fq-xp46-6x23).
+      - name: Known vulnerabilities in the image (Trivy, report only)
+        continue-on-error: true
+        env:
+          TRIVY_VERSION: "0.76.2"
+          TRIVY_SHA256: bc0fc726e017b8927a62b2d3531d7a84ee01769daf5c99ed866dced54089fdbf
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/trivy.tar.gz"
+          curl -sSfL -o "$archive" "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz"
+          echo "${TRIVY_SHA256}  ${archive}" | sha256sum --check
+          tar xzf "$archive" -C "$RUNNER_TEMP" trivy
+          "$RUNNER_TEMP/trivy" image --timeout 20m --skip-version-check --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --format json --output ci_logs/07_trivy.json parafish:ci
+          "$RUNNER_TEMP/trivy" convert --scanners vuln --format table --output ci_logs/07_trivy.txt ci_logs/07_trivy.json
+          { echo '## Known vulnerabilities in the image (HIGH and CRITICAL, with a fix)'; echo '```'; head -c 500000 ci_logs/07_trivy.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Upload logs
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2

@@ -1,5 +1,61 @@
 # DEVLOG
 
+## 2026-12-26 — Plan 4.4: names, paths, archives and downloads checked; dependencies audited
+
+**What was open.** Each of these was reproduced on `main` (c63a993) before changing anything:
+
+| Request | Before | Now |
+|---|---|---|
+| A download callback given the path of a file outside the runs | the file's content | nothing (204), logged |
+| A RAR holding a link to a file of the server | that file, as a sample | the link is ignored |
+| A tar renamed `.rar`, with the same link | that file, as a sample | not opened |
+| `/runs/queue.sqlite` (also the projects and unfinished uploads) | 200 | 404 |
+| A run's ZIP, when its record names a file outside the run | the file is in the ZIP | left out |
+| Project id `../../x` | saved outside the projects folder | refused |
+
+**Paths from the browser (`core/path_guard.py`).** Dash keeps the samples, the run folder and
+every table's path in the browser, and some fifty places opened what came back. The check is
+on the request, before any callback: a path must lie, links followed, in the runs, the
+projects, `PARAFISH_DATA_ROOTS` or a configured reference. Another one is replaced by a path
+that cannot exist or be created, and logged. The request itself is not refused: a browser
+remembers old projects, and one sample in a folder no longer configured must show as a
+missing file, not break every page.
+
+**This changes one thing for users:** the host reference sequences (Setup) must be in a data
+folder. Setup says so when they are not, instead of ignoring them hours later. The command
+line is not affected.
+
+**Uploads.** One rule for names (`upload_name`), used by both uploads and the custom
+references. A ZIP or RAR through the page is refused before it is read if it unpacks to more
+than half of the free memory, and a ZIP sent in parts if it would leave less than 1 GB of
+disk. A sample's id is always one folder name. The extraction helpers of `core/utils.py`,
+used by nothing, are gone.
+
+**A run could delete other runs.** The cleanup after each run kept only the newest folder of
+`<runs>/runs`, from an old layout with a `runs` folder per project. In the current layout that
+folder is the project named "runs", which lost every run but its last. The step is removed:
+no run deletes another.
+
+**Dependencies.** The `security` workflow runs pip-audit on the locks when they change and
+weekly. Today it finds 8 known vulnerabilities in 2 of the packages, all accepted with a
+reason in `.github/pip-audit-ignore.txt`:
+- urllib3 1.26.20 (7): fixed only in 2.x, which BOLDigger3 3.0.3 cannot use (through pyppeteer);
+- tables 3.11.1 (1): no fixed version; nothing here opens HDF5 files.
+
+The image is scanned by Trivy in docker-validation, as a report. It could not be tried before
+the first CI run (its database is not reachable from the development environment), so it does
+not fail the workflow yet. It is the release binary checked by SHA-256, not the GitHub Action,
+whose tags were replaced with malicious code in March 2026.
+
+**Checks.** `tests/test_security.py` (25 tests); with each of six protections removed in turn,
+at least one fails. In Chrome, against gunicorn, the public 18S reads were run from the page
+twice: from a server folder in one process, and uploaded, with the queue and the worker. All five
+stages succeeded, the 25 result links answered, the 101 tables were identical between the two,
+and the guard refused nothing. The golden outputs did not change.
+
+Still open: there is no login (plan 4.3). `SECURITY.md` and the server guide say to keep the
+page inside the laboratory network.
+
 ## 2026-12-22 — Plan 3.7: disk checked before a run, intermediate files deleted after it, FastTree for large trees
 
 **Disk (`core/disk.py`).** A run that runs out of disk dies hours in, with an error that says

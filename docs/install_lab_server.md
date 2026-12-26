@@ -101,7 +101,9 @@ HOST_READS_DIR=/data/sequencing
 and is what **Samples → From a folder on the server** browses (`PARAFISH_DATA_ROOTS=Reads=/data/reads`
 in `.env`): the files are read where they are, so runs of any size never pass through the
 browser, whose upload is for small sets (a few hundred MB). Nothing outside the folders in
-`PARAFISH_DATA_ROOTS` can be opened from the page.
+`PARAFISH_DATA_ROOTS` can be opened from the page. That includes the **host reference sequences**
+of Setup: put that FASTA in one of these folders too. A path outside them is not used, and
+`docker compose logs parafish` shows it.
 
 ## 5. Build and start
 
@@ -146,6 +148,12 @@ about 8 GB; with **Delete intermediate files when the run succeeds** (Setup) it 
 Stop everything with `docker compose down`; `docker compose up -d` starts it again. Runs,
 the queue and the projects are kept in the runs folder on the server, so stopping the
 containers loses nothing.
+
+**Who can open it.** There is no login yet: anyone who can reach port 8050 can see every
+project, start runs and download results. Keep the port inside the laboratory network (ask
+the administrator to block it from outside), and never open it to the internet. From
+elsewhere, use the VPN or an SSH tunnel: `ssh -L 8050:localhost:8050 <user>@<server>`, then
+`http://localhost:8050`. [SECURITY.md](../SECURITY.md) has the details.
 
 ## 6. First analysis (quick start)
 
