@@ -4,6 +4,7 @@
     parafish worker              the process that runs the queued runs
     parafish run my_run.toml     a run without the interface (core/run_file.py)
     parafish export <run folder> the run file of a run that exists
+    parafish db fetch            download and install the references (databases/reference_store.py)
     parafish check [my_run.toml] tools, references, disk and memory; and the run, if given
 
 Everything here starts what already exists: a run uses the same engine and the same request as
@@ -116,9 +117,10 @@ def _check_tools() -> List[tuple]:
 def _check_references() -> List[tuple]:
     from core.config import get_bold_credentials, get_db_paths
     from databases.reference_package import discover_packages
+    from databases.reference_store import DEFAULT_SET, installed
 
     paths = get_db_paths()
-    lines = []
+    lines, missing = [], False
     for name, variable, path, why in (
         ("SILVA", "DB_SILVA_PATH", paths.silva, "the source SILVA is left out"),
         ("SILVA ranks", "DB_SILVA_RANKS_PATH", paths.silva_ranks, "SILVA gives only the domain and the species"),
@@ -130,10 +132,13 @@ def _check_references() -> List[tuple]:
             size = Path(path).stat().st_size if Path(path).is_file() else 0
             lines.append((OK, name, f"{path}" + (f" ({size / 1e6:.0f} MB)" if size else "")))
         else:
-            lines.append((WARN, name, (f"{path} does not exist" if path else "not set") + f" ({variable}): {why}"))
+            missing = True
+            lines.append((WARN, name, (f"{path} does not exist" if path else "not installed") + f" ({variable}): {why}"))
+    if missing and not all(installed(name) for name in DEFAULT_SET):
+        lines.append((WARN, "", "SILVA, PR2 and the NCBI taxonomy are installed with: parafish db fetch"))
     for name, folder in discover_packages(paths.packages).items():
         lines.append((OK, "Package", f"{name} ({folder})"))
-    lines.append((OK, "BOLD login", "set") if get_bold_credentials() else (WARN, "BOLD login", "not set (BOLD_USERNAME, BOLD_PASSWORD)"))
+    lines.append((OK, "BOLD login", "set") if get_bold_credentials() else (OK, "BOLD login", "not set; it is optional"))
     return lines
 
 
@@ -328,6 +333,61 @@ def _export(args) -> int:
     return 0
 
 
+# ── db ───────────────────────────────────────────────────────────────────
+
+def _db_list(_args) -> int:
+    from databases import reference_store as store
+
+    print(f"Installed in {store.root()}\n")
+    for row in store.overview():
+        state = f"{row['version']}, installed {row['date']}, {row['size'] / 1e6:.0f} MB" if row["installed"] else "not installed"
+        print(f"  {row['name']:10}{row['title']:26}{state}")
+        print(f"  {'':10}{row['use']}. Licence: {row['licence']}")
+        if row["others"]:
+            print(f"  {'':10}Also there, not in use: {', '.join(row['others'])}. These folders can be deleted.")
+    return 0
+
+
+def _db_fetch(args) -> int:
+    from databases import reference_store as store
+
+    names = list(dict.fromkeys(args.names or store.DEFAULT_SET))
+    for name in names:  # before downloading anything
+        if name not in store.CATALOGUE:
+            raise store.InstallError(f"'{name}' is not known; use one of: {', '.join(store.CATALOGUE)}")
+    failed = []
+    # The taxonomy first: other references are built with it.
+    for name in sorted(names, key=lambda name: name != "taxdump"):
+        try:
+            store.fetch(name, from_folder=args.from_folder, again=args.again)
+        except store.InstallError as exc:
+            failed.append(name)
+            print(f"  {FAIL} {exc}", file=sys.stderr)
+    if len(failed) < len(names):
+        print("\nRuns use what is installed here unless .env gives another path. Restart the interface to see new packages in Setup.")
+    if failed:
+        print(f"Not installed: {', '.join(failed)}", file=sys.stderr)
+    return 1 if failed else 0
+
+
+def _db_verify(_args) -> int:
+    from databases import reference_store as store
+
+    bad = False
+    for row in store.overview():
+        if row["installed"]:
+            problems = store.verify(row["name"])
+            bad = bad or bool(problems)
+            print(f"  {FAIL if problems else OK:8}{row['name']:10}{row['version']}" + "".join(f"\n{'':20}{problem}" for problem in problems))
+    return 1 if bad else 0
+
+
+def _db_build(args) -> int:
+    from databases.package_builder import main as build
+
+    return build(args.arguments)
+
+
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="parafish", description="PARAFISH: metabarcoding of fish parasites, with or without the interface.")
     parser.add_argument("--version", action="store_true", help="the version and the commit")
@@ -355,6 +415,18 @@ def _parser() -> argparse.ArgumentParser:
     export.add_argument("-o", "--output", help="file to write (default: the screen)")
     export.set_defaults(action=_export)
 
+    db = commands.add_parser("db", help="install and list the references").add_subparsers(dest="db_command", metavar="command", required=True)
+    db.add_parser("list", help="what can be installed and what is").set_defaults(action=_db_list)
+    fetch = db.add_parser("fetch", help="download, check and install references")
+    fetch.add_argument("names", nargs="*", help="silva, pr2, taxdump, ncbi-ssu, midori2 (default: the first three)")
+    fetch.add_argument("--from", dest="from_folder", metavar="FOLDER", help="take the files, already downloaded, from this folder (a computer without internet)")
+    fetch.add_argument("--again", action="store_true", help="install again a version that is already there")
+    fetch.set_defaults(action=_db_fetch)
+    db.add_parser("verify", help="check that the installed files did not change").set_defaults(action=_db_verify)
+    build = db.add_parser("build", help="build a package from files of your own: bold, from-tsv, ncbi-blastdb, midori2", add_help=False)
+    build.add_argument("arguments", nargs=argparse.REMAINDER)
+    build.set_defaults(action=_db_build)
+
     check = commands.add_parser("check", help="check the tools, references, disk and memory")
     check.add_argument("file", nargs="?", help="also check this run file")
     check.set_defaults(action=_check)
@@ -363,6 +435,7 @@ def _parser() -> argparse.ArgumentParser:
 
 def main(argv: Optional[list] = None) -> int:
     from core.run_file import RunFileError
+    from databases.reference_store import InstallError
 
     parser = _parser()
     args = parser.parse_args(argv)
@@ -374,7 +447,7 @@ def main(argv: Optional[list] = None) -> int:
         return 2
     try:
         return args.action(args)
-    except RunFileError as exc:
+    except (RunFileError, InstallError) as exc:
         print(f"parafish: {exc}", file=sys.stderr)
         return 2
     except BrokenPipeError:  # parafish export ... | head

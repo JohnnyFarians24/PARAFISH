@@ -15,6 +15,9 @@ from functools import lru_cache
 
 import pytest
 
+# The references installed on this machine (parafish db fetch) are not part of the tests.
+os.environ["PARAFISH_REFS_DIR"] = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "no_references_installed")
+
 
 def _trimmomatic_present() -> bool:
     # Not a binary on PATH: the runner calls ``java -jar`` on the JAR core.config

@@ -33,19 +33,19 @@ Everything lives under one folder, `HOST_DB_ROOT` (here `/data/parafish_dbs`):
 
 ```bash
 export HOST_DB_ROOT=/data/parafish_dbs
-mkdir -p $HOST_DB_ROOT/silva $HOST_DB_ROOT/pr2 $HOST_DB_ROOT/taxdump $HOST_DB_ROOT/packages $HOST_DB_ROOT/bold_db $HOST_DB_ROOT/blast_db
+mkdir -p $HOST_DB_ROOT/silva $HOST_DB_ROOT/pr2 $HOST_DB_ROOT/taxdump $HOST_DB_ROOT/packages $HOST_DB_ROOT/refs $HOST_DB_ROOT/bold_db $HOST_DB_ROOT/blast_db
 ```
 
-| Reference | What to download | Where |
-|---|---|---|
-| SILVA 138.2 SSU NR99 (18S) | `SILVA_138.2_SSURef_NR99_tax_silva.fasta.gz` and the rank file `tax_slv_ssu_138.2.txt.gz` from arb-silva.de (Exports) | `$HOST_DB_ROOT/silva/` |
-| PR2 5.1.1 (18S) | `pr2_version_5.1.1_SSU_mothur.fasta.gz` and `.tax.gz` from the PR2 GitHub releases | `$HOST_DB_ROOT/pr2/` |
-| NCBI taxonomy | `taxdump.tar.gz` from ftp.ncbi.nlm.nih.gov/pub/taxonomy/, unpacked (`names.dmp`, `nodes.dmp`, `merged.dmp`) | `$HOST_DB_ROOT/taxdump/` |
-| BOLD COI package (COI) | built from the BOLD export, below | `$HOST_DB_ROOT/packages/bold_coi/` |
+SILVA, PR2 and the NCBI taxonomy are installed by one command once the application is running
+(step 5): `docker compose exec parafish parafish db fetch`. It needs no path in `.env`. On a server
+without internet, bring the files on a pen drive, copy them to a folder under `$HOST_DB_ROOT/refs`,
+for example `pen`, and use `parafish db fetch --from /data/refs/pen`:
 
-```bash
-cd $HOST_DB_ROOT/taxdump && wget https://ftp.ncbi.nlm.nih.gov/pub/taxonomy/taxdump.tar.gz && tar xzf taxdump.tar.gz
-```
+- `SILVA_138.2_SSURef_NR99_tax_silva.fasta.gz`, its `.md5`, and `tax_slv_ssu_138.2.txt.gz` (arb-silva.de, Exports)
+- `pr2_version_5.1.1_SSU_mothur.fasta.gz`, `..._mothur.tax.gz` and `..._dada2.fasta.gz` (PR2 GitHub releases)
+- `taxdump.tar.gz` and `taxdump.tar.gz.md5` (ftp.ncbi.nlm.nih.gov/pub/taxonomy/)
+
+References already in place from an earlier installation, with their paths in `.env`, go on working.
 
 **BOLD.** On the thesis server the BOLD snapshot of 2026-10-06 was exported with
 `bold_to_fasta.py` to `~/bold_local/bold_coi.fasta` and `bold_coi_taxonomy.tsv`. A package
@@ -75,15 +75,10 @@ cd ~/parafish
 cp .env.example .env
 ```
 
-In `.env` the paths are the ones **inside the container** (they match `docker-compose.yml`);
-only the file names need checking:
+In `.env` the paths are the ones **inside the container** (they match `docker-compose.yml`).
+Check these two:
 
 ```
-DB_SILVA_PATH=/data/silva/SILVA_138.2_SSURef_NR99_tax_silva.fasta.gz
-DB_SILVA_RANKS_PATH=/data/silva/tax_slv_ssu_138.2.txt.gz
-DB_PR2_PATH=/data/pr2/pr2_version_5.1.1_SSU_mothur.fasta.gz
-DB_PR2_TAX_PATH=/data/pr2/pr2_version_5.1.1_SSU_mothur.tax.gz
-DB_TAXDUMP_PATH=/data/taxdump
 DB_PACKAGES_PATH=/data/packages
 RUNS_DIR=/data/runs
 ```
@@ -112,6 +107,8 @@ cd ~/parafish
 docker compose build --build-arg PARAFISH_COMMIT=$(git rev-parse HEAD) \
     --build-arg PARAFISH_UID=$(id -u) --build-arg PARAFISH_GID=$(id -g)
 docker compose up -d
+docker compose exec parafish parafish db fetch    # SILVA, PR2 and the NCBI taxonomy (once)
+docker compose exec parafish parafish check       # programs, references, disk and memory
 docker compose logs -f parafish        # Ctrl+C leaves it running
 ```
 
@@ -119,12 +116,6 @@ The interface is at `http://localhost:8050` on the server itself; other computer
 the step **Who can open it**, below. The first run with the taxdump spends about
 30 s building the taxonomy index, and the first COI run with a BOLD package builds its
 BLAST database once (minutes to an hour for the whole of BOLD); both are reused afterwards.
-
-Check the tools inside the container:
-
-```bash
-docker compose exec parafish python -c "import shutil; print({t: bool(shutil.which(t)) for t in ['fastqc','cutadapt','vsearch','mafft','FastTree','raxml-ng','blastn','Rscript']})"
-```
 
 Two services start: **parafish** (the interface, served by gunicorn with several
 processes; `docker compose logs parafish` shows each request) and **worker** (it runs the

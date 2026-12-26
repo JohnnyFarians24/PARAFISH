@@ -14,6 +14,7 @@ from ui.pages.page_preprocess import layout as preprocess_layout
 from ui.pages.page_project import layout as project_layout
 from ui.pages.page_qc import layout as qc_layout
 from ui.pages.page_results import layout as results_layout
+from ui.pages.page_references import layout as references_layout
 from ui.pages.page_samples import layout as samples_layout
 from ui.pages.page_setup import layout as setup_layout
 from ui.pages.page_progress import layout as progress_layout
@@ -62,6 +63,7 @@ def create_layout():
                             _page_wrapper("page-phylo", phylo_layout()),
                             _page_wrapper("page-progress", progress_layout()),
                             _page_wrapper("page-results", results_layout()),
+                            _page_wrapper("page-references", references_layout()),
                         ],
                         id="page-content",
                         className="main-content",

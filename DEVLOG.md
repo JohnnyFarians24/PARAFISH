@@ -1,5 +1,32 @@
 # DEVLOG
 
+## 2026-12-26 — Plan 3.4: references installed by one command
+
+**What it does.** `parafish db fetch` downloads, checks and installs SILVA 138.2 (with the rank file that
+new users did not know they needed), PR2 5.1.1 and the NCBI taxonomy; `ncbi-ssu` and `midori2` by name.
+Each goes to its own folder per version with a `manifest.json` (`databases/reference_store.py`), and runs
+find them without a path in `.env`. A path in `.env` still wins, so existing installations do not change.
+`db list`, `db verify` and a **References** page show what is there and what a run will use.
+
+**Checksums.** PR2's are pinned in the code. SILVA, NCBI and MIDORI2 are compared with the checksum their
+publisher puts beside the file. A file that does not match is not installed and what was there stays. A cut
+download goes on from where it stopped. `--from FOLDER` installs from a pen drive with the same checks.
+
+**MIDORI2.** Optional and off: it takes part only in COI runs that choose it. It was not used in the
+dissertation. Its site gives the licence as CC BY 4.0, and the releases moved to Zenodo (GB273, September
+2026). 12S and 16S wait for plan 2.7.
+
+**Also.** `parafish db build` is the package builder, now in `databases/package_builder.py`; the old script
+still works. It reads MIDORI2's SINTAX headers too. `setup_databases.sh` was removed. In a new `.env`
+the reference paths are commented out.
+
+**Checks.** 1138 tests pass, 2 skipped (1120 before). Golden outputs unchanged. Installed for real from here:
+PR2, the NCBI taxonomy and the NCBI SSU package (8,784 sequences). With small copies of the files on a local
+server: an empty machine, one command, and a run with SILVA, PR2 and the taxonomy without any setting.
+
+**Not checked.** SILVA and MIDORI2 were not downloaded for real: their sites are not reachable from the
+machine this was written on. MIDORI2's file layout and headers follow its documentation.
+
 ## 2026-12-26 — Plan 3.3: the `parafish` command and the run file
 
 **The command.** `parafish run`, `check`, `export`, `serve` and `worker` (`core/cli.py`), installed with

@@ -61,7 +61,7 @@ species, NCBI `taxid`) and a `manifest.json` (name, version, date, source, licen
 checksums). It is offered only for the markers it declares, BLASTed from a database built
 once and rebuilt only when its checksum changes, and its best hit votes in the consensus
 like any alignment (by taxid on the NCBI spine). Build one with
-`scripts/build_reference_package.py` (`ncbi-blastdb`, `midori2`, `from-tsv`).
+`parafish db build` (`bold`, `from-tsv`, `ncbi-blastdb`, `midori2`).
 
 **The host, declared.** Each sample can name its host species (Samples table), one by
 one or from the lab's sample sheet (Excel/CSV), whose host codes are translated by a
@@ -160,10 +160,40 @@ run. `docs/install_lab_server.md` has the step-by-step setup for a shared server
 
 ## Reference databases
 
-The databases are **not distributed with this repository**. Download them, place them under
-one folder of the host and set `HOST_DB_ROOT` to it in `.env`. `docker-compose.yml` mounts
+The databases are **not distributed with this repository**. One command downloads, checks and
+installs them, and runs find them without editing `.env`:
+
+```bash
+mkdir -p data/dbs/refs                                   # once, or $HOST_DB_ROOT/refs
+docker compose exec parafish parafish db fetch           # SILVA, PR2 and the NCBI taxonomy
+docker compose exec parafish parafish db fetch ncbi-ssu midori2   # others, by name
+```
+
+| Name | What | For | Licence |
+|---|---|---|---|
+| `silva` | SILVA 138.2 SSU NR99 and its rank file | 18S | CC BY 4.0 |
+| `pr2` | PR2 5.1.1 | 18S | MIT |
+| `taxdump` | NCBI Taxonomy, the latest | names of all sources | public domain |
+| `ncbi-ssu` | NCBI's curated SSU eukaryote set, as a package | 18S | public domain |
+| `midori2` | MIDORI2 GB273, COI sequences of GenBank, as a package | COI | CC BY 4.0 |
+
+`ncbi-ssu` and `midori2` are optional: they appear in Setup as sources of their own and take part
+only in the runs that choose them. Without Docker the command is `parafish db fetch`.
+
+- Every file is checked against the checksum in PARAFISH or the one its publisher gives, and
+  nothing is installed half-way. A download that stops goes on from there, also when the command
+  is run again.
+- `parafish db list` and the **References** page show versions, dates and licences;
+  `parafish db verify` checks that the files did not change since.
+- **A computer without internet:** `parafish db fetch --from FOLDER` takes the files, already
+  downloaded, from a folder or a pen drive, and checks them the same way.
+- They go to `PARAFISH_REFS_DIR` (`/data/refs` in the image, `~/.local/share/parafish/refs` outside
+  it), in one folder per version. A path written in `.env` always wins.
+
+**Files placed by hand** still work: put them under one folder of the host, set `HOST_DB_ROOT` to it
+and write the paths in `.env`. `docker-compose.yml` mounts
 `${HOST_DB_ROOT:-./data/dbs}/silva`, `/pr2`, `/bold_db` and `/blast_db` read-only and
-`/taxdump` and `/packages` writable (their indexes are built beside them) inside the
+`/taxdump`, `/packages` and `/refs` writable (their indexes are built beside them) inside the
 container; `HOST_RUNS_DIR` is the host folder of the runs. A step-by-step installation on a
 shared laboratory server, with a first analysis, is in `docs/install_lab_server.md`.
 
@@ -229,6 +259,7 @@ Copy `.env.example` to `.env` and edit it. Every variable is read by `core/confi
 
 | Variable | Meaning |
 |---|---|
+| `PARAFISH_REFS_DIR` | Where `parafish db fetch` installs. The paths below are only for files placed by hand |
 | `DB_SILVA_PATH` | SILVA FASTA (`.fasta` or `.fasta.gz`) |
 | `DB_SILVA_RANKS_PATH` | Optional SILVA rank file (`tax_slv_ssu_<release>.txt[.gz]`) |
 | `DB_TAXDUMP_PATH` | Optional NCBI taxdump (folder with `names.dmp`/`nodes.dmp`, from https://ftp.ncbi.nlm.nih.gov/pub/taxonomy/taxdump.tar.gz). Every source's names are translated to NCBI Taxonomy (`spine_map.csv`, `spine_*` columns of `source_assignments.csv`) and conflicts are judged on that common lineage. Converted once to an SQLite file beside it (about 0.5 GB, 30 s) |
@@ -367,6 +398,7 @@ the outputs are the same and the interface shows the runs it makes. In Docker it
 | `parafish run my_run.toml` | Starts the run described in the file and shows its log |
 | `parafish check my_run.toml` | Also checks that run: files, primers in the reads, disk |
 | `parafish export <run folder>` | Writes the run file of a run that exists |
+| `parafish db fetch`, `list`, `verify`, `build` | Installs and checks the references (see *Reference databases*) |
 | `parafish serve`, `parafish worker` | The interface (only for this machine, unless `--host` or `PARAFISH_HOST` says otherwise) and the queue's worker |
 
 **The run file.** Only the reads are needed; what is not said is what Setup has when nobody touches it:

@@ -137,7 +137,7 @@ jobs:
           set -o pipefail
           docker tag parafish:ci parafish:latest
           cp .env.example .env
-          mkdir -p data/runs data/config data/reads data/dbs/silva data/dbs/pr2 data/dbs/bold_db data/dbs/blast_db data/dbs/taxdump data/dbs/packages
+          mkdir -p data/runs data/config data/reads data/dbs/silva data/dbs/pr2 data/dbs/bold_db data/dbs/blast_db data/dbs/taxdump data/dbs/packages data/dbs/refs
           chmod -R 777 data
           docker compose up -d --no-build 2>&1 | tee ci_logs/06_compose.log
           for i in $(seq 1 36); do curl -sf -o /dev/null http://localhost:8050/ && break; sleep 5; done
