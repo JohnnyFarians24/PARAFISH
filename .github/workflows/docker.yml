@@ -23,6 +23,10 @@ on:
       - ".dockerignore"
       - ".github/workflows/docker.yml"
       - "docker-compose.yml"
+      - "docker-compose.https.yml"
+      - "docker/Caddyfile"
+      - "scripts/proxy_user.sh"
+      - "gunicorn.conf.py"
       - "core/worker.py"
       - "core/run_queue.py"
       - "core/run_job.py"
@@ -135,6 +139,36 @@ jobs:
           docker compose exec -T worker python scripts/queue_smoke.py wait /data/runs/ci/queued_run 2>&1 | tee -a ci_logs/06_compose.log
           docker compose logs worker > ci_logs/06_worker.log 2>&1 || true
           grep -q "PARAFISH worker" ci_logs/06_worker.log
+          # Without the proxy the interface answers this machine only (plan 4.3).
+          if curl -s -m 5 -o /dev/null "http://$(hostname -I | cut -d' ' -f1):8050/"; then echo "port 8050 is open to the network"; exit 1; fi
+          docker compose down
+
+      # Plan 4.3: the same services behind the HTTPS proxy, as docs/admin/https_and_backups.md says.
+      - name: HTTPS proxy with a login
+        run: |
+          set -o pipefail
+          printf '%s\n' COMPOSE_FILE=docker-compose.yml:docker-compose.https.yml PARAFISH_SITE=localhost \
+            PARAFISH_HTTPS_PORT=8443 PARAFISH_HTTP_PORT=8080 "PARAFISH_UID=$(id -u)" "PARAFISH_GID=$(id -g)" >> .env
+          password="$(openssl rand -hex 12)"
+          printf '%s\n' "$password" | scripts/proxy_user.sh add tester
+          docker compose up -d --no-build 2>&1 | tee ci_logs/08_https.log
+          site=https://localhost:8443
+          code() { curl -sk -m 20 -o /dev/null -w '%{http_code}' "$@" || true; }
+          for i in $(seq 1 36); do [ "$(code -u "tester:$password" $site/health)" = 200 ] && break; sleep 5; done
+          check() { echo "$1: $2 (expected $3)" | tee -a ci_logs/08_https.log; [ "$2" = "$3" ]; }
+          docker compose logs proxy > ci_logs/08_proxy.log 2>&1 || true
+          check "no login" "$(code $site/)" 401
+          check "wrong password" "$(code -u tester:wrong $site/)" 401
+          check "right password" "$(code -u "tester:$password" $site/)" 200
+          check "from another site" "$(code -u "tester:$password" -X POST -H 'Sec-Fetch-Site: cross-site' $site/upload/chunk)" 403
+          check "http" "$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' http://localhost:8080/samples)" "308 https://localhost:8443/samples"
+          # Signed by the certificate the guide tells people to install.
+          check "certificate" "$(curl -s -m 20 --cacert data/proxy/data/caddy/pki/authorities/local/root.crt -o /dev/null -w '%{http_code}' $site/)" 401
+          docker compose logs parafish 2>&1 | grep -q ' tester \['
+          scripts/proxy_user.sh remove tester
+          sleep 5
+          check "removed" "$(code -u "tester:$password" $site/)" 401
+          echo "::notice title=Proxy image::$(docker image inspect caddy:2.11.9-alpine --format '{{index .RepoDigests 0}}')"
           docker compose down
 
       # Plan 4.4: known vulnerabilities in the image that have a fix. A critical one fails the

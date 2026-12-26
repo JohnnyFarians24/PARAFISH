@@ -1,0 +1,51 @@
+# Plan 4.3: HTTPS and a login in front of PARAFISH (docker-compose.https.yml).
+# The settings come from .env; docs/admin/https_and_backups.md explains them.
+{
+	admin off
+	# The same numbers inside and outside the container (docker-compose.https.yml).
+	http_port {$PARAFISH_HTTP_PORT:80}
+	https_port {$PARAFISH_HTTPS_PORT:443}
+	# A browser that opens the server by its IP address sends no name.
+	default_sni {$PARAFISH_SITE}
+}
+
+# Written out because Caddy's own redirect leaves out a port other than 443.
+http://{$PARAFISH_SITE} {
+	redir https://{$PARAFISH_SITE}:{$PARAFISH_HTTPS_PORT:443}{uri} 308
+}
+
+https://{$PARAFISH_SITE} {
+	# "internal": a certificate Caddy makes itself. Two file names: a certificate of the
+	# university. An e-mail address: Let's Encrypt, for a name that is public.
+	tls {$PARAFISH_TLS:internal}
+
+	# The login travels with every request, also with one another site makes the browser
+	# send. Nothing that changes something is accepted from another site.
+	@from_another_site {
+		not method GET HEAD OPTIONS
+		header Sec-Fetch-Site cross-site
+	}
+	respond @from_another_site "Refused: the request came from another site." 403
+
+	# One "name hash" per line, written by scripts/proxy_user.sh.
+	basic_auth {
+		import /etc/parafish/users
+	}
+
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options SAMEORIGIN
+		Referrer-Policy same-origin
+		-Server
+	}
+
+	reverse_proxy {$PARAFISH_UPSTREAM:parafish:8050} {
+		# The application is told who it is, and never sees the password.
+		header_up X-Parafish-User {http.auth.user.id}
+		header_up -Authorization
+	}
+
+	log {
+		output stdout
+	}
+}
