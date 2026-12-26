@@ -160,7 +160,9 @@ class ReproduceTests(unittest.TestCase):
         stages = {"qc": False, "preprocess": True, "analysis": True, "databases": False, "phylo": False}
         reads = {name: (READS / f"SYN18S_{name}_R1.fastq.gz", READS / f"SYN18S_{name}_R2.fastq.gz") for name in ("BLANK", "SPIKED")}
         for code, params in cases.items():
-            with self.subTest(code=code), tempfile.TemporaryDirectory() as folder, patch.dict(os.environ, {"RUNS_DIR": folder}):
+            # The reads under the user's own folder, as on most computers: the package writes "~".
+            environment = {"HOME": str(READS.parents[3])}
+            with self.subTest(code=code), tempfile.TemporaryDirectory() as folder, patch.dict(os.environ, {**environment, "RUNS_DIR": folder}):
                 first = Path(folder) / "project" / "20260101T000000Z"
                 samples = [_sample(name.lower(), *paths) for name, paths in reads.items()]
                 before = self._run(first, _request(first, samples, marker="18S", analysis_method="vsearch", enabled_stages=stages, **params))
@@ -169,6 +171,7 @@ class ReproduceTests(unittest.TestCase):
                 parts = _open(build_support_package(first))
                 # 1. The record in it says the same as the run did.
                 self.assertEqual([item.code for item in run_failures(json.loads(parts["run_state.json"]))], [item.code for item in before])
+                self.assertNotIn(environment["HOME"], parts["run_request.json"])
                 # 2. Its request, in a new folder, fails in the same way.
                 again = Path(folder) / "project" / "20260102T000000Z"
                 after = self._run(again, json.loads(parts["run_request.json"]))
