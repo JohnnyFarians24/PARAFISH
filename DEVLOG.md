@@ -1,5 +1,35 @@
 # DEVLOG
 
+## 2026-12-26 — Plan 4.4: the image without critical vulnerabilities
+
+The first Trivy report of the image (HIGH and CRITICAL, only those with a fix), and the same
+scan after this change, both from docker-validation:
+
+| Where | Before | After | What was done |
+|---|---|---|---|
+| MAFFT's `dash_client` | 31 (1 critical) | 0 | left out of the image |
+| Debian packages | 20 | 0 | `apt-get upgrade` when the image is built |
+| urllib3 1.26.20 | 6 | 6 | accepted: BOLDigger3 cannot use 2.x (`.github/pip-audit-ignore.txt`) |
+| setuptools 70.3.0 | 1 | 1 | false alarm, see below |
+| Total | 58 | 7 | |
+
+- `dash_client` is only run by `mafft --dash`, which asks a remote server for structural
+  alignments. PARAFISH never uses that option, and a test fails if that changes.
+- The base image is pinned by digest, so its Debian packages were those of the day it was
+  published. With the upgrade they depend on the day of the build. The analysis tools do not:
+  they come from `conda-lock.yml` and `requirements.lock`, and `docker/env-manifest.txt` did not
+  change. An image already built gets no fixes: the server guide says to rebuild every few months.
+- The setuptools installed is 84.2.1. The 70.3.0 is the copy of `pkg_resources` inside pip, listed
+  in pip's own inventory; the flaw is in `PackageIndex`, which that copy does not have.
+
+**The check.** docker-validation now fails on a critical vulnerability with a fix
+(`scripts/image_vulnerabilities.py`), when the image changes and every week. High ones are
+reported. The job summary has one line per place instead of Trivy's list of every package, and
+the totals are shown on the run's page. If the scan cannot run, that is a warning.
+
+**Checks.** 993 tests pass, 2 skipped (988 before). The image was built on GitHub, and its test
+suite, web page, queue and worker passed there.
+
 ## 2026-12-26 — Plan 4.4: names, paths, archives and downloads checked; dependencies audited
 
 **What was open.** Each of these was reproduced on `main` (c63a993) before changing anything:
