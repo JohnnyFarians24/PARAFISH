@@ -33,10 +33,18 @@ class MatchingTests(unittest.TestCase):
     def test_iupac_mismatches_and_offset(self):
         self.assertTrue(carries_primer("ACGTACGT" + "CCAGCAGCCGCGGTAATTCC" + "A" * 50, TAREUK[0]))  # 8 bp tag in front
         self.assertTrue(carries_primer("CCAGCAGCCGCGGTAATTGC" + "A" * 50, TAREUK[0]))  # one mismatch in 20
-        self.assertFalse(carries_primer("CCTGCAGCCGCGGAAATTGC" + "A" * 50, TAREUK[0]))  # three
+        self.assertFalse(carries_primer("CCTGCTGCCGCGGAAATTGC" + "A" * 50, TAREUK[0]))  # two in its beginning
         self.assertFalse(carries_primer("A" * 30 + "CCAGCAGCCGCGGTAATTCC" + "A" * 50, TAREUK[0]))  # too far in
         self.assertTrue(carries_primer("CCCGACATAGCATTCCC" + "A" * 50, FISHATL[0]))  # read starts inside the primer
         self.assertFalse(carries_primer("CATTCCC" + "A" * 50, FISHATL[0]))  # too little of it
+
+
+    def test_the_beginning_is_enough(self):
+        """Plan 2.7: reads of the Guadiana with the 16S and 12S primers whose last bases another organism's DNA changed."""
+        fish16s, mifish_r = "GACCCTATGGAGCTTTAGAC", "CATAGTGGGGTATCTAATCCYAGTTTG"
+        self.assertTrue(carries_primer("GACCCTATGGAGCTTTACTGTAACTTGAAAAAG", fish16s))
+        self.assertTrue(carries_primer("CATAGTGGGGTATCTAATCCCATTCGCTACCCACG", mifish_r))
+        self.assertFalse(carries_primer("GACCCTAACGAGAATTAGACAAAA", fish16s))
 
 
 class RealReadsTests(unittest.TestCase):

@@ -154,6 +154,8 @@ def _preprocess_card():
                             dcc.Input(id="setup-pear-min-overlap", type="number", value=10, min=1, max=100, className="dash-input"),
                             _param_label("Min length", "Minimum length of the merged read. Default: 200."),
                             dcc.Input(id="setup-pear-min-length", type="number", value=200, min=20, max=1000, className="dash-input"),
+                            _param_label("Max length", "Maximum length of the merged read. Default: 500. A primer pair of 12S or 16S changes both limits to those of its fragment."),
+                            dcc.Input(id="setup-pear-max-length", type="number", value=500, min=50, max=2000, className="dash-input"),
                             _param_label("Max differences", "(VSEARCH) Most mismatches allowed in the overlap. Default: 10."),
                             dcc.Input(id="setup-merge-max-diffs", type="number", value=10, min=0, max=100, className="dash-input"),
                             _param_label("P-value", "(PEAR) Statistical threshold for assembly acceptance. Lower = stricter. Default: 0.01."),
@@ -215,7 +217,7 @@ def _analysis_card():
                                 [
                                     _param_label("Max expected errors", "(VSEARCH) Maximum number of expected errors per read. Higher = more permissive. Default: 1.0."),
                                     dcc.Input(id="setup-vsearch-maxee", type="number", value=1.0, min=0.1, max=5.0, step=0.1, className="dash-input"),
-                                    _param_label("Min length (bp)", "(VSEARCH) Minimum amplicon length to retain after quality filtering. Default: 200."),
+                                    _param_label("Min length (bp)", "(VSEARCH) Minimum amplicon length to retain after quality filtering. Default: 200; a primer pair of 12S or 16S changes it to that of its fragment."),
                                     dcc.Input(id="setup-vsearch-minlen", type="number", value=200, min=50, max=600, step=10, className="dash-input"),
                                     # The cutoff that takes effect is the slider of the Databases card
                                     # (setup-sintax-cutoff); this copy was never read, so it is hidden.
@@ -257,6 +259,10 @@ def _analysis_card():
                                     {"label": "COI — Leray (mlCOIintF / jgHCO2198)", "value": "COI_Leray"},
                                     {"label": "COI — mlCOIintF / LoboR1 (lab)", "value": "COI_Leray_LoboR1"},
                                     {"label": "COI — FishATL_Cocktail2 (fish, degenerate pair)", "value": "COI_FishATL_Cocktail2"},
+                                    {"label": "12S — MiFish-U/E (fish, 170 bases)", "value": "12S_MiFish_UE"},
+                                    {"label": "12S V5 — Riaz (vertebrates, 106 bases)", "value": "12S_Riaz_V5"},
+                                    {"label": "16S — Berry, Fish16SF/D + 16s2R (fish, 200 bases)", "value": "16S_Berry_Fish"},
+                                    {"label": "16S — 16Sar / 16Sbr (575 bases: too long to merge, use only R1)", "value": "16S_ArBr"},
                                 ],
                                 # "auto", not "": the old default was the same value as
                                 # "do not strip primers", so an untouched control meant
@@ -265,6 +271,7 @@ def _analysis_card():
                                 clearable=False,
                                 className="dash-dropdown",
                             ),
+                            html.Div(id="setup-primer-lengths-note", className="mini-note"),
                             _advanced(
                                 [
                                     _param_label("Forward primer", "Overrides the preset. The first N bases are stripped from each merged read."),
@@ -313,7 +320,8 @@ def _analysis_card():
                                     _param_label(
                                         "TruncLen Forward",
                                         "(DADA2) Truncate forward reads to this length. 0 (both reads): chosen from the read qualities "
-                                        "so that the pairs still overlap by 20 bases (quality_profile.csv, trunc_lengths.json). Disabled for ITS.",
+                                        "so that the pairs still overlap by 20 bases (quality_profile.csv, trunc_lengths.json), or so that 95% of the reads that can "
+                                        "pass the filter still do when there is only one side. Disabled for ITS.",
                                     ),
                                     dcc.Input(id="setup-dada2-truncF", type="number", value=0, min=0, max=300, className="dash-input"),
                                     _param_label("TruncLen Reverse", "(DADA2) Truncate reverse reads to this length. 0 (both reads): chosen from the read qualities."),
@@ -364,11 +372,11 @@ def _databases_card():
                         style={"marginBottom": "10px"},
                     ),
                     html.Label("Reference databases", className="form-label"),
-                    html.Div(id="setup-db-recommendation", className="badge badge-blue", style={"marginBottom": "8px"}),
+                    html.Div(id="setup-db-recommendation", className="badge badge-blue", style={"marginBottom": "8px", "whiteSpace": "normal"}),
                     dcc.Checklist(
                         id="setup-db-sources",
                         options=[
-                            {"label": " SILVA — rRNA (18S/16S)", "value": "silva"},
+                            {"label": " SILVA — rRNA (18S)", "value": "silva"},
                             {"label": " PR2 — protists & eukaryotes", "value": "pr2"},
                             {"label": " BOLD — animals (COI barcodes)", "value": "bold"},
                             {"label": " NCBI — GenBank nucleotide", "value": "ncbi"},

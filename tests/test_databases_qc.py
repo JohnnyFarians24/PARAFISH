@@ -513,7 +513,9 @@ class MarkerApplicabilityTests(unittest.TestCase):
         from databases.taxonomy_runner import _marker_incompatible
 
         self.assertFalse(_marker_incompatible("SILVA", "18S"))
-        self.assertFalse(_marker_incompatible("SILVA", "16S"))
+        # Plan 2.7: 16S is the mitochondrial gene of fish; the SILVA used here has the small subunit.
+        self.assertTrue(_marker_incompatible("SILVA", "16S"))
+        self.assertTrue(_marker_incompatible("PR2", "12S"))
         self.assertFalse(_marker_incompatible("PR2", "18S"))
         self.assertFalse(_marker_incompatible("BOLD", "COI"))
 

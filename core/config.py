@@ -44,7 +44,7 @@ PIPELINE_STAGES = (
 )
 
 SUPPORTED_MODES = ("SE", "PE")
-SUPPORTED_MARKERS = ("COI", "18S", "ITS", "28S")
+SUPPORTED_MARKERS = ("COI", "18S", "ITS", "28S", "12S", "16S")
 
 # Minimum allowed stage transitions for contiguous workflows.
 ALLOWED_TRANSITIONS = {

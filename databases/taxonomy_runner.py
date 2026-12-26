@@ -425,7 +425,7 @@ def _build_consensus_row(
 		"SINTAX_species": "",
 		"SINTAX_bootstrap": "",
 		"Source_of_consensus": method_name,
-		"Warnings": _consensus_warning(result),
+		"Warnings": "; ".join(filter(None, (_consensus_warning(result), *(_tie_warning(record) for record in records)))),
 	}
 	for record in records:
 		if record.get("source") == "BOLD":
@@ -462,6 +462,11 @@ def _build_consensus_row(
 		else:
 			row["Reliability"] = "unknown"
 	return row
+
+
+def _tie_warning(record: dict) -> str:
+	"""Plan 2.7: the names a reference has for the same sequence (reference_package.shared_name)."""
+	return f"{record.get('source')} has the same match for {record['tied']}" if record.get("tied") else ""
 
 
 def _consensus_warning(result) -> str:
@@ -818,10 +823,11 @@ def _source_assignment_counts(records_by_asv) -> Dict[str, int]:
 # amplicon any more than BOLD can carry 18S, but only BOLD's direction was ever
 # encoded, so a COI run put SILVA and PR2 through the amplicon cut and the SINTAX
 # load and then reported the nothing they found as an ordinary ``no_hits``. PR2 is
-# the eukaryotic SSU, so 16S runs are outside it too.
+# the eukaryotic SSU, so 16S runs are outside it too. SILVA's 16S is the bacterial and archaeal
+# one; a 16S run here is the mitochondrial gene of fish (plan 2.7), which it does not have.
 SOURCE_SUPPORTED_MARKERS = {
 	"BOLD": {"COI"},
-	"SILVA": {"16S", "18S"},
+	"SILVA": {"18S"},
 	"PR2": {"18S"},
 }
 

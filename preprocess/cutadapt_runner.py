@@ -121,6 +121,22 @@ def auto_without_pair(config: RunConfig) -> str:
     return markers.pop() if len(markers) == 1 else ""
 
 
+# Plan 2.7: a fragment shorter than the reads (MiFish: 170 bases, reads of 250) is read to its
+# end and beyond, into the other primer and the sequencing adapter. The other primer is looked
+# for after the first one, and everything from it on is removed. It is optional: a longer
+# fragment does not have it. Fifteen bases of it at least: with ten, 14 of 3,881 COI reads matched it by chance.
+_FAR_PRIMER = ";min_overlap=15;optional"
+
+
+def _with_far_primer(near: str, far: str) -> str:
+    """cutadapt's linked adapter: ``near`` at the start and, if there, ``far`` read backwards."""
+    if not far:
+        return near
+    from databases.reference_filter import reverse_complement
+
+    return f"{near}...{reverse_complement(far)}{_FAR_PRIMER}"
+
+
 def cutadapt_available() -> bool:
     return bool(CUTADAPT_PATH and (shutil.which(CUTADAPT_PATH) or Path(CUTADAPT_PATH).is_file()))
 
@@ -137,6 +153,12 @@ def _counts_from_json(report_path: Path) -> Dict[str, float]:
         value = read_counts.get(json_key)
         if isinstance(value, (int, float)):
             result[out_key] = float(value)
+    # Plan 2.7: how many forward reads reach the other primer, so hold the whole fragment.
+    from analysis.single_end import far_primer_reads
+
+    whole = far_primer_reads(data)
+    if whole:
+        result["reads_with_both_primers"] = whole
     return result
 
 
@@ -194,9 +216,9 @@ def run_cutadapt(sample: Sample, config: RunConfig) -> StepOutput:
         r1_out = output_dir / f"{sample.internal_id}_R1_primer.fastq.gz"
         r2_out = output_dir / f"{sample.internal_id}_R2_primer.fastq.gz"
         if forward:
-            command += ["-g", forward]
+            command += ["-g", _with_far_primer(forward, reverse)]
         if reverse:
-            command += ["-G", reverse]
+            command += ["-G", _with_far_primer(reverse, forward)]
         if DISCARD_UNTRIMMED:
             # Paired-end only — cutadapt rejects --pair-filter outright in single-end
             # mode, which made the whole step fall back to untrimmed passthrough.
@@ -208,7 +230,7 @@ def run_cutadapt(sample: Sample, config: RunConfig) -> StepOutput:
     else:
         r1_out = output_dir / f"{sample.internal_id}_primer.fastq.gz"
         if forward:
-            command += ["-g", forward]
+            command += ["-g", _with_far_primer(forward, reverse)]
         command += ["-o", str(r1_out), str(sample.paths.r1)]
         files = {"r1_primer": r1_out, "r2_primer": None, "log": log_path, "report": report_path}
 

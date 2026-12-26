@@ -56,6 +56,8 @@ _OPTIONAL = {
     "vsearch": {
         "custom_db_path": "", "custom_db_kind": "", "ncbi_task": "", "ncbi_word_size": 0, "primer_check_min_pct": 50.0, "disk_check": True,
         "primer_strip_left": 0, "primer_strip_right": 0,
+        # Plan 2.7, single-end: one length for every read, chosen from the qualities when 0.
+        "fastq_trunclen": 0, "fastq_trunc_auto": True,
     },
     "dada2": {"err_nbases": 0, "join_unmerged": True},
 }
@@ -139,9 +141,14 @@ def _settings(data: dict, base: Path, stages) -> Dict[str, dict]:
         groups[GROUPS[section]] = settings
     preset = groups["vsearch_params"].get("primer_preset")
     if preset not in ("", "auto"):
-        from analysis.vsearch_runner import PRIMER_PRESETS
+        from analysis.vsearch_runner import PRIMER_PRESETS, preset_lengths
 
         _known(preset, tuple(PRIMER_PRESETS), "[vsearch] primer_preset")
+        # Plan 2.7: a pair brings the lengths of its fragment, as Setup does when it is chosen.
+        shortest, longest = preset_lengths(preset)
+        for section, name, value in (("merging", "min_length", shortest), ("merging", "max_length", longest), ("vsearch", "fastq_minlen", shortest)):
+            if name not in _table(data, section):
+                groups[GROUPS[section]][name] = value
     return groups
 
 

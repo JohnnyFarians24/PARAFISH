@@ -148,8 +148,8 @@ class TestWhatChangesAKey:
 def test_no_stage_reads_a_setting_said_to_belong_to_a_later_one():
     """The list that lets a stage be taken although a setting changed. Comments do not count."""
     folders = {PREPROCESS: "preprocess", ANALYSIS: "analysis", DATABASES: "databases", PHYLO: "phylo"}
-    # The check that stops a run whose reads lack the primers: it decides whether it starts.
-    allowed = {("preprocess/primer_check.py", "primer_check_min_pct")}
+    # The checks that stop a run whose reads lack the primers or have the wrong length: they decide whether it starts.
+    allowed = {("preprocess/primer_check.py", "primer_check_min_pct"), ("preprocess/primer_check.py", "fastq_minlen")}
     for stage, folder in folders.items():
         for path in (ROOT / folder).rglob("*.py"):
             code = path.read_text(encoding="utf-8")

@@ -35,6 +35,7 @@ _FIELDS = {
     "setup-merge-max-diffs": ("pear", "max_diffs", None),
     "setup-pear-min-overlap": ("pear", "min_overlap", None),
     "setup-pear-min-length": ("pear", "min_length", None),
+    "setup-pear-max-length": ("pear", "max_length", None),
     "setup-pear-pvalue": ("pear", "p_value", None),
     "setup-vsearch-id": ("vsearch", "id", None),
     "setup-vsearch-maxee": ("vsearch", "fastq_maxee", None),

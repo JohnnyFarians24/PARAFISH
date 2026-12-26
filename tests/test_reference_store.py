@@ -77,7 +77,8 @@ def site(monkeypatch, tmp_path):
     header = b">KX1.1.1.700;tax=k:Eukaryota_2759,p:Chordata_7711,c:Actinopteri_186623,o:Gadiformes_8043,f:Gadidae_8045,g:Gadus_8048,s:Gadus_morhua_8049\n" + b"ACGTTGCA" * 40 + b"\n"
     midori = io.BytesIO()
     with zipfile.ZipFile(midori, "w") as archive:
-        archive.writestr("SINTAX/uniq/MIDORI2_UNIQ_NUC_GB273_CO1_SINTAX.fasta.gz", gzip.compress(header))
+        for gene in ("CO1", "srRNA", "lrRNA"):
+            archive.writestr(f"SINTAX/uniq/MIDORI2_UNIQ_NUC_GB273_{gene}_SINTAX.fasta.gz", gzip.compress(header.replace(b"KX1", gene.encode())))
         archive.writestr("SINTAX/uniq/MIDORI2_UNIQ_NUC_GB273_Cytb_SINTAX.fasta.gz", gzip.compress(b">other\nA\n"))
     files["MIDORI2_GB273_SINTAX.zip"] = midori.getvalue()
 
@@ -137,20 +138,40 @@ class TestInstalling:
         assert paths.silva_ranks is None  # the installed ranks are of another release, perhaps
         assert paths.pr2.is_relative_to(site.refs)
 
-    def test_midori2_is_an_optional_coi_package(self, site):
+    def test_midori2_is_three_optional_packages(self, site):
         from core.config import get_db_paths
         from databases.reference_package import load_package
 
         assert "midori2" not in store.DEFAULT_SET
         store.fetch("midori2", say=lambda _line: None)
-        [folder] = get_db_paths().packages
-        package = load_package(folder)
-        assert (package.name, package.version, package.markers) == ("MIDORI2", "GB273", ["COI"]) and "CC BY 4.0" in package.licence
-        assert not package.applies_to("18S")
-        rows = gzip.decompress(package.taxonomy.read_bytes()).decode().splitlines()
-        assert rows[1:] == ["KX1.1.1.700\tEukaryota\tChordata\tActinopteri\tGadiformes\tGadidae\tGadus\tGadus morhua\t8049"]
+        packages = [load_package(folder) for folder in get_db_paths().packages]
+        assert [(package.name, package.markers) for package in packages] == [("MIDORI2-12S", ["12S"]), ("MIDORI2-16S", ["16S"]), ("MIDORI2-COI", ["COI"])]
+        assert all(package.version == "GB273" and "CC BY 4.0" in package.licence and not package.applies_to("18S") for package in packages)
+        assert [gzip.decompress(package.taxonomy.read_bytes()).decode().splitlines()[1].split(".")[0] for package in packages] == ["srRNA", "lrRNA", "CO1"]
+        folder = packages[2].root
+        rows = gzip.decompress(packages[2].taxonomy.read_bytes()).decode().splitlines()
+        assert rows[1:] == ["CO1.1.1.700\tEukaryota\tChordata\tActinopteri\tGadiformes\tGadidae\tGadus\tGadus morhua\t8049"]
         assert sorted(path.name for path in folder.iterdir()) == ["manifest.json", "sequences.fasta.gz", "taxonomy.tsv.gz"]
         assert store.verify("midori2") == []
+        (folder / "taxonomy.tsv.gz").write_bytes(b"x")
+        assert store.verify("midori2") == ["COI/taxonomy.tsv.gz: changed since it was installed"]
+
+    def test_a_midori2_with_only_its_coi_is_completed(self, site):
+        """What plan 3.4 installed: the package at the top of the folder. It works until it is replaced."""
+        from databases.reference_package import discover_packages
+
+        store.fetch("midori2", say=lambda _line: None)
+        folder = store.installed("midori2")
+        for path in (folder / "COI").iterdir():
+            path.replace(folder / path.name)
+        for name in ("COI", "12S", "16S"):
+            shutil.rmtree(folder / name)
+        assert store.installed_packages() == (folder,) and list(discover_packages(store.installed_packages())) == ["MIDORI2-COI"]
+        store.fetch("midori2", say=lambda _line: None)
+        assert len(store.installed_packages()) == 3 and not (folder / "sequences.fasta.gz").exists()
+        said = []
+        store.fetch("midori2", say=said.append)
+        assert said == ["MIDORI2 COI, 12S and 16S GB273: already installed"]
 
     def test_installing_again_does_nothing_unless_asked(self, site):
         store.fetch("pr2", say=lambda _line: None)

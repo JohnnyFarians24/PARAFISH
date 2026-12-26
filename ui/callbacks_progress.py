@@ -18,8 +18,9 @@ from dash.exceptions import PreventUpdate
 
 from app import _pipeline_threads, _progress_lock
 from analysis.analysis_metrics import build_metrics_from_outputs, feature_sets_from_outputs
-from analysis.dada2_runner import run_dada2
+from analysis.dada2_runner import dada2_source, run_dada2
 from analysis.feature_set_comparison import build_feature_set_comparison
+from analysis.single_end import EndChoice, choose_end, holds_whole_fragment
 from analysis.vsearch_runner import run_vsearch_filter_sample, run_vsearch_pool_and_cluster
 from core import stage_reuse
 from core.config import MIN_UNIQUE_SIZE, NCBI_USE_LOCAL_DB, get_db_paths
@@ -202,6 +203,28 @@ def _recorded_tool_versions(run_config):
     except Exception:
         pass
     return versions
+
+
+def _share_kept(metrics: dict) -> str:
+    read, kept = metrics.get("input_reads"), metrics.get("output_reads")
+    return f"; {kept / read:.0%} of the reads have them whole and were kept" if read and kept is not None else ""
+
+
+def _single_end_choice(records: list, run_config):
+    """How the reads of a run with one side only end (analysis/single_end.py); ``None`` for a run with pairs."""
+    if not records or any(str(record.get("mode") or "SE").upper() == "PE" for record in records):
+        return None
+    params = run_config.vsearch_params
+    if fixed := int(params.get("fastq_trunclen") or 0):
+        return EndChoice(fixed, "common", f"Single-end: every read is cut to {fixed} bases, as asked (fastq_trunclen).")
+    if not params.get("fastq_trunc_auto", True):
+        return None
+    return choose_end(
+        [dada2_source(Path(record["r1_path"]), "primer_trimmed") for record in records if record.get("r1_path")],
+        [str(record.get(key) or "") for record in records for key in ("internal_id", "display_label")],
+        float(params.get("fastq_maxee", 1.0)), int(params.get("fastq_minlen", 200)),
+        variable_marker=any(str(record.get("marker") or "").upper() == "ITS" for record in records),
+    )
 
 
 def _unmerged_pair(merge_record: dict):
@@ -591,7 +614,7 @@ def _run_pipeline_thread(run_config, run_config_data, progress_path):
                         sample,
                         paths=SamplePaths(r1=Path(r1_primer), r2=Path(r2_primer) if r2_primer else None),
                     )
-                    entry = _log_entry(utc_now_iso(), "OK", f"cutadapt {sample.internal_id}: primers removed")
+                    entry = _log_entry(utc_now_iso(), "OK", f"cutadapt {sample.internal_id}: primers removed" + _share_kept(cut_res.metrics))
                     logs.append(entry)
                     append_log(progress_path, entry)
                 trim_res = run_trimmomatic(sample_for_trim, run_config)
@@ -724,6 +747,12 @@ def _run_pipeline_thread(run_config, run_config_data, progress_path):
             if run_vsearch_branch:
                 filtered_fastas: dict[str, Path] = {}
                 unmerged_pairs: dict[str, tuple] = {}
+                single_end = _single_end_choice(next_samples, run_config)
+                if single_end:
+                    single_end.write(run_config.output_dir / "analysis" / "pooled" / "single_end_length.json")
+                    entry = _log_entry(utc_now_iso(), "OK", f"VSEARCH filter: {single_end.note}")
+                    logs.append(entry)
+                    append_log(progress_path, entry)
                 for sample_record in next_samples:
                     sample_id = sample_record["internal_id"]
                     sample_mode = str(sample_record.get("mode") or "SE").upper()
@@ -757,11 +786,16 @@ def _run_pipeline_thread(run_config, run_config_data, progress_path):
                         append_log(progress_path, entry)
                         continue
 
+                    if single_end and single_end.reason != "own":
+                        # Filtered by expected errors at their final length, so not trimmed by quality first.
+                        assembled_path = dada2_source(assembled_path, "primer_trimmed")
                     filter_res = run_vsearch_filter_sample(
                         assembled_path,
                         run_config,
                         run_config.output_dir / "analysis" / sample_id,
                         sample_id,
+                        trunc_length=single_end.length if single_end else 0,
+                        single_end=bool(single_end),
                     )
                     analysis_outputs[sample_id] = {"vsearch_filter": serialize_step_output(filter_res)}
                     if filter_res.success:
@@ -773,6 +807,8 @@ def _run_pipeline_thread(run_config, run_config_data, progress_path):
                     logs.append(entry)
                     append_log(progress_path, entry)
 
+                if unmerged_pairs and holds_whole_fragment(record["r1_path"] for record in next_samples if record.get("r1_path")):
+                    unmerged_pairs = {}
                 if filtered_fastas:
                     pool_res = run_vsearch_pool_and_cluster(
                         filtered_fastas,

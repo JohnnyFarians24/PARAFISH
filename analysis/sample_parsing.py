@@ -25,6 +25,8 @@ def _infer_marker_from_name(name: str) -> Optional[str]:
     lowered = str(name or "").lower()
     if any(token in lowered for token in ("coi", "cox1", "mtcoi")):
         return "COI"
+    if any(token in lowered for token in ("12s", "mifish")):
+        return "12S"
     if any(token in lowered for token in ("16s", "16s_r", "16s_rna")):
         return "16S"
     if any(token in lowered for token in ("18s", "18s_r", "euk")):

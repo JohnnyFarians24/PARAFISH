@@ -24,6 +24,8 @@ def _marker_badge(marker: str, source: str = ""):
 		"18S": "badge-amber",
 		"ITS": "badge-blue",
 		"28S": "badge-purple",
+		"12S": "badge-teal",
+		"16S": "badge-green",
 	}
 	css_class = css_map.get(marker_upper, "badge-purple")
 	return html.Span(marker_upper, className=f"badge {css_class}", title=source or None)

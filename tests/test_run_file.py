@@ -177,13 +177,14 @@ class TestReads:
     def test_the_examples_are_valid(self, tmp_path, path):
         text = path.read_text(encoding="utf-8")
         folder = tmp_path / tomllib.loads(text)["reads"]["folder"]
+        marker = tomllib.loads(text)["reads"].get("marker") or "COI"
         folder.mkdir(parents=True)
         for mate in ("1", "2"):
-            (folder / f"SRR1_COI_R{mate}.fastq.gz").write_bytes(b"")
+            (folder / f"SRR1_{marker}_R{mate}.fastq.gz").write_bytes(b"")
         request = parse(text, tmp_path)
         assert len(request["samples_data"]["samples"]) == 1
         if "guadiana" in path.name:
-            assert request["samples_data"]["samples"][0]["internal_id"] == "SRR1" and _config(request)["marker"] == "COI"
+            assert request["samples_data"]["samples"][0]["internal_id"] == "SRR1" and _config(request)["marker"] == marker
 
 
 class TestCommand:
