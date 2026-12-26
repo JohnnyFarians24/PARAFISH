@@ -34,6 +34,7 @@ def create_app() -> Any:
 	from ui.callbacks_results import register_callbacks as register_results_callbacks
 	from ui.callbacks_results_summary import register_callbacks as register_results_summary_callbacks
 	from ui.callbacks_repeat import register_callbacks as register_repeat_callbacks
+	from ui.callbacks_references import register_callbacks as register_references_callbacks
 	from ui.callbacks_qc import register_callbacks as register_qc_callbacks
 
 	flask_module = import_module("flask")
@@ -158,6 +159,7 @@ def create_app() -> Any:
 	register_results_callbacks(app)
 	register_results_summary_callbacks(app)
 	register_repeat_callbacks(app)
+	register_references_callbacks(app)
 	register_qc_callbacks(app)
 	register_preprocess_callbacks(app)
 	register_analysis_callbacks(app)

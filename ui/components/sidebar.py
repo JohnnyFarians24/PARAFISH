@@ -55,6 +55,20 @@ def render_sidebar(active_path: str = "/project", step_states: list[str] | None 
 		[
 			html.Div("Workflow", className="sidebar-section"),
 			*items,
+			# Plan 3.4: not a step of a run, so outside the numbered steps and always open.
+			html.Div("This computer", className="sidebar-section"),
+			dcc.Link(
+				[
+					html.Span(className="step-dot"),
+					html.Span("▤", className="sidebar-icon"),
+					html.Div(
+						[html.Div("References", className="sidebar-label"), html.Div("Installed databases", className="sidebar-subtitle")],
+						className="sidebar-copy",
+					),
+				],
+				href="/references",
+				className=f"sidebar-item {'active' if active_path == '/references' else ''}",
+			),
 			html.Div(
 				[
 					html.Div("Parafish shell", className="project-name-sidebar"),

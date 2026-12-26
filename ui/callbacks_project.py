@@ -22,6 +22,7 @@ from ui.pages.page_phylo import layout as phylo_layout
 from ui.pages.page_preprocess import layout as preprocess_layout
 from ui.pages.page_project import layout as project_layout
 from ui.pages.page_qc import layout as qc_layout
+from ui.pages.page_references import layout as references_layout
 from ui.pages.page_results import layout as results_layout
 from ui.pages.page_samples import layout as samples_layout
 from ui.pages.page_setup import layout as setup_layout
@@ -40,6 +41,7 @@ ROUTES = {
 	"/phylo": phylo_layout,
 	"/progress": progress_layout,
 	"/results": results_layout,
+	"/references": references_layout,
 }
 
 
@@ -497,6 +499,7 @@ def register_callbacks(app: Any) -> None:
 		Output("page-phylo", "style"),
 		Output("page-progress", "style"),
 		Output("page-results", "style"),
+		Output("page-references", "style"),
 		Input("url", "pathname"),
 	)
 	def _route(pathname):
@@ -517,6 +520,7 @@ def register_callbacks(app: Any) -> None:
 			visible if pathname == "/phylo" else hidden,
 			visible if pathname == "/progress" else hidden,
 			visible if pathname == "/results" else hidden,
+			visible if pathname == "/references" else hidden,
 		)
 
 

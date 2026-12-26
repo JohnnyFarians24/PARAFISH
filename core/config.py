@@ -213,17 +213,26 @@ def _resolve_pr2_tax(pr2_fasta: Optional[Path]) -> Optional[Path]:
 
 def get_db_paths() -> DBPaths:
 	"""Resolve database paths from environment variables."""
-	pr2 = _path_or_none(os.getenv("DB_PR2_PATH", os.getenv("PR2_FASTA_PATH", DEFAULT_PR2_MOTHUR_FASTA_PATH)))
+	# Plan 3.4: what "parafish db fetch" installed, where .env says nothing.
+	from databases.reference_store import installed, installed_file, installed_packages
+
+	def path_of(*variables, otherwise=None) -> Optional[Path]:
+		written = next((value.strip() for name in variables if (value := os.getenv(name, "")).strip()), "")
+		return Path(written) if written else otherwise
+
+	pr2 = path_of("DB_PR2_PATH", "PR2_FASTA_PATH", otherwise=installed_file("pr2", "mothur.fasta.gz") or _path_or_none(DEFAULT_PR2_MOTHUR_FASTA_PATH))
+	written_packages = tuple(Path(part).expanduser() for part in re.split(r"[;:]", os.getenv("DB_PACKAGES_PATH", "")) if part.strip())
 	return DBPaths(
-		silva=_path_or_none(os.getenv("DB_SILVA_PATH", os.getenv("SILVA_FASTA_PATH", ""))),
+		silva=path_of("DB_SILVA_PATH", "SILVA_FASTA_PATH", otherwise=installed_file("silva", "tax_silva.fasta.gz")),
 		pr2=pr2,
-		pr2_dada2=_path_or_none(os.getenv("DB_PR2_DADA2_PATH", os.getenv("PR2_DADA2_FASTA_PATH", DEFAULT_PR2_DADA2_FASTA_PATH))),
+		pr2_dada2=path_of("DB_PR2_DADA2_PATH", "PR2_DADA2_FASTA_PATH", otherwise=installed_file("pr2", "dada2.fasta.gz") or _path_or_none(DEFAULT_PR2_DADA2_FASTA_PATH)),
 		bold_dir=_path_or_none(os.getenv("DB_BOLD_PATH", os.getenv("BOLD_DB_PATH", ""))),
 		blast=_path_or_none(os.getenv("DB_BLAST_PATH", os.getenv("NCBI_BLAST_DB", ""))),
 		pr2_tax=_resolve_pr2_tax(pr2),
-		silva_ranks=_path_or_none(os.getenv("DB_SILVA_RANKS_PATH", "")),
-		taxdump=_path_or_none(os.getenv("DB_TAXDUMP_PATH", "")),
-		packages=tuple(Path(part).expanduser() for part in re.split(r"[;:]", os.getenv("DB_PACKAGES_PATH", "")) if part.strip()),
+		# The ranks belong to one release: the installed file goes only with the installed SILVA.
+		silva_ranks=path_of("DB_SILVA_RANKS_PATH", otherwise=None if path_of("DB_SILVA_PATH", "SILVA_FASTA_PATH") else installed_file("silva", "tax_slv_ssu_138.2.txt.gz")),
+		taxdump=path_of("DB_TAXDUMP_PATH", otherwise=installed("taxdump")),
+		packages=written_packages + installed_packages(),
 	)
 
 

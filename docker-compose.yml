@@ -11,6 +11,8 @@ x-parafish-volumes: &parafish-volumes
   # beside them on first use and reused afterwards.
   - ${HOST_DB_ROOT:-./data/dbs}/taxdump:/data/taxdump:rw
   - ${HOST_DB_ROOT:-./data/dbs}/packages:/data/packages:rw
+  # Plan 3.4: what "parafish db fetch" installs (PARAFISH_REFS_DIR).
+  - ${HOST_DB_ROOT:-./data/dbs}/refs:/data/refs:rw
   # Runs, the run queue (queue.sqlite) and the projects (PARAFISH_PROJECTS_DIR): shared
   # by the interface and the worker.
   - ${HOST_RUNS_DIR:-./data/runs}:/data/runs:rw
@@ -24,6 +26,7 @@ x-parafish-environment: &parafish-environment
   PYTHONUNBUFFERED: "1"
   PARAFISH_RUN_MODE: queue
   PARAFISH_PROJECTS_DIR: /data/runs/_projects
+  PARAFISH_REFS_DIR: /data/refs
 
 services:
   parafish:
