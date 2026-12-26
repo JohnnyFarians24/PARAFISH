@@ -39,6 +39,10 @@ class Marker(Enum):
 	ITS = "ITS"
 	SSU_18S = "18S"
 	LSU_28S = "28S"
+	# Plan 2.7: the mitochondrial genes fish surveys use. "16S" here is the mitochondrial one
+	# (a large-subunit rRNA), not the bacterial 16S that SILVA's SSU release holds.
+	MT_12S = "12S"
+	MT_16S = "16S"
 	OTHER = "OTHER"
 
 

@@ -106,8 +106,8 @@ CATALOGUE: Dict[str, Reference] = {
             "public domain (NCBI); submitters may claim rights to individual sequences", "18S", 0.5, package=True,
         ),
         Reference(
-            "midori2", "MIDORI2 COI", "GB273", (Remote(f"{_MIDORI}/MIDORI2_GB273_SINTAX.zip?download=1", sums=f"{_MIDORI}/release_sha256.txt?download=1"),),
-            "CC BY 4.0; cite Leray et al. 2022 (doi:10.1002/edn3.303)", "COI, optional: only used when chosen in Setup", 1.5, package=True,
+            "midori2", "MIDORI2 COI, 12S and 16S", "GB273", (Remote(f"{_MIDORI}/MIDORI2_GB273_SINTAX.zip?download=1", sums=f"{_MIDORI}/release_sha256.txt?download=1"),),
+            "CC BY 4.0; cite Leray et al. 2022 (doi:10.1002/edn3.303)", "COI, 12S and 16S, optional: only used when chosen in Setup", 2.0, package=True,
         ),
     )
 }
@@ -151,8 +151,13 @@ def installed_file(name: str, ending: str) -> Optional[Path]:
     return next(iter(sorted(folder.glob(f"*{ending}"))), None) if folder else None
 
 
+def _packages_in(folder: Path) -> List[Path]:
+    """A reference is one package, or a folder with one per gene (MIDORI2, plan 2.7)."""
+    return sorted(path for path in folder.iterdir() if path.is_dir() and _manifest(path)) or [folder]
+
+
 def installed_packages() -> Tuple[Path, ...]:
-    return tuple(folder for name, item in CATALOGUE.items() if item.package and (folder := installed(name)))
+    return tuple(package for name, item in CATALOGUE.items() if item.package and (folder := installed(name)) for package in _packages_in(folder))
 
 
 def overview() -> List[dict]:
@@ -319,18 +324,29 @@ def _build_ncbi_ssu(work: Path, version: str, say) -> None:
     archive_path.unlink()
 
 
+# Marker -> how MIDORI2 names the gene. The two rRNAs are the mitochondrial ones.
+MIDORI2_GENES = {"COI": "CO1", "12S": "srRNA", "16S": "lrRNA"}
+
+
 def _build_midori2(work: Path, version: str, say) -> None:
-    archive_path, fasta = work / f"MIDORI2_{version}_SINTAX.zip", work / f"MIDORI2_UNIQ_NUC_{version}_CO1_SINTAX.fasta.gz"
+    archive_path = work / f"MIDORI2_{version}_SINTAX.zip"
     with zipfile.ZipFile(archive_path) as archive:
-        member = next((name for name in archive.namelist() if name.rsplit("/", 1)[-1] == fasta.name), None)
-        if member is None:
-            raise InstallError(f"{archive_path.name} has no {fasta.name}: its publisher changed the layout")
-        with archive.open(member) as source, fasta.open("wb") as target:
-            shutil.copyfileobj(source, target, 1 << 20)
-    say("  building the package")
-    _build(["midori2", "--fasta", str(fasta), "--version", version, "--marker", "COI", "--licence", CATALOGUE["midori2"].licence, "--out", str(work)])
+        members = {name.rsplit("/", 1)[-1]: name for name in archive.namelist()}
+        for marker, gene in MIDORI2_GENES.items():
+            fasta = work / f"MIDORI2_UNIQ_NUC_{version}_{gene}_SINTAX.fasta.gz"
+            if fasta.name not in members:
+                raise InstallError(f"{archive_path.name} has no {fasta.name}: its publisher changed the layout")
+            with archive.open(members[fasta.name]) as source, fasta.open("wb") as target:
+                shutil.copyfileobj(source, target, 1 << 20)
+            say(f"  building the {marker} package")
+            _build(["midori2", "--fasta", str(fasta), "--name", f"MIDORI2-{marker}", "--version", version, "--marker", marker, "--licence", CATALOGUE["midori2"].licence, "--out", str(work / marker)])
+            fasta.unlink()
     archive_path.unlink()
-    fasta.unlink()
+
+
+def _whole(name: str, folder: Path) -> bool:
+    """False for a MIDORI2 installed when only its COI was (before plan 2.7)."""
+    return name != "midori2" or all(_manifest(folder / marker) for marker in MIDORI2_GENES)
 
 
 _FINISH = {"taxdump": _unpack_taxdump, "ncbi-ssu": _build_ncbi_ssu, "midori2": _build_midori2}
@@ -339,10 +355,10 @@ _FINISH = {"taxdump": _unpack_taxdump, "ncbi-ssu": _build_ncbi_ssu, "midori2": _
 def _write_manifest(item: Reference, work: Path, version: str, checks: Dict[str, str], from_folder: Optional[Path]) -> None:
     """The package's own manifest gains what is known of the download; the others get theirs."""
     manifest = _manifest(work) or {"name": item.title, "source": "", "licence": item.licence}
-    files = [path for path in sorted(work.iterdir()) if path.is_file() and path.name != MANIFEST]
+    files = [path for path in sorted(work.rglob("*")) if path.is_file() and path != work / MANIFEST]
     manifest.update(
         version=version, installed=date.today().isoformat(), urls=[remote.url for remote in item.files],
-        checked="; ".join(dict.fromkeys(checks.values())), sha256={path.name: _hash(path, "sha256") for path in files},
+        checked="; ".join(dict.fromkeys(checks.values())), sha256={path.relative_to(work).as_posix(): _hash(path, "sha256") for path in files},
     )
     manifest["source"] = manifest["source"] or item.files[0].url
     if from_folder:
@@ -357,7 +373,7 @@ def fetch(name: str, say: Callable[[str], None] = print, from_folder=None, again
         raise InstallError(f"'{name}' is not known; use one of: {', '.join(CATALOGUE)}")
     item = CATALOGUE[name]
     base = root() / name
-    if item.version and (base / item.version) in versions(name) and not again:
+    if item.version and (base / item.version) in versions(name) and not again and _whole(name, base / item.version):
         (base / CURRENT).write_text(item.version + "\n", encoding="utf-8")
         say(f"{item.title} {item.version}: already installed")
         return base / item.version

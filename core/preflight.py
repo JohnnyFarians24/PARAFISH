@@ -142,6 +142,8 @@ def remote_note(remote: list[str], marker: str, features: Optional[int], local: 
         advice = f"Installed on this computer for the same marker, and much faster: {', '.join(local)}. Choose it instead, or as well."
     elif str(marker).upper() == "COI":
         advice = "A local copy does the same in minutes: a BOLD package (parafish db build bold) or MIDORI2 (parafish db fetch midori2)."
+    elif str(marker).upper() in ("12S", "16S"):
+        advice = "MIDORI2 has this gene and does the same in minutes on this computer (parafish db fetch midori2)."
     elif str(marker).upper() == "18S":
         advice = "SILVA and PR2 are local and take minutes; NCBI's own 18S set can be installed too (parafish db fetch ncbi-ssu)."
     else:

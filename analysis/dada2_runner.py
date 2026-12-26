@@ -21,11 +21,13 @@ get DADA2's own native bootstrap alongside the shared taxonomy.
 
 from __future__ import annotations
 
+import re
 import shutil
 import subprocess
 from pathlib import Path
 from typing import List, Optional
 
+from analysis.single_end import choose_end, holds_whole_fragment, whole_fragment_share
 from core.config import RSCRIPT_PATH
 from core.models import AnalysisMode, Marker, RunConfig, Sample, StepOutput
 from core.utils import _count_fasta_seqs
@@ -133,13 +135,14 @@ def dada2_pool_of(config: RunConfig) -> str:
 
 
 def dada2_source(trimmed: Path, dada2_input: str) -> Path:
-    """The file DADA2 reads for a sample's Trimmomatic output ``<prefix>_R1_trimmed.fastq.gz``.
+    """The file DADA2 reads for a sample's Trimmomatic output ``<prefix>[_R1]_trimmed.fastq.gz``.
 
     With "primer_trimmed", the cutadapt output beside it (``<prefix>_R1_primer.fastq.gz``),
     when it exists; otherwise the file itself (a run without the preprocess stage).
     """
     if dada2_input == "primer_trimmed":
-        name = trimmed.name.replace("_R1_trimmed", "_R1_primer").replace("_R2_trimmed", "_R2_primer")
+        # Single-end files have no _R1 (<sample>_trimmed.fastq.gz): until plan 2.7 they were not found.
+        name = re.sub(r"_trimmed(\.(?:fastq|fq)(?:\.gz)?)$", r"_primer\1", trimmed.name)
         primer = trimmed.with_name(name)
         if name != trimmed.name and primer.exists():
             return primer
@@ -244,6 +247,28 @@ def _quality_pairs(pairs: list, limit: int = TRUNC_SAMPLE) -> list:
                     slot = rng.randrange(seen)
                     if slot < limit:
                         chosen[slot] = pair
+    return chosen
+
+
+def _quality_reads(files: list, limit: int = TRUNC_SAMPLE) -> list:
+    """Up to ``limit`` quality strings of single-end files, sampled as :func:`_quality_pairs` does."""
+    import random
+
+    from preprocess.primer_check import _open
+
+    rng = random.Random(0)
+    chosen: list = []
+    seen = 0
+    for path in files:
+        with _open(path) as handle:
+            for index, line in enumerate(handle):
+                if index % 4 != 3:
+                    continue
+                seen += 1
+                if len(chosen) < limit:
+                    chosen.append(line.rstrip("\n"))
+                elif (slot := rng.randrange(seen)) < limit:
+                    chosen[slot] = line.rstrip("\n")
     return chosen
 
 
@@ -735,16 +760,30 @@ def run_dada2(samples: List[Sample], config: RunConfig, output_dir: Optional[Pat
         sample.mode == AnalysisMode.PE and sample.paths.r2 is not None and sample.paths.r2.exists()
         for sample in samples
     )
-    # Truncating to a fixed length only makes sense when there is a real read pair to
-    # overlap; ITS amplicons vary in length by design and must never be truncated.
-    if not has_real_pe or has_its:
+    # ITS amplicons vary in length by design and must never be truncated.
+    if has_its:
         trunc_len_f = 0
         trunc_len_r = 0
+    if not has_real_pe:
+        trunc_len_r = 0
+    automatic = trunc_len_f == 0 and trunc_len_r == 0 and config.dada2_params.get("trunc_auto", DEFAULT_TRUNC_AUTO)
+    first_reads = [dada2_source(sample.paths.r1, dada2_input) for sample in samples if sample.paths.r1]
+    whole = holds_whole_fragment(first_reads)
     if has_its:
         warnings.append("ITS detected: truncLen set to 0,0.")
-    elif has_real_pe and trunc_len_f == 0 and trunc_len_r == 0 and config.dada2_params.get("trunc_auto", DEFAULT_TRUNC_AUTO):
-        trunc_len_f, trunc_len_r, note = choose_trunc_lengths(samples, config, dada2_input, output_dir)
-        warnings.append(note)
+    elif has_real_pe and automatic:
+        # Plan 2.7: a fragment shorter than the reads was cut at its end by cutadapt, and that
+        # length is the organism's; one length for all would drop the species with shorter ones.
+        if whole:
+            warnings.append(f"Truncation not needed: {whole_fragment_share(first_reads):.0%} of the reads reach the other primer, so they were cut at the end of the fragment.")
+        else:
+            trunc_len_f, trunc_len_r, note = choose_trunc_lengths(samples, config, dada2_input, output_dir)
+            warnings.append(note)
+    elif automatic:
+        end = choose_end(first_reads, [name for sample in samples for name in (sample.internal_id, sample.display_label)], float(config.dada2_params.get("maxEE_F", 2)))
+        trunc_len_f = end.length
+        end.write(output_dir / "single_end_length.json")
+        warnings.append(end.note)
 
     err_nbases = int(config.dada2_params.get("err_nbases") or learn_errors_nbases())
     if err_nbases < DEFAULT_ERR_NBASES:
@@ -783,7 +822,7 @@ def run_dada2(samples: List[Sample], config: RunConfig, output_dir: Optional[Pat
         "false",
         str(int(err_nbases)),
         str(dada2_seed(config)),
-        "true" if config.dada2_params.get("join_unmerged", True) else "false",
+        "true" if config.dada2_params.get("join_unmerged", True) and not whole else "false",
         dada2_pool_of(config),
     ]
 

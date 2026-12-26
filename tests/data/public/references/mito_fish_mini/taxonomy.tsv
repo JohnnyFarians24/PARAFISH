@@ -1,0 +1,12 @@
+id	kingdom	phylum	class	order	family	genus	species	taxid
+NC_002081.1	Eukaryota	Chordata	Actinopteri	Gadiformes	Gadidae	Gadus	Gadus morhua	8049
+NC_001960.1	Eukaryota	Chordata	Actinopteri	Salmoniformes	Salmonidae	Salmo	Salmo salar	8030
+NC_010007.1	Eukaryota	Chordata	Actinopteri	Salmoniformes	Salmonidae	Salmo	Salmo trutta	227976
+NC_026074.1	Eukaryota	Chordata	Actinopteri		Moronidae	Dicentrarchus	Dicentrarchus labrax	13489
+NC_006531.1	Eukaryota	Chordata	Actinopteri	Anguilliformes	Anguillidae	Anguilla	Anguilla anguilla	7936
+NC_006547.2	Eukaryota	Chordata	Actinopteri	Anguilliformes	Anguillidae	Anguilla	Anguilla rostrata	7938
+NC_009592.1	Eukaryota	Chordata	Actinopteri	Clupeiformes	Clupeidae	Sardina	Sardina pilchardus	27697
+NC_006398.1	Eukaryota	Chordata	Actinopteri	Scombriformes	Scombridae	Scomber	Scomber scombrus	13677
+NC_001950.1	Eukaryota	Chordata	Chondrichthyes	Carcharhiniformes	Scyliorhinidae	Scyliorhinus	Scyliorhinus canicula	7830
+NC_018039.1	Eukaryota	Chordata	Actinopteri	Cypriniformes	Cyprinidae	Cyprinus	Cyprinus carpio	749191
+NC_008654.1	Eukaryota	Chordata	Actinopteri	Cypriniformes	Cyprinidae	Barbus	Barbus barbus	40830

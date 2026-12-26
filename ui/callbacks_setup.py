@@ -160,8 +160,11 @@ def register_callbacks(app: Any) -> None:
         recommendation = {
             "COI": "COI — BOLD (primary), NCBI (secondary). SILVA/PR2 do not index COI.",
             "18S": "18S — PR2 (primary), SILVA (secondary).",
-            "ITS": "ITS — SILVA (primary), PR2 (secondary).",
-            "28S": "28S — SILVA (primary).",
+            # The SILVA and PR2 installed here hold the small subunit: neither has these two.
+            "ITS": "ITS — NCBI, or a reference package of your own. SILVA and PR2 do not have it.",
+            "28S": "28S — NCBI, or a reference package of your own. The SILVA and PR2 used here do not have it.",
+            "12S": "12S (mitochondrial) — MIDORI2-12S (parafish db fetch midori2), or NCBI. SILVA, PR2 and BOLD do not have it.",
+            "16S": "16S (mitochondrial) — MIDORI2-16S (parafish db fetch midori2), or NCBI. SILVA, PR2 and BOLD do not have it.",
         }.get(run_marker)
         if not recommendation:
             # Said "Upload samples..." here before, with the samples sitting on screen:
@@ -173,6 +176,30 @@ def register_callbacks(app: Any) -> None:
             )
         return f"{recommendation} | {note}" if note else recommendation
 
+
+    @app.callback(
+        Output("setup-pear-min-length", "value"),
+        Output("setup-pear-max-length", "value"),
+        Output("setup-vsearch-minlen", "value"),
+        Output("setup-primer-lengths-note", "children"),
+        Input("setup-primer-preset", "value"),
+        State("setup-pear-min-length", "value"),
+        State("setup-pear-max-length", "value"),
+        State("setup-vsearch-minlen", "value"),
+        prevent_initial_call=True,
+    )
+    def _lengths_of_the_primers(preset, merge_min, merge_max, filter_min):
+        """Plan 2.7: a primer pair brings the length limits of its fragment, unless they were typed."""
+        from analysis.vsearch_runner import DEFAULT_LENGTHS, PRESET_FRAGMENTS, preset_lengths
+
+        shortest, longest = preset_lengths(preset)
+        wanted = (shortest, longest, shortest)
+        usual = PRESET_FRAGMENTS.get(preset or "", (0, 0, 0))[1]
+        about = f"The fragment of this pair has about {usual} bases without the primers. " if usual else ""
+        now = (merge_min, merge_max, filter_min)
+        if now not in {(low, high, low) for low, high in (DEFAULT_LENGTHS, *map(preset_lengths, PRESET_FRAGMENTS))}:
+            return no_update, no_update, no_update, f"{about}The length limits you typed were kept ({merge_min} to {merge_max}, and at least {filter_min} after filtering)."
+        return *wanted, f"{about}Length limits set to {shortest} to {longest} bases." if usual or now != wanted else ""
 
     def _custom_db_loaded(dest: Path, filename: str, uploaded: bool):
         """Validate a reference FASTA and say how it will be used; an uploaded copy that fails is removed."""
@@ -455,6 +482,7 @@ def register_callbacks(app: Any) -> None:
         State("setup-delete-intermediates", "value"),
         State("setup-reuse-from", "value"),
         State("setup-remote-fresh", "value"),
+        State("setup-pear-max-length", "value"),
         prevent_initial_call=True,
     )
     def _run_pipeline(n_clicks,
@@ -514,6 +542,7 @@ def register_callbacks(app: Any) -> None:
                       delete_intermediates=None,
                       reuse_from=None,
                       remote_fresh=None,
+                      pear_max_length=None,
     ):
         import sys
         import traceback
@@ -577,6 +606,7 @@ def register_callbacks(app: Any) -> None:
                 delete_intermediates,
                 reuse_from,
                 remote_fresh,
+                pear_max_length,
             )
         except PreventUpdate:
             raise
@@ -642,6 +672,7 @@ def register_callbacks(app: Any) -> None:
                       delete_intermediates=None,
                       reuse_from=None,
                       remote_fresh=None,
+                      pear_max_length=None,
     ):
         if not n_clicks:
             raise PreventUpdate
@@ -682,6 +713,8 @@ def register_callbacks(app: Any) -> None:
             "min_length": pear_min_length,
             "p_value": pear_pvalue,
         })
+        if pear_max_length:
+            run_config.pear_params["max_length"] = int(pear_max_length)
         # Plan 2.1: VSEARCH merges by default; PEAR only when chosen (non-commercial licence).
         if merger in ("vsearch", "pear"):
             run_config.pear_params["merger"] = merger

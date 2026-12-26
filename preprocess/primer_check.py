@@ -6,9 +6,9 @@ run left without primers kept them in every feature, with only a line in the log
 counts how many carry each primer, and refuses to start below a threshold (50% of the
 pairs by default; ``vsearch_params["primer_check_min_pct"]``, 0 to switch it off).
 
-The matching is cutadapt's rule for a 5' primer, written out: IUPAC codes, at most 10%
-mismatches, the primer starting within the first bases of the read (heterogeneity
-spacers and inline tags sit in front of it).
+The matching follows cutadapt's rule for a 5' primer: IUPAC codes, at most 10% mismatches
+(without gaps, and over the first 70% of the primer), the primer starting within the first
+bases of the read (heterogeneity spacers and inline tags sit in front of it).
 """
 
 from __future__ import annotations
@@ -64,11 +64,18 @@ def _matches(sequence: str, start: int, allowed: list, error_rate: float) -> boo
 def carries_primer(sequence: str, primer: str, max_offset: int = MAX_OFFSET, error_rate: float = MAX_ERROR_RATE) -> bool:
     """True if ``primer`` (IUPAC) starts within the first ``max_offset`` bases of ``sequence``,
     or the read starts inside it (its 3' part, at least 60% of it: cocktails mix primers of
-    slightly different starts, as on FishATL_Cocktail2)."""
+    slightly different starts, as on FishATL_Cocktail2).
+
+    Its first 70% are enough (plan 2.7). In the 12S and 16S of the Guadiana, half of the pairs
+    or more of some samples begin with the primer and end it differently, as a water flea, an
+    alga or a bacterium does (the polymerase can correct the end of a primer to the DNA it is
+    on). cutadapt, which also accepts missing and extra bases, still finds the primer in them.
+    """
     allowed = [IUPAC.get(base, base) for base in primer.upper()]
     length = len(allowed)
+    beginning = allowed[: -(-7 * length // 10)]
     for start in range(0, min(max_offset, len(sequence) - length) + 1):
-        if _matches(sequence, start, allowed, error_rate):
+        if _matches(sequence, start, beginning, error_rate):
             return True
     shortest = max(1, -(-6 * length // 10))
     for kept in range(length - 1, shortest - 1, -1):
@@ -132,6 +139,55 @@ def check_samples(samples: Iterable, forward: str, reverse: str, min_pct: float 
     return problems, measures
 
 
+def _longest_read(path) -> int:
+    """The longest of the first reads of a file; 0 without one that can be read."""
+    try:
+        return max(map(len, _sequences(Path(path), 100)), default=0) if path and Path(path).exists() else 0
+    except (OSError, EOFError, zlib.error, UnicodeError):
+        return 0
+
+
+def length_problem(config) -> str:
+    """Plan 2.7: why this run would throw away (almost) every read for its length, or ``""``."""
+    from analysis.vsearch_runner import PRESET_FRAGMENTS, preset_lengths
+    from preprocess.cutadapt_runner import resolve_primers
+
+    params = getattr(config, "vsearch_params", {}) or {}
+    samples = getattr(config, "samples", None) or []
+    if str(getattr(config, "analysis_method", "") or "").lower() == "dada2" or not samples:
+        return ""  # DADA2 has no length limits
+    forward, reverse = resolve_primers(config)
+    preset = "" if params.get("primer_fwd") or params.get("primer_rev") else str(params.get("primer_preset") or "").strip()
+    minimum = int(params.get("fastq_minlen") or 0)
+    first, second = _longest_read(samples[0].paths.r1) - len(forward), _longest_read(samples[0].paths.r2) - len(reverse)
+    if second <= 0 < first < minimum:
+        return (
+            f"The reads have {first} bases{' without the primer' if forward else ''} and the minimum length after filtering is {minimum}: every read would be thrown away. "
+            "Lower \"Min length\" in Setup (Analysis, VSEARCH)."
+        )
+    if preset not in PRESET_FRAGMENTS:
+        return ""
+    usual, (shortest, longest) = PRESET_FRAGMENTS[preset][1], preset_lengths(preset)
+    merging = getattr(config, "pear_params", {}) or {}
+    paired = any(str(getattr(sample.mode, "value", sample.mode)) == "PE" for sample in samples)
+    overlap = int(merging.get("min_overlap") or 0)
+    if first > 0 and second > 0 and first + second < usual + overlap:
+        return (
+            f"The fragment of {preset} has about {usual} bases and the two reads of a pair cover {first + second} of them, so they do not overlap and cannot be merged into OTUs. "
+            "Load only the R1 files, or choose DADA2, which joins the two reads."
+        )
+    limits = [("minimum length after filtering", int(params.get("fastq_minlen") or 0), False)]
+    if paired:
+        limits += [("minimum merged length", int(merging.get("min_length") or 0), False), ("maximum merged length", int(merging.get("max_length") or 0), True)]
+    wrong = [f"the {name} is {value}" for name, value, is_maximum in limits if (value < usual if is_maximum else value > usual)]
+    if not wrong:
+        return ""
+    return (
+        f"The fragment of {preset} has about {usual} bases, and {' and '.join(wrong)}: most reads would be thrown away. "
+        f"Use {shortest} as the minimum and {longest} as the maximum."
+    )
+
+
 def run_problems(config) -> List[str]:
     """What stops this run before it starts: no primers for a COI run, or primers the reads
     do not carry. Empty when the run may start."""
@@ -145,6 +201,9 @@ def run_problems(config) -> List[str]:
     preset = unknown_preset(config)
     if preset:  # a setting error, refused even with the read check switched off
         return [unknown_preset_message(preset)]
+    lengths = length_problem(config)
+    if lengths:
+        return [lengths]
     if not min_pct:
         return []
     marker = auto_without_pair(config)

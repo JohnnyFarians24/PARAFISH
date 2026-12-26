@@ -1,0 +1,24 @@
+# The 16S Fish16S assay of the Guadiana water samples (BioProject PRJNA1334324, 37 runs, public).
+# Choosing the primer pair also sets the length limits of its fragment.
+#
+#   1. parafish db fetch midori2        (once; installs the reference of this gene)
+#   2. Put the FASTQ files of this assay in one folder and write it in [reads] (a relative path
+#      starts at this file). Names like SRR0000001_16S_R1.fastq.gz are expected; for others,
+#      such as ENA's SRR0000001_1.fastq.gz, change r1 and r2: "{id}_1.fastq.gz".
+#   3. parafish check guadiana_fish16s.toml
+#      parafish run guadiana_fish16s.toml
+[run]
+project = "guadiana_fish16s"
+method = "both"
+stages = ["qc", "preprocess", "analysis", "databases", "phylo"]
+db_sources = ["pkg:MIDORI2-16S"]
+
+[reads]
+folder = "guadiana/fish16s"
+r1 = "{id}_16S_R1.fastq.gz"
+r2 = "{id}_16S_R2.fastq.gz"
+marker = "16S"
+
+[vsearch]
+primer_preset = "16S_Berry_Fish"
+threads = 16

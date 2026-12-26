@@ -70,6 +70,17 @@ PRIMER_PRESETS = {
     # as one degenerate pair: on the 38 Guadiana runs it keeps more pairs than the six
     # primers themselves (2,874,725 against 2,814,389; DEVLOG 2026-12-22).
     "COI_FishATL_Cocktail2": ("GCCCCCGAYATRGCNTTYCC", "TANACYTCNGGRTGNCCRAARAAYCA"),
+    # Plan 2.7, mitochondrial rRNA. In brackets: how many of the 4,177 fish mitochondrial genomes
+    # of RefSeq each pair takes with at most 10% mismatches (DEVLOG 2026-12-26).
+    # MiFish-U and MiFish-E (Miya et al. 2015), which are used mixed, as one degenerate pair
+    # (96%; U alone 90%, and few sharks and rays).
+    "12S_MiFish_UE": ("GTYGGTAAAWCTCGTGCCAGC", "CATAGTGGGGTATCTAATCCYAGTTTG"),
+    # 12S-V5 (Riaz et al. 2011): shorter, all vertebrates (93%).
+    "12S_Riaz_V5": ("ACTGGGATTAGATACCCC", "TAGAACAGGCTCCTCTAG"),
+    # Fish16sF/D with 16s2R-degenerate (Berry et al. 2017), the 16S pair of the Guadiana study (67%).
+    "16S_Berry_Fish": ("GACCCTATGGAGCTTTAGAC", "CGCTGTTATCCCTADRGTAACT"),
+    # 16Sar-L / 16Sbr-H (Palumbi et al. 1991): about 575 bases (99%).
+    "16S_ArBr": ("CGCCTGTTTATCAAAAACAT", "CCGGTCTGAACTCAGATCACGT"),
 }
 
 # Which marker each preset amplifies. Chosen primers are the one *explicit* statement
@@ -84,7 +95,28 @@ PRESET_MARKER = {
     "COI_Leray": "COI",
     "COI_Leray_LoboR1": "COI",
     "COI_FishATL_Cocktail2": "COI",
+    "12S_MiFish_UE": "12S",
+    "12S_Riaz_V5": "12S",
+    "16S_Berry_Fish": "16S",
+    "16S_ArBr": "16S",
 }
+
+# (shortest, usual, longest) fragment without its primers, where the usual limits of 200 and 500
+# are wrong: a MiFish fragment has 170 bases, and a minimum of 200 would throw every read away.
+# From the fish genomes above, with room for other vertebrates.
+DEFAULT_LENGTHS = (200, 500)
+PRESET_FRAGMENTS = {
+    "12S_MiFish_UE": (120, 170, 300),
+    "12S_Riaz_V5": (60, 106, 200),
+    "16S_Berry_Fish": (100, 202, 350),
+    "16S_ArBr": (200, 575, 750),
+}
+
+
+def preset_lengths(preset) -> tuple[int, int]:
+    """The limits a run with this primer pair should have: ``(shortest, longest)``."""
+    shortest, _, longest = PRESET_FRAGMENTS.get(str(preset or "").strip(), (DEFAULT_LENGTHS[0], 0, DEFAULT_LENGTHS[1]))
+    return shortest, longest
 
 
 def _primer_strip_lengths(params: Dict) -> tuple[int, int]:
@@ -115,8 +147,11 @@ def _primer_strip_lengths(params: Dict) -> tuple[int, int]:
     return len(forward), len(reverse)
 
 
-def run_vsearch_filter_sample(assembled_fastq: Path, config: RunConfig, output_dir: Path, sample_id: str) -> StepOutput:
-    """Quality-filter one sample's reads, tagging them for later pooling."""
+def run_vsearch_filter_sample(assembled_fastq: Path, config: RunConfig, output_dir: Path, sample_id: str, trunc_length: int = 0, single_end: bool = False) -> StepOutput:
+    """Quality-filter one sample's reads, tagging them for later pooling.
+
+    ``trunc_length`` cuts every read to that length and drops the shorter ones (plan 2.7).
+    """
     assembled = Path(assembled_fastq)
     if not assembled.exists():
         return StepOutput(step_name="vsearch_filter", success=False, files={}, error_message=f"Assembled FASTQ not found: {assembled}.")
@@ -151,8 +186,11 @@ def run_vsearch_filter_sample(assembled_fastq: Path, config: RunConfig, output_d
     strip_left, strip_right = _primer_strip_lengths(params)
     if strip_left:
         command.extend(["--fastq_stripleft", str(strip_left)])
-    if strip_right:
+    # A single read ends before the reverse primer, or was already cut at it by cutadapt.
+    if strip_right and not (single_end and trunc_length):
         command.extend(["--fastq_stripright", str(strip_right)])
+    if trunc_length:
+        command.extend(["--fastq_trunclen", str(trunc_length)])
     try:
         _run(command)
     except subprocess.CalledProcessError as exc:

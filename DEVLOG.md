@@ -1,5 +1,51 @@
 # DEVLOG
 
+## 2026-12-26 — Plan 2.7: 12S and 16S of fish, and reads of one side only
+
+**Markers.** 12S and 16S are markers now, and mean the mitochondrial genes. Four primer pairs: MiFish-U/E and
+Riaz V5 (12S), Berry's Fish16S and 16Sar/16Sbr (16S). SILVA no longer applies to 16S: its 16S is that of
+bacteria. The help for ITS and 28S named SILVA and PR2, which do not have them either; corrected.
+
+**Lengths.** The limits of 200 and 500 bases would have discarded every MiFish read (170 bases). Choosing a
+primer pair sets the limits of its fragment, in Setup and in run files, unless they were typed. A run that
+would lose every read for its length does not start and says why.
+
+**Fragments shorter than the reads.** cutadapt also looks for the primer of the other end and cuts there. Such
+reads are not truncated to one length by DADA2, and pairs that fail to merge are not joined.
+
+**One side only.** Single reads ended at different places, so equal fragments counted as different sequences.
+They are now cut to one length, chosen from their qualities. DADA2 was also being given the quality-trimmed
+reads in single-end runs, against its setting; fixed.
+
+**Equal matches.** A reference package named the first of several equally good matches, as if the sequence could
+tell them apart. It now names the rank they share, and `Warnings` lists them. This applies to every package,
+so some names from COI and 18S packages will move up a rank.
+
+**MIDORI2.** `parafish db fetch midori2` installs three packages (COI, 12S, 16S) from the same download. An
+installation that has only COI is completed by the same command. The package `MIDORI2` is now `MIDORI2-COI`.
+
+**The primer check before a run** looks at the first 70% of each primer. It refused at least 8 of the 76 real samples of
+the Guadiana whose reads end the primer differently and which cutadapt accepts.
+
+**Checks on real reads** (BioProject PRJNA1334324), named with 7,700 chordate mitochondrial genomes of RefSeq:
+
+| Assay | Samples | Reads in OTUs | OTUs / ASVs | Reads given to fish (OTUs) | Fish species, 10 reads or more (OTUs) |
+|---|---|---|---|---|---|
+| 12S MiFish-U/E | 39 | 2,362,306 | 10,106 / 4,088 | 47% | 25 |
+| 16S Fish16S | 37 | 2,081,104 | 940 / 1,088 | 43% | 23 |
+
+18 species are in both, and sardine is the most abundant named species of both. R1 alone against the pairs, 10 MiCOI samples:
+98.7% of the reads of the paired ASVs and 99.4% of those of the paired OTUs are in features the R1 files find
+too. In reads simulated from 40 fish with the four primer pairs, 4 to 11 names of each run were wrong before the
+change to equal matches, and none after it.
+
+**Tests.** 1191 tests pass, 2 skipped (1159 before). Golden outputs unchanged. A small set of real fish genes
+(RefSeq, public domain) was added to the tests.
+
+**Not checked.** The real MIDORI2 file: its site is not reachable from the machine this was written on. RefSeq has
+few species, so some names above are the closest relative of a species it lacks (*Argyrosomus amoyensis*, from
+the Pacific, is one); the names for the validation report have to come from MIDORI2.
+
 ## 2026-12-26 — Plan 3.6: remote searches that go on from where they failed
 
 **Answers are kept.** Each answer of NCBI and BOLD is saved as it arrives, by sequence, source and settings

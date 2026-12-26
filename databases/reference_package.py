@@ -239,7 +239,7 @@ def blast_database(package: ReferencePackage, cache_root: Optional[Path] = None)
     return prefix
 
 
-def run_package_blast(fasta_path, package: ReferencePackage, output_dir, threads: int = 1, max_target_seqs: int = 10, cache_root=None) -> Path:
+def run_package_blast(fasta_path, package: ReferencePackage, output_dir, threads: int = 1, max_target_seqs: int = 100, cache_root=None) -> Path:
     """BLAST the features against the package. Returns the hits table (``BLAST_OUTFMT``)."""
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -282,6 +282,32 @@ def taxonomy_for(package: ReferencePackage, identifiers: Iterable[str]) -> Dict[
     return rows
 
 
+# How many hits of each feature go to taxonomy_hits.csv; the rest only count as ties.
+LISTED_HITS = 10
+_RANKS = ("kingdom", "phylum", "class_", "order", "family", "genus", "species")
+
+
+def shared_name(tied: List[dict]) -> dict:
+    """One record for hits that match equally well: the first one's, down to the rank they share.
+
+    Plan 2.7. The fragments of 12S are so short that sister species often have the same one: with
+    106 bases Anguilla anguilla and A. rostrata are equal, and the first of the list was reported
+    as if the sequence could tell them apart. A hit with no name at a rank does not count there.
+    """
+    record = dict(tied[0])
+    for index, rank in enumerate(_RANKS):
+        names = sorted({hit[rank] for hit in tied if hit.get(rank)})
+        if len(names) > 1:
+            for lower in _RANKS[index:]:
+                record[lower] = ""
+            record["taxid"] = ""  # it is of one of them
+            record["tied"] = ", ".join(names[:5]) + (f" and {len(names) - 5} more" if len(names) > 5 else "")
+            break
+        # The first hit may be the unnamed one of the group.
+        record[rank] = names[0] if names else ""
+    return record
+
+
 def package_hits(table: Path, package: ReferencePackage, normalize) -> Tuple[Dict[str, List[dict]], Dict[str, List[dict]]]:
     """``(best record per feature, every hit per feature)`` with the package's taxonomy filled in.
 
@@ -311,6 +337,9 @@ def package_hits(table: Path, package: ReferencePackage, normalize) -> Tuple[Dic
         hits[record["asv_id"]].append(record)
     best: Dict[str, List[dict]] = {}
     for feature, feature_hits in hits.items():
-        top = max(feature_hits, key=lambda record: (float(record.get("bitscore") or 0), float(record.get("similarity") or 0)))
-        best[feature] = [top]
-    return best, dict(hits)
+        def score(record):
+            return float(record.get("bitscore") or 0), float(record.get("similarity") or 0)
+
+        top = max(map(score, feature_hits))
+        best[feature] = [shared_name([record for record in feature_hits if score(record) == top])]
+    return best, {feature: feature_hits[:LISTED_HITS] for feature, feature_hits in hits.items()}

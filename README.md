@@ -40,8 +40,8 @@ The pipeline runs `qc → preprocess → analysis → databases → phylo`. The 
 can run separately or together; their results are never merged into one table.
 
 **Marker-aware sources.** Before a reference source is queried, PARAFISH checks whether it
-applies to the marker of the run (SILVA and PR2 for 18S, BOLD for COI, GenBank and user
-references for any marker). A source that cannot contain the marker is reported as *not
+applies to the marker of the run (SILVA and PR2 for 18S, BOLD for COI, MIDORI2 for COI, 12S
+and 16S, GenBank and user references for any marker). A source that cannot contain the marker is reported as *not
 applicable* instead of as a source that found nothing.
 
 **Evidence with every assignment.** Alignment identity and classifier confidence are kept
@@ -60,7 +60,8 @@ library) is a folder with `sequences.fasta.gz`, `taxonomy.tsv.gz` (`id`, kingdom
 species, NCBI `taxid`) and a `manifest.json` (name, version, date, source, licence, markers,
 checksums). It is offered only for the markers it declares, BLASTed from a database built
 once and rebuilt only when its checksum changes, and its best hit votes in the consensus
-like any alignment (by taxid on the NCBI spine). Build one with
+like any alignment (by taxid on the NCBI spine). When several species match equally well, the
+vote is the rank they share, and `Warnings` names them. Build one with
 `parafish db build` (`bold`, `from-tsv`, `ncbi-blastdb`, `midori2`).
 
 **The host, declared.** Each sample can name its host species (Samples table), one by
@@ -175,7 +176,7 @@ docker compose exec parafish parafish db fetch ncbi-ssu midori2   # others, by n
 | `pr2` | PR2 5.1.1 | 18S | MIT |
 | `taxdump` | NCBI Taxonomy, the latest | names of all sources | public domain |
 | `ncbi-ssu` | NCBI's curated SSU eukaryote set, as a package | 18S | public domain |
-| `midori2` | MIDORI2 GB273, COI sequences of GenBank, as a package | COI | CC BY 4.0 |
+| `midori2` | MIDORI2 GB273, mitochondrial sequences of GenBank, as three packages: `MIDORI2-COI`, `MIDORI2-12S`, `MIDORI2-16S` | COI, 12S, 16S | CC BY 4.0 |
 
 `ncbi-ssu` and `midori2` are optional: they appear in Setup as sources of their own and take part
 only in the runs that choose them. Without Docker the command is `parafish db fetch`.
@@ -311,6 +312,29 @@ cannot pass silently.
 | Identity a SINTAX name needs: species / genus / family (Setup) | 97 / 95 / 90 % against reference sequences of that taxon, from a global alignment to the same reference; below it the call moves up a rank (`<source>_identity.tsv` shows each decision) |
 | Read merger | VSEARCH `--fastq_mergepairs` (minimum overlap 10 bp, at most 10 differences, staggered reads allowed) |
 | Trimmomatic `MINLEN` | 50 |
+| Shortest and longest fragment, without primers | 200 and 500 bases; the 12S and 16S primer pairs change them (table below) |
+| Single-end reads | cut to one length: the longest at which 95% of the reads that can pass the filter still do (`single_end_length.json`); not when they hold the whole fragment, were merged before, or are ITS |
+
+### 12S and 16S of fish
+
+These are the **mitochondrial** genes. (The 16S of bacteria is another gene: PARAFISH has no reference
+for it.) Choosing the primer pair sets the length limits, which would otherwise discard every read.
+
+| Primer preset | Fragment | Reference |
+|---|---|---|
+| `12S_MiFish_UE`: MiFish-U and MiFish-E, mixed (Miya et al. 2015) | 170 bases, limits 120 to 300 | `MIDORI2-12S` |
+| `12S_Riaz_V5` (Riaz et al. 2011) | 106 bases, limits 60 to 200 | `MIDORI2-12S` |
+| `16S_Berry_Fish`: Fish16SF/D and 16s2R (Berry et al. 2017) | 200 bases, limits 100 to 350 | `MIDORI2-16S` |
+| `16S_ArBr`: 16Sar and 16Sbr (Palumbi et al. 1991) | 575 bases, limits 200 to 750 | `MIDORI2-16S` |
+
+- Reads longer than the fragment run into the other primer; they are cut there.
+- The two reads of a pair do not meet over the 575 bases of `16S_ArBr`: load only the R1 files.
+- These primers also amplify other organisms (crustaceans, algae, bacteria): in the Guadiana water samples
+  fewer than half of the reads were given to a fish. Bacteria are not in MIDORI2 and stay without a name.
+- A species that is missing from the reference is given the name of its closest relative there if the two
+  are at least 97% identical. Check that unexpected species live where the sample was taken.
+- Close species often have the same short fragment: *Anguilla anguilla* and *A. rostrata* are equal in the
+  106 bases of `12S_Riaz_V5`. They are then named as the genus.
 
 ### Runtime
 
@@ -338,7 +362,7 @@ use outside Docker. The top bar shows a `Tools n/m` badge naming any missing too
    can come from the lab's **sample sheet** (Excel or CSV; a template is on the page): host,
    sample type, tissue, individual, site, date and any other column (Season...), each of
    which can become the group used by the ordination and PERMANOVA.
-3. **Setup**: choose the primer preset (18S V4 or three COI pairs) or type the primers, the
+3. **Setup**: choose the primer preset (18S V4, three COI pairs, or one of 12S or 16S) or type the primers, the
    method (OTUs, ASVs or both), the reference sources and the tree mode (fast, robust or
    hybrid). Read the **Machine resources** panel before starting.
 4. **Progress**: press **Start Pipeline** and follow the log.
@@ -435,7 +459,7 @@ primer_preset = "18S_V4_TAReuk"
 **Save run file** (Results) gives this file for a finished run, with every sample and every setting
 written out, to repeat it on another computer or a cluster: change the paths of the reads and start it.
 A name that is not known stops the run with a suggestion; it is never ignored. `examples/` has a
-minimal file and the two Guadiana assays (public data, BioProject PRJNA1334324).
+minimal file and the four Guadiana assays (public data, BioProject PRJNA1334324).
 
 Useful options of `run`: `--dry-run` (check and stop), `--limit 3` (only the first samples),
 `--threads`, `--out`, `--queue` (leave it to the worker) and `--reuse-from auto` (keep the stages an
