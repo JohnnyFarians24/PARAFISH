@@ -31,16 +31,30 @@ def projects_root() -> Path:
     return _projects_root().resolve()
 
 
+def _project_dir(project_id) -> Optional[Path]:
+    """The project's folder, or ``None`` when the id is not one plain folder name.
+
+    The id comes back from the browser (plan 4.4): ``..`` or a path in it would write,
+    read or delete outside the projects, and an empty one is the projects folder itself.
+    """
+    from core.path_guard import path_component
+
+    text = str(project_id or "")
+    if not text or text.startswith(".") or path_component(text, "") != text:
+        return None
+    return _projects_root() / text
+
+
 def _now() -> str:
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
 
 
 def save_project_bundle(project_id: str, project: dict, samples: Optional[dict] = None) -> bool:
     """Persist a project's metadata and sample store to disk."""
-    if not project_id:
-        return False
     try:
-        project_dir = _projects_root() / str(project_id)
+        project_dir = _project_dir(project_id)
+        if project_dir is None:
+            return False
         project_dir.mkdir(parents=True, exist_ok=True)
         payload = {"project": project or {}, "samples": samples or {}, "saved_at": _now()}
         (project_dir / "project.json").write_text(json.dumps(payload, default=str), encoding="utf-8")
@@ -72,9 +86,10 @@ def load_all_projects() -> dict:
 
 def load_project_bundle(project_id: str) -> tuple[Optional[dict], Optional[dict]]:
     """Return ``(project_metadata, sample_store)`` for a persisted project."""
-    manifest = _projects_root() / str(project_id) / "project.json"
-    if not manifest.exists():
+    project_dir = _project_dir(project_id)
+    if project_dir is None or not (project_dir / "project.json").exists():
         return None, None
+    manifest = project_dir / "project.json"
     try:
         payload = json.loads(manifest.read_text(encoding="utf-8"))
     except Exception:
@@ -83,8 +98,8 @@ def load_project_bundle(project_id: str) -> tuple[Optional[dict], Optional[dict]
 
 
 def delete_project(project_id: str) -> bool:
-    project_dir = _projects_root() / str(project_id)
-    if not project_dir.exists():
+    project_dir = _project_dir(project_id)
+    if project_dir is None or not project_dir.exists():
         return False
     try:
         shutil.rmtree(project_dir)

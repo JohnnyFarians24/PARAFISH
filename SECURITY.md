@@ -1,0 +1,45 @@
+# Security
+
+## Reporting a vulnerability
+
+Please do not open a public issue with the details. Use **Report a vulnerability** in this
+repository's *Security* tab. If the button is not there, open an issue that only asks for a
+private contact. Say which version or commit you used and how to reproduce the problem.
+
+Fixes go to the newest version; older tags are not patched.
+
+## Where PARAFISH is meant to run
+
+On a person's own computer, or on a laboratory server that only the group can reach.
+
+**There is no login yet.** Anyone who can open the page can see every project, start and
+cancel runs, and download results. Until accounts and HTTPS are in place (plan 4.3), do not
+make port 8050 reachable from the internet: keep it inside the laboratory network or a VPN,
+or open it only to the server itself and use an SSH tunnel
+(`ssh -L 8050:localhost:8050 <user>@<server>`).
+
+## What the application enforces
+
+- **Paths from the browser** (`core/path_guard.py`). The page keeps its state in the browser
+  and sends it back with each action, so any path in it may have been forged. Before a callback
+  runs, every path must lie in the runs, the projects, the data folders of
+  `PARAFISH_DATA_ROOTS` or a configured reference, with links followed. Another path is
+  replaced by one that cannot exist, and the original is written to the server's log.
+- **Uploads.** Names are reduced to one component; hidden names, names starting with `-` and
+  control characters are refused. Only plain files are read from an archive, never links. An
+  archive that would not fit in the memory (or on the disk) is refused before it is unpacked.
+- **Downloads.** Only files inside a run are served. A run's ZIP holds that run's files only.
+- **Commands.** External programs are started with a list of arguments, never through a shell;
+  `tests/test_security.py` fails if that changes.
+- **Container.** The image runs as an unprivileged user. The reads and the downloaded
+  references are mounted read-only; only the runs, the taxdump and the reference packages are
+  writable (indexes are built beside the last two). The Flask development server and its
+  debugger are not used in it.
+
+## Known vulnerabilities in the dependencies
+
+- **Python packages:** the `security` workflow runs `scripts/audit_dependencies.sh`
+  (pip-audit) when the locks change and every week. The ones accepted for now, and why, are
+  in `.github/pip-audit-ignore.txt`; any other fails the workflow.
+- **The image:** the `docker-validation` workflow scans it with Trivy and puts the result in
+  the job summary. For now it reports and does not fail.

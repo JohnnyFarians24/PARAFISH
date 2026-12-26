@@ -196,7 +196,9 @@ class WaitingBannerTests(unittest.TestCase):
     def test_a_stage_pending_in_the_active_run_says_so(self):
         with tempfile.TemporaryDirectory() as d:
             run_dir = _write_run(Path(d), "20260724T000000Z", done=False, records=False)
-            payload = self._banners({"run_id": "20260724T000000Z", "output_dir": str(run_dir)})
+            # The page may only point at runs in the runs folder (plan 4.4).
+            with patch.dict("os.environ", {"RUNS_DIR": d}):
+                payload = self._banners({"run_id": "20260724T000000Z", "output_dir": str(run_dir)})
 
         banner = json.dumps(payload["databases-run-banner"]["children"], ensure_ascii=False)
         self.assertIn("has not run in this run yet", banner)
@@ -205,7 +207,8 @@ class WaitingBannerTests(unittest.TestCase):
         """A finished run has nothing pending; the page's own empty state stands."""
         with tempfile.TemporaryDirectory() as d:
             run_dir = _write_run(Path(d), "20260724T000000Z", done=True)
-            payload = self._banners({"run_id": "20260724T000000Z", "output_dir": str(run_dir)})
+            with patch.dict("os.environ", {"RUNS_DIR": d}):
+                payload = self._banners({"run_id": "20260724T000000Z", "output_dir": str(run_dir)})
 
         self.assertEqual(payload["databases-run-banner"]["children"], "")
 

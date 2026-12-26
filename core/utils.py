@@ -8,10 +8,8 @@ import json
 import os
 import re as _re
 import shutil
-import subprocess
 import tempfile
 import urllib.request
-import zipfile
 
 
 def _path_is_valid(path):
@@ -47,54 +45,6 @@ def _write_text_file(path, content):
 	with open(path, "w", encoding="utf-8") as handle:
 		handle.write(content if content is not None else "")
 	return path
-
-
-def _is_within_directory(root_dir, target_path):
-	root = os.path.abspath(root_dir)
-	target = os.path.abspath(target_path)
-	return target == root or target.startswith(root + os.sep)
-
-
-def _safe_extract_zip(zip_path, dest_dir):
-	os.makedirs(dest_dir, exist_ok=True)
-	with zipfile.ZipFile(zip_path, "r") as zf:
-		for member in zf.infolist():
-			member_name = member.filename
-			if not member_name or member_name.endswith("/"):
-				continue
-			final_path = os.path.abspath(os.path.join(dest_dir, member_name))
-			if not _is_within_directory(dest_dir, final_path):
-				raise ValueError(f"Unsafe ZIP path detected: {member_name}")
-		zf.extractall(dest_dir)
-
-
-def _safe_extract_archive(archive_path, dest_dir):
-	lower = archive_path.lower()
-	if lower.endswith(".zip"):
-		_safe_extract_zip(archive_path, dest_dir)
-		return
-	if lower.endswith(".rar"):
-		os.makedirs(dest_dir, exist_ok=True)
-		unrar_bin = shutil.which("unrar")
-		if unrar_bin:
-			res = subprocess.run(
-				[unrar_bin, "x", "-y", archive_path, dest_dir],
-				capture_output=True,
-				text=True,
-			)
-			if res.returncode == 0:
-				return
-		bsdtar_bin = shutil.which("bsdtar")
-		if bsdtar_bin:
-			res = subprocess.run(
-				[bsdtar_bin, "-xf", archive_path, "-C", dest_dir],
-				capture_output=True,
-				text=True,
-			)
-			if res.returncode == 0:
-				return
-		raise RuntimeError("RAR extraction failed. Install 'unrar' or 'bsdtar'.")
-	raise ValueError("Unsupported archive format. Please upload ZIP or RAR.")
 
 
 def _download_href(file_path):

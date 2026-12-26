@@ -534,12 +534,12 @@ def _databases_card():
                                     html.Div(
                                         [
                                             _param_label(
-                                                "Host reference sequences (FASTA path, optional)",
+                                                "Host reference sequences (FASTA path in a data folder, optional)",
                                                 "Features that align to these sequences with at least 97% identity are marked as host, "
                                                 "whatever their consensus says. The host species of each sample is declared in the "
                                                 "Samples table.",
                                             ),
-                                            dcc.Input(id="setup-host-sequences", type="text", value="", placeholder="/path/to/host_18S.fasta", debounce=True, className="dash-input", style={"width": "100%"}),
+                                            dcc.Input(id="setup-host-sequences", type="text", value="", placeholder="/data/reads/host_18S.fasta", debounce=True, className="dash-input", style={"width": "100%"}),
                                         ],
                                     ),
                                 ],

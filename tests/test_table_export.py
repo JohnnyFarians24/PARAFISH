@@ -16,6 +16,7 @@ import shutil
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import pandas as pd
 
@@ -152,8 +153,13 @@ class DownloadCallbackTests(unittest.TestCase):
 		cls.client = cls.app.server.test_client()
 
 	def setUp(self):
-		self.run_dir = Path(tempfile.mkdtemp())
-		self.addCleanup(shutil.rmtree, self.run_dir, True)
+		# A run in the runs folder: the page may point at nothing else (plan 4.4).
+		runs = Path(tempfile.mkdtemp())
+		self.addCleanup(shutil.rmtree, runs, True)
+		runs_dir = patch.dict("os.environ", {"RUNS_DIR": str(runs)})
+		runs_dir.start()
+		self.addCleanup(runs_dir.stop)
+		self.run_dir = runs / "project" / "20260724T000000Z"
 		db_dir = self.run_dir / "databases" / "otu"
 		db_dir.mkdir(parents=True)
 		with (db_dir / "taxonomy_hits.csv").open("w", newline="", encoding="utf-8") as handle:

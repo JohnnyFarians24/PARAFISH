@@ -39,9 +39,14 @@ def staging_root() -> Path:
 def _target(batch: str, filename: str, root: Optional[Path] = None, create: bool = False) -> Path:
     if not _BATCH.match(batch or ""):
         raise UploadRefused("bad upload id")
-    name = Path(str(filename).replace("\\", "/")).name
-    if not name or name.startswith(".") or not name.lower().endswith(ACCEPTED_SUFFIXES):
-        raise UploadRefused(f"not a FASTQ or ZIP file: {name or filename}")
+    from core.path_guard import NameRefused, upload_name
+
+    try:
+        name = upload_name(filename)
+    except NameRefused as exc:
+        raise UploadRefused(str(exc)) from exc
+    if not name.lower().endswith(ACCEPTED_SUFFIXES):
+        raise UploadRefused(f"not a FASTQ or ZIP file: {name}")
     folder = (root or staging_root()) / batch
     if create:
         folder.mkdir(parents=True, exist_ok=True)

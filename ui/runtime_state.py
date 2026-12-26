@@ -11,6 +11,7 @@ from typing import Any, Iterable, Optional
 
 from core.config import get_runs_dir
 from core.config import get_db_paths, get_feature_flags
+from core.path_guard import path_component
 from core.models import AnalysisBranch, AnalysisMode, Marker, PhyloMode, RunConfig, Sample, SamplePaths, StepOutput
 
 
@@ -188,7 +189,8 @@ def sample_record_to_sample(record: dict) -> Sample:
 	group = record.get("group")
 	host = record.get("host")
 	return Sample(
-		internal_id=str(record.get("internal_id") or record.get("internal_sample_id") or slugify(record.get("display_label", "sample"))),
+		# One folder name: each stage writes to <run>/<stage>/<internal_id>.
+		internal_id=path_component(record.get("internal_id") or record.get("internal_sample_id") or slugify(record.get("display_label", "sample"))),
 		display_label=str(record.get("display_label") or record.get("display_name") or record.get("internal_id") or "sample"),
 		paths=SamplePaths(r1=r1, r2=r2),
 		mode=mode,
