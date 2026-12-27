@@ -71,7 +71,7 @@ class ReadingTests(unittest.TestCase):
         self.assertEqual(sheet.read_sample_sheet(data, "s.tsv").rows[0].hosts, ["SAC"])
 
     def test_a_sheet_with_only_a_sample_column_is_reported(self):
-        reading = sheet.read_sample_sheet(b"sample,r1\nA1,A1_R1.fastq.gz\n", "s.csv")
+        reading = sheet.read_sample_sheet(b"sample\nA1\n", "s.csv")
         self.assertEqual(reading.rows, [])
         self.assertTrue(any("only a sample column" in note for note in reading.notes))
 

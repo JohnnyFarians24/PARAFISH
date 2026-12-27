@@ -1,5 +1,24 @@
 # DEVLOG
 
+## 2026-12-27 — Plan 5.2, the rest: the sample sheet makes the samples; version 1.2.0-rc2
+
+**Before.** The sheet described samples that were already loaded. Which files belong to a sample was guessed
+from their names (`_R1`/`_R2`), and the sheet was matched to the result by name too.
+
+**Now.** With the columns `r1` and `r2`, each row says which files its sample has, and gives its type, host,
+tissue and the other fields directly (`core/sheet_samples.py`). On the Samples page a preview shows every
+sample, and the mistakes with their row: a file that is not there (with the closest name), one used by two
+samples, a pair with one file twice, an unknown marker. Those rows are not made and the button says how many.
+In a run file, `sheet = "samples.xlsx"` in `[reads]` does the same, and there any mistake stops the run.
+
+**Files.** They are found by name, so a path written on another computer also serves. A full path is used only if
+it is in a folder PARAFISH may read. The columns of other programs are accepted (`fastq_1`, `forwardReads`...).
+The marker is no longer kept as one of the sheet's fields: it is the sample's marker.
+
+**Checks.** 1225 tests pass, 2 skipped (1207 before). In Chrome, three rows with one wrong file gave two samples, which
+were still there after a reload. The sheet of the 141 samples of the thesis has no file columns; a sheet of
+that size and shape (a total and a sheet per host) was made for the test.
+
 ## 2026-12-27 — MIDORI2 is checked by the files inside its zip
 
 **MIDORI2.** Its publisher's list of checksums has the 1,745 files of the release, not the zips that Zenodo

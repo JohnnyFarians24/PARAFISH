@@ -367,7 +367,11 @@ use outside Docker. The top bar shows a `Tools n/m` badge naming any missing too
    prevalence method); every control is kept out of diversity and prevalence. All of this
    can come from the lab's **sample sheet** (Excel or CSV; a template is on the page): host,
    sample type, tissue, individual, site, date and any other column (Season...), each of
-   which can become the group used by the ordination and PERMANOVA.
+   which can become the group used by the ordination and PERMANOVA. With the columns `r1` and
+   `r2` (and `marker`), the sheet also **makes the samples**: it says which files each one has,
+   so their names do not have to follow a pattern. The files are looked for by name among the
+   uploaded ones and in the server folder that is open, with its sub-folders. A row with a
+   mistake (a file that does not exist, or that two samples use) is shown and not made.
 3. **Setup**: choose the primer preset (18S V4, three COI pairs, or one of 12S or 16S) or type the primers, the
    method (OTUs, ASVs or both), the reference sources and the tree mode (fast, robust or
    hybrid). Read the **Machine resources** panel before starting.
@@ -457,6 +461,7 @@ db_sources = ["silva", "pr2"]    # also bold, ncbi, "pkg:<name>"
 
 [reads]
 folder = "my_reads"              # relative to this file
+# sheet = "samples.xlsx"         # which files each sample has (columns sample_id, r1, r2)
 
 [vsearch]                        # settings, by the names in PROVENANCE.txt
 primer_preset = "18S_V4_TAReuk"

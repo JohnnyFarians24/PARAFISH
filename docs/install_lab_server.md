@@ -23,8 +23,8 @@ the results can be cited:
 ```bash
 git clone https://github.com/JohnnyFarians24/PARAFISH.git ~/parafish
 cd ~/parafish
-git tag --list            # pick the newest, e.g. v1.2.0-rc1
-git checkout v1.2.0-rc1
+git tag --list            # pick the newest, e.g. v1.2.0-rc2
+git checkout v1.2.0-rc2
 ```
 
 ## 3. Put the references in place
@@ -158,6 +158,8 @@ command per person). For one person, an SSH tunnel is enough: `ssh -L 8050:local
    mostly in the blanks are flagged as contaminants and are not counted as detections.
    The type can also be set per sample in the table. **Group samples by** turns a column
    (Season, site, individual...) into the groups of the ordination and PERMANOVA.
+   If the sheet has the columns `r1` and `r2`, open the folder but do not press **Load**: drop
+   the sheet and press **Make the samples**.
 3. **Setup**:
    - **Primers**: choose the preset of the assay (18S V4 TAReuk; COI mlCOIintF/LoboR1;
      COI FishATL_Cocktail2; ...) or type the primers. A run whose reads do not carry the

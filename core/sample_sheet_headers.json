@@ -83,18 +83,43 @@
     "data de colheita",
     "data colheita"
   ],
-  "reads": [
+  "r1": [
     "r1",
-    "r2",
     "fastq",
     "fastq_r1",
-    "fastq_r2",
+    "fastq_1",
     "read1",
-    "read2",
+    "reads1",
+    "read_1",
     "forward",
-    "reverse",
+    "forward_reads",
+    "forwardreads",
+    "forward-absolute-filepath",
     "file",
-    "ficheiro"
+    "ficheiro",
+    "ficheiro r1",
+    "ficheiro_r1"
+  ],
+  "r2": [
+    "r2",
+    "fastq_r2",
+    "fastq_2",
+    "read2",
+    "reads2",
+    "read_2",
+    "reverse",
+    "reverse_reads",
+    "reversereads",
+    "reverse-absolute-filepath",
+    "ficheiro r2",
+    "ficheiro_r2"
+  ],
+  "marker": [
+    "marker",
+    "marcador",
+    "gene",
+    "locus",
+    "marker_gene"
   ],
   "sample_type_values": {
     "sample": [

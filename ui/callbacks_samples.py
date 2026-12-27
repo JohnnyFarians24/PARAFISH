@@ -179,6 +179,45 @@ def _write_uploaded_files(entries: list[dict], project_data: dict | None) -> tup
 	return run_root, written
 
 
+def _save_samples(samples: list[dict], files: list[dict], run_root, project_data) -> dict:
+	samples_store = {
+		"files": files,
+		"samples": samples,
+		"run_root": str(run_root),
+		"updated_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z"),
+	}
+	# Persist samples into the active project so they survive a project switch,
+	# browser restart, or a different machine.
+	active_id = (project_data or {}).get("active_id")
+	active_project = ((project_data or {}).get("projects") or {}).get(active_id)
+	if active_id and active_project is not None:
+		from core.project_store import save_project_bundle
+
+		save_project_bundle(active_id, active_project, samples_store)
+	return samples_store
+
+
+def store_made_samples(made: list[dict], files: list[dict], project_data, existing_samples_data) -> tuple[dict, dict]:
+	"""Plan 5.2: the samples a sheet made, in the store. They replace the ones that had the same files."""
+	used = {path for sample in made for path in (sample["r1_path"], sample["r2_path"]) if path}
+	kept = [sample for sample in (existing_samples_data or {}).get("samples") or [] if not used & {sample.get("r1_path"), sample.get("r2_path")}]
+	taken = {sample.get("internal_id") for sample in kept}
+	for sample in made:
+		name, number = sample["internal_id"], 1
+		while sample["internal_id"] in taken:
+			number += 1
+			sample["internal_id"] = sample["internal_sample_id"] = f"{name}_{number}"
+		taken.add(sample["internal_id"])
+	known = (existing_samples_data or {}).get("files") or []
+	paths = {item.get("path") for item in known}
+	files = known + [item for item in files if item["path"] in used - paths]
+	run_root = project_run_dir(project_data)
+	run_root.mkdir(parents=True, exist_ok=True)
+	run_config = build_run_config(project_data, {"samples": made})
+	run_config.dada2_params["ref_fasta"] = resolve_default_dada2_reference()
+	return _save_samples(kept + made, files, run_root, project_data), serialize_run_config(run_config)
+
+
 def _samples_from_files(written_files: list[dict], run_root: Path, project_data, existing_samples_data, headline: str, preview: str | None = None, location: str | None = None):
 	"""Samples from FASTQ files already on disk (uploaded, or in a server data folder), merged into the store."""
 	filenames_only = [item["filename"] for item in written_files]
@@ -233,20 +272,7 @@ def _samples_from_files(written_files: list[dict], run_root: Path, project_data,
 				sample["r1_path"] = match["path"]
 				sample["paths"]["r1"] = match["path"]
 		sample["r2_path"] = sample.get("r2_path") or None
-	samples_store = {
-		"files": merged_files,
-		"samples": merged_samples,
-		"run_root": str(run_root),
-		"updated_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z"),
-	}
-	# Persist samples into the active project so they survive a project switch,
-	# browser restart, or a different machine.
-	active_id = (project_data or {}).get("active_id")
-	active_project = ((project_data or {}).get("projects") or {}).get(active_id)
-	if active_id and active_project is not None:
-		from core.project_store import save_project_bundle
-
-		save_project_bundle(active_id, active_project, samples_store)
+	samples_store = _save_samples(merged_samples, merged_files, run_root, project_data)
 	return (
 		samples_store,
 		serialize_run_config(run_config),
