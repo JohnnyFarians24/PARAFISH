@@ -34,6 +34,7 @@ Everything lives under one folder, `HOST_DB_ROOT` (here `/data/parafish_dbs`):
 ```bash
 export HOST_DB_ROOT=/data/parafish_dbs
 mkdir -p $HOST_DB_ROOT/silva $HOST_DB_ROOT/pr2 $HOST_DB_ROOT/taxdump $HOST_DB_ROOT/packages $HOST_DB_ROOT/refs $HOST_DB_ROOT/bold_db $HOST_DB_ROOT/blast_db
+mkdir -p /data/parafish_runs                 # the runs (HOST_RUNS_DIR): Docker would make it as root
 ```
 
 SILVA, PR2 and the NCBI taxonomy are installed by one command once the application is running

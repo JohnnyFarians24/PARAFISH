@@ -59,6 +59,9 @@ class Remote:
     sums: str = ""
     # The publisher may not have the file of sums; then only the gzip's own check is left.
     sums_may_be_missing: bool = False
+    # For a zip whose publisher gives the checksums of the files in it, not of the zip:
+    # ``(name, sha256)`` of the ones used.
+    inside: Tuple[Tuple[str, str], ...] = ()
 
     @property
     def name(self) -> str:
@@ -106,7 +109,14 @@ CATALOGUE: Dict[str, Reference] = {
             "public domain (NCBI); submitters may claim rights to individual sequences", "18S", 0.5, package=True,
         ),
         Reference(
-            "midori2", "MIDORI2 COI, 12S and 16S", "GB273", (Remote(f"{_MIDORI}/MIDORI2_GB273_SINTAX.zip?download=1", sums=f"{_MIDORI}/release_sha256.txt?download=1"),),
+            "midori2", "MIDORI2 COI, 12S and 16S", "GB273", (
+                # From release_sha256.txt of the release (9 September 2026), which lists what is inside the zips.
+                Remote(f"{_MIDORI}/MIDORI2_GB273_SINTAX.zip?download=1", inside=(
+                    ("MIDORI2_UNIQ_NUC_GB273_CO1_SINTAX.fasta.gz", "d1fdbb40151e87259c7b7a57f077486bb7c3035f30f2fcb89ded84b0721af84a"),
+                    ("MIDORI2_UNIQ_NUC_GB273_srRNA_SINTAX.fasta.gz", "21e67d20bf9531cabdd32335057f84b991f4fe92954571ac30d1305d40a03b26"),
+                    ("MIDORI2_UNIQ_NUC_GB273_lrRNA_SINTAX.fasta.gz", "75be2258e8c913305cc166c2b2ab1fbba7e8ac43109ad280baa867723f902414"),
+                )),
+            ),
             "CC BY 4.0; cite Leray et al. 2022 (doi:10.1002/edn3.303)", "COI, 12S and 16S, optional: only used when chosen in Setup", 2.0, package=True,
         ),
     )
@@ -252,8 +262,35 @@ def _published_sum(text: str, name: str) -> str:
     return ""
 
 
+def _check_inside(path: Path, remote: Remote) -> str:
+    try:
+        with zipfile.ZipFile(path) as archive:
+            members = {name.rsplit("/", 1)[-1]: name for name in archive.namelist()}
+            for name, expected in remote.inside:
+                if name not in members:
+                    raise InstallError(f"{remote.name} has no {name}: its publisher changed the layout")
+                digest = hashlib.sha256()
+                with archive.open(members[name]) as source:
+                    for block in iter(lambda: source.read(1 << 20), b""):
+                        digest.update(block)
+                if digest.hexdigest() != expected:
+                    raise InstallError(_mismatch(f"{name}, in {remote.name},", "its publisher's checksum", "sha256", digest.hexdigest(), expected))
+    except (OSError, EOFError, zlib.error, zipfile.BadZipFile) as exc:
+        raise InstallError(f"{path.name} is damaged or incomplete ({exc}); nothing was installed") from exc
+    return "the publisher's checksums, kept in PARAFISH"
+
+
+def _mismatch(what: str, by: str, kind: str, found: str, expected: str) -> str:
+    return (
+        f"{what} does not match {by} ({kind} {found[:12]}..., expected {expected[:12]}...). It was damaged on the way, or changed at the source; "
+        "nothing was installed. Try again, and if it happens again do not use the file."
+    )
+
+
 def _check(path: Path, remote: Remote, sums: Optional[str]) -> str:
     """How the file was checked. Raises when it does not match."""
+    if remote.inside:
+        return _check_inside(path, remote)
     if remote.sha256:
         expected, kind, by = remote.sha256, "sha256", "the checksum in PARAFISH"
     else:
@@ -266,10 +303,7 @@ def _check(path: Path, remote: Remote, sums: Optional[str]) -> str:
             return "only the file's own integrity: no checksum was available"
     found = _hash(path, kind)
     if found != expected:
-        raise InstallError(
-            f"{remote.name} does not match {by} ({kind} {found[:12]}..., expected {expected[:12]}...). It was damaged on the way, or changed at the source; "
-            "nothing was installed. Try again, and if it happens again do not use the file."
-        )
+        raise InstallError(_mismatch(remote.name, by, kind, found, expected))
     return by
 
 
@@ -344,7 +378,18 @@ def _build_midori2(work: Path, version: str, say) -> None:
             say(f"  building the {marker} package")
             _build(["midori2", "--fasta", str(fasta), "--name", f"MIDORI2-{marker}", "--version", version, "--marker", marker, "--licence", CATALOGUE["midori2"].licence, "--out", str(work / marker)])
             fasta.unlink()
+            _names_were_read(work / marker, archive_path.name)
     archive_path.unlink()
+
+
+def _names_were_read(package: Path, source: str, rows: int = 2000) -> None:
+    """Refuse a package whose names were not understood: its runs would name nothing, and look finished."""
+    with gzip.open(package / "taxonomy.tsv.gz", "rt", encoding="utf-8") as handle:
+        columns = handle.readline().rstrip("\n").split("\t")
+        read = [dict(zip(columns, line.rstrip("\n").split("\t"))) for line, _ in zip(handle, range(rows))]
+    named = sum(bool(row.get("phylum") and row.get("species")) for row in read)
+    if named < len(read) / 2 or not read:
+        raise InstallError(f"{source}: only {named} of the first {len(read)} sequences have a phylum and a species as PARAFISH reads them: its publisher changed the format")
 
 
 def _whole(name: str, folder: Path) -> bool:
