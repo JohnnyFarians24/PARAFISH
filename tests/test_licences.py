@@ -1,6 +1,7 @@
 """Plan 7.4: nothing enters the image, the references or the repository without a licence written down."""
 
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -71,9 +72,10 @@ def test_a_bold_package_says_it_can_be_shared_and_how():
 def test_every_public_test_file_is_listed():
     folder = ROOT / "tests" / "data" / "public"
     listed = [re.compile(re.escape(name.rsplit("/", 1)[-1]).replace(r"\*", ".*")) for name in re.findall(r"`([^`]+)`", TEXT.split("## Data in the repository")[1])]
-    import subprocess
-
-    done = subprocess.run(["git", "ls-files", "references", "reads"], cwd=folder, capture_output=True, text=True)
+    try:
+        done = subprocess.run(["git", "ls-files", "references", "reads"], cwd=folder, capture_output=True, text=True)
+    except FileNotFoundError:  # the image has no git
+        pytest.skip("git is not installed")
     tracked = {line.split("/")[1] for line in done.stdout.splitlines()}
     if not tracked:
         pytest.skip("not a git clone")
