@@ -8,7 +8,7 @@ in this order, and a reader should never need to leave it to answer them:
 3. *Where are the files?* — exports, with anything missing explained rather than hidden.
 
 Layer 1 is everything above the fold. Layer 2 is the full tables. Layer 3 is the log and
-the reproducibility block.
+the methods text with its citations.
 """
 
 from __future__ import annotations
@@ -210,7 +210,22 @@ def layout():
             ),
 
             # ── Bloco H — Reproducibility (Layer 3) ──────────────────
-            details("Reproducibility — tools, parameters and versions", dcc.Loading(html.Div(id="results-repro"), type="dot")),
+            details(
+                "Methods text, citations and settings",
+                html.Div(
+                    [
+                        html.Div(
+                            [
+                                html.Button("Download methods.md", id="btn-download-methods", className="btn-parafish"),
+                                html.Button("Download references.bib", id="btn-download-bib", className="btn-parafish"),
+                            ],
+                            style={"display": "flex", "gap": "10px", "flexWrap": "wrap", "marginBottom": "10px"},
+                        ),
+                        dcc.Download(id="results-download-methods"),
+                        dcc.Loading(html.Div(id="results-repro"), type="dot"),
+                    ]
+                ),
+            ),
             details("Run log", html.Div(id="results-logs", className="monospace")),
 
             html.Div(html.Button("New Run", id="btn-new-run", className="btn-parafish"), style={"marginTop": "16px"}),

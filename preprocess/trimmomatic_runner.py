@@ -53,6 +53,8 @@ def _run_command(command: List[str], log_path: Path) -> subprocess.CompletedProc
 
 
 SKIPPED_FILE = "trim_skipped.json"
+# Seed mismatches, palindrome and simple clip thresholds: the values of the Trimmomatic manual.
+ILLUMINACLIP = "2:30:10"
 
 
 def quality_trim_skipped(sample: Sample, config: RunConfig) -> bool:
@@ -188,7 +190,7 @@ def _run_trimmomatic(sample: Sample, config: RunConfig) -> StepOutput:
             str(r1_unpaired),
             str(r2_out),
             str(r2_unpaired),
-            f"ILLUMINACLIP:{adapter_path}:2:30:10",
+            f"ILLUMINACLIP:{adapter_path}:{ILLUMINACLIP}",
             f"LEADING:{config.trimmomatic_params.get('leading', 3)}",
             f"TRAILING:{config.trimmomatic_params.get('trailing', 3)}",
             f"SLIDINGWINDOW:{config.trimmomatic_params.get('window_size', 4)}:{config.trimmomatic_params.get('window_quality', 20)}",
@@ -205,7 +207,7 @@ def _run_trimmomatic(sample: Sample, config: RunConfig) -> StepOutput:
             "-phred33",  # see the PE branch: avoids "Unable to detect quality encoding"
             str(sample.paths.r1),
             str(r1_out),
-            f"ILLUMINACLIP:{adapter_path}:2:30:10",
+            f"ILLUMINACLIP:{adapter_path}:{ILLUMINACLIP}",
             f"LEADING:{config.trimmomatic_params.get('leading', 3)}",
             f"TRAILING:{config.trimmomatic_params.get('trailing', 3)}",
             f"SLIDINGWINDOW:{config.trimmomatic_params.get('window_size', 4)}:{config.trimmomatic_params.get('window_quality', 20)}",

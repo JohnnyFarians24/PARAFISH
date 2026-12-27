@@ -1,5 +1,45 @@
 # DEVLOG
 
+## 2026-12-27 — Plan 5.4: the methods text and the citations of a run
+
+**Before.** Results had a block to paste into a paper, made of a list of settings. It took them from the browser
+and the versions from the programs installed now, so it could describe something other than what ran. After a
+new run it also stayed at "No run." until the page was reloaded.
+
+**Now.** `core/methods_text.py` writes the text from the record of the run: the reads, OTUs, ASVs, taxonomy,
+detections and trees, with the version, the settings and the article of each program and reference. It is in the ZIP
+(`methods.md`, `references.bib`), on the Results page, and from `parafish methods <run folder>`.
+
+- Only what ran is in it. A reference that failed or was skipped is in the notes, with the reason. DADA2 alone
+  does not use the trimmed and merged reads, so then the text does not mention them.
+- What a run did not record is written as `[not recorded]` and noted, never filled in.
+- The notes also say: changed code, few bootstrap trees, a tree that changed method, searches on servers whose
+  database changes, the licence of each reference package.
+
+**The record** has four things more: the version of PARAFISH, the Trimmomatic adapters, whether reads without
+primers are discarded, and the BLAST limits of the reference packages.
+
+**Citations.** 29 works in `core/citations.py`, checked against PubMed (four against the publisher's page or a library
+catalogue). PARAFISH is cited by the DOI of all its versions with the version that ran; the DOI of one version exists
+only after its release, so a note asks for it.
+
+**Checks.** 1333 tests pass, 2 skipped (1225 before). A record where no two settings have the same value is changed one
+setting at a time, and the text has to change with it; every number in the text has to be in the record. The
+three public runs are described with nothing missing. In Chrome, the text appears when the run ends and both files download.
+
+**The Guadiana fish samples with the real MIDORI2 GB273** (PRJNA1334324, 39 samples of 12S MiFish and 37 of 16S; the
+test of plan 2.7 had used RefSeq). Species with 10 reads or more, OTUs / ASVs / both:
+
+| Marker | Reads in OTUs | Fish reads | OTUs | ASVs | Both methods |
+|---|---|---|---|---|---|
+| 12S | 2,362,306 | 52.9% | 47 | 45 | 44 |
+| 16S | 2,081,104 | 52.2% | 54 | 57 | 53 |
+
+The two markers share 29 of the 68 species found by both methods. The main ones are those of the estuary: *Sardina
+pilchardus*, *Pomatoschistus microps*, *Engraulis encrasicolus*, *Solea senegalensis*. Some names need a look before they are
+believed, since the reference may lack the local species: *Himantura leoparda*, *Parapristipoma trilineatum* (12S). In 16S the
+anchovy stops at the genus: *E. encrasicolus* and *E. eurystole* have the same sequence there.
+
 ## 2026-12-27 — Plan 5.2, the rest: the sample sheet makes the samples; version 1.2.0-rc2
 
 **Before.** The sheet described samples that were already loaded. Which files belong to a sample was guessed

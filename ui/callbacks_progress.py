@@ -23,7 +23,7 @@ from analysis.feature_set_comparison import build_feature_set_comparison
 from analysis.single_end import EndChoice, choose_end, holds_whole_fragment
 from analysis.vsearch_runner import run_vsearch_filter_sample, run_vsearch_pool_and_cluster
 from core import stage_reuse
-from core.config import MIN_UNIQUE_SIZE, NCBI_USE_LOCAL_DB, get_db_paths
+from core.config import DISCARD_UNTRIMMED, MIN_UNIQUE_SIZE, NCBI_USE_LOCAL_DB, TRIMMOMATIC_ADAPTERS, TRIMMOMATIC_ADAPTERS_PE, get_db_paths
 from core.preflight import preflight_notes
 from core.progress_writer import append_log, read_progress, start_heartbeat, write_progress, write_progress_state
 from core.storage import _apply_cleanup_post_run
@@ -102,7 +102,9 @@ def _recorded_parameters(run_config, requested_sources, ncbi_local: bool) -> dic
     expressions the Databases stage uses further down in ``_run_pipeline_thread`` (the
     NCBIConfig/BOLDConfig construction) — if one changes, change the other.
     """
+    from databases.reference_package import BLAST_EVALUE, BLAST_TASK, MIN_QUERY_COVERAGE
     from databases.taxonomy_runner import SINTAX_RANDSEED
+    from preprocess.trimmomatic_runner import ILLUMINACLIP
 
     vsearch_params = dict(run_config.vsearch_params or {})
     databases = {
@@ -130,10 +132,19 @@ def _recorded_parameters(run_config, requested_sources, ncbi_local: bool) -> dic
             "mode": int(bold_params.get("mode", 2)),
             "thresholds": list(BOLDConfig.__dataclass_fields__["thresholds"].default_factory()),
         }
+    # Plan 5.4: what the code fixes and the methods text has to say, recorded like the rest.
+    if any(str(source).startswith("pkg:") for source in requested_sources):
+        databases["reference_packages"] = {"task": BLAST_TASK, "min_query_coverage": MIN_QUERY_COVERAGE, "evalue": BLAST_EVALUE}
+    paired = any(getattr(sample.mode, "value", sample.mode) == "PE" for sample in run_config.samples)
     phylo_mode = getattr(run_config, "phylo_mode", None)
     return {
         "enabled_stages": dict(run_config.enabled_stages or {}),
-        "trimmomatic": dict(run_config.trimmomatic_params or {}),
+        "cutadapt": {"discard_untrimmed": bool(DISCARD_UNTRIMMED)},
+        "trimmomatic": {
+            **(run_config.trimmomatic_params or {}),
+            "adapters": Path(TRIMMOMATIC_ADAPTERS_PE if paired else TRIMMOMATIC_ADAPTERS).name,
+            "illuminaclip": ILLUMINACLIP,
+        },
         "pear": dict(run_config.pear_params or {}),
         "vsearch": vsearch_params,
         "dada2": dict(run_config.dada2_params or {}),
@@ -357,6 +368,12 @@ def _run_provenance(run_config, run_config_data) -> dict:
         block["parafish_commit"] = git_commit()
     except Exception:
         block["parafish_commit"] = "unknown"
+    try:
+        from core.export import parafish_version
+
+        block["parafish_version"] = parafish_version()
+    except Exception:
+        block["parafish_version"] = "unknown"
     try:
         from core.export import git_tree_state
 

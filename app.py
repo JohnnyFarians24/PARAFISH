@@ -67,7 +67,7 @@ def create_app() -> Any:
 	@server.route("/download/run_zip")
 	def _download_run_zip():
 		from flask import abort, request, send_file
-		from core.export import build_run_zip
+		from core.export import run_zip
 
 		run_dir = request.args.get("run_dir", "")
 		if not run_dir:
@@ -84,14 +84,7 @@ def create_app() -> Any:
 		except Exception:
 			abort(500)
 		run_id = Path(run_dir).name
-		stage_outputs = {
-			"qc": state.get("qc_record"),
-			"preprocess": state.get("preprocess_record"),
-			"analysis": state.get("analysis_record"),
-			"databases": state.get("db_record"),
-			"phylo": state.get("phylo_record"),
-		}
-		buf = build_run_zip(run_id, stage_outputs, run_dir=run_dir)
+		buf = run_zip(run_dir, state)
 		return send_file(buf, mimetype="application/zip", as_attachment=True, download_name=f"{run_id}.zip")
 
 	@server.route("/health")

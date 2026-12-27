@@ -301,7 +301,7 @@ class DownloadTests(_Folders):
         (self.run / "progress.json").write_text(json.dumps(state), encoding="utf-8")
         response = self._get(f"/download/run_zip?run_dir={self.run}")
         names = zipfile.ZipFile(io.BytesIO(response.data)).namelist()
-        self.assertEqual(sorted(Path(name).name for name in names), ["S1_R1_trimmed.fastq", "taxonomy_summary.csv"])
+        self.assertEqual(sorted(Path(name).name for name in names), ["PROVENANCE.txt", "S1_R1_trimmed.fastq", "methods.md", "references.bib", "taxonomy_summary.csv"])
 
     def test_messages_in_the_record_are_kept(self):
         record = {"error_message": "vsearch: failed", "n": 3, "files": {"x": str(self.run / "missing.csv")}}
