@@ -1,5 +1,20 @@
 # DEVLOG
 
+## 2026-12-27 — The nine updates of Dependabot, in one
+
+Dependabot opened nine pull requests (#3 to #11). Each changed `requirements.txt` or the workflows, but not the locks, so none could
+be accepted as it was. This does the same as all of them, with the locks, `docker/env-manifest.txt` and `docker/licences.tsv`.
+
+- **Dash 4.4.1 → 4.5.2** is the only package that changes in the image. The other four only raise the oldest version accepted, to
+  the one already in the locks.
+- **GitHub's actions:** checkout 7.0.1, setup-python 7.1.0, upload-artifact 7.0.2, setup-micromamba 3.2.1. Each commit was compared with
+  the tag of the project it comes from.
+- Dependabot now makes one pull request for the actions and one for the packages, instead of one for each.
+
+**Checks.** 1456 tests pass, 6 skipped, the golden tables unchanged. The tutorial was done in Chrome with both versions of Dash: the same
+`otu_matrix.csv`, and the pictures of every page equal except for times and the name of the run. The last letters of a
+name typed very fast in the sample table no longer swap: 0 of 32 attempts, 4 of 32 before.
+
 ## 2026-12-27 — Plan 5.1: a documentation site
 
 **Before.** The documentation was one README of 642 lines, with the installation, every setting, every output and the tests one

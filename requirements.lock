@@ -455,9 +455,9 @@ cutadapt==5.2 \
     --hash=sha256:dd3c7f776c2193ba7a9c11efb01588177b599ab53ddbe037ecc6eb70662b87ce \
     --hash=sha256:ecea382af4ae7c81e9294d12513fc4fa096922fc1fced012c1c72afcef2bc605
     # via -r requirements.txt
-dash==4.4.1 \
-    --hash=sha256:72120a91b10ee4d73f9446efd5d6a4ec218086feed7b1b479d2259844d1f658f \
-    --hash=sha256:9356ca7856bc496c12c5b6de5978aaf783e090d07450ee395ade1c0c2cbdf816
+dash==4.5.2 \
+    --hash=sha256:45315b145e51026ca6fdcf7026f0d118369ad73177b41430b1d7ebc01a283e2b \
+    --hash=sha256:750be00b0e3c372288d7d1cd2fc5fb9bd9f0be2e7cbaedb6af1e6ff8ab2dc65c
     # via
     #   -r requirements.txt
     #   dash-bootstrap-components
