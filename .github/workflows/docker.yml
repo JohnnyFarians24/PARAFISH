@@ -108,6 +108,18 @@ jobs:
           grep -q "Runs folder   /data/runs" ci_logs/02_host_paths.txt
           grep -q "Not used" ci_logs/02_host_paths.txt
 
+      # Plan 7.4: every Conda package that comes with a licence text (docker/licences.tsv) has it in the image.
+      - name: Licence texts inside the image
+        run: |
+          docker run --rm parafish:ci bash -c '
+            missing=0
+            while IFS=$(printf "\t") read -r installer package version licence text source; do
+              [ "$installer" = conda ] && [ "$text" = yes ] || continue
+              ls "$MAMBA_ROOT_PREFIX/share/third-party-licences/$package-$version"-*/* >/dev/null 2>&1 || { echo "no text: $package $version"; missing=1; }
+            done < /app/docker/licences.tsv
+            ls "$MAMBA_ROOT_PREFIX/share/third-party-licences" | wc -l
+            exit $missing'
+
       - name: Test suite inside the image
         run: |
           set -o pipefail
