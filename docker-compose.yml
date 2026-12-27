@@ -27,6 +27,10 @@ x-parafish-environment: &parafish-environment
   PARAFISH_RUN_MODE: queue
   PARAFISH_PROJECTS_DIR: /data/runs/_projects
   PARAFISH_REFS_DIR: /data/refs
+  # Always the mounted folder, whatever .env says for runs without Docker: HOST_RUNS_DIR
+  # chooses where it is on the computer.
+  RUNS_DIR: /data/runs
+  PARAFISH_DATA_ROOTS: ${PARAFISH_DATA_ROOTS:-Reads=/data/reads}
 
 services:
   parafish:

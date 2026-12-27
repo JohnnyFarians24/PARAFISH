@@ -105,7 +105,7 @@ or skipped. The largest peak measured in the evaluation was 2.6 GB.
 git clone https://github.com/JohnnyFarians24/PARAFISH.git
 cd PARAFISH
 cp .env.example .env
-# edit .env: at least DB_SILVA_PATH, DB_PR2_PATH and RUNS_DIR (see Configuration)
+# edit .env if needed (see Configuration); nothing in it has to change to start
 docker compose build --build-arg PARAFISH_COMMIT=$(git rev-parse HEAD)
 docker compose up
 ```
@@ -270,6 +270,8 @@ be given as a path when the pipeline runs from the command line.
 ## Configuration (`.env`)
 
 Copy `.env.example` to `.env` and edit it. Every variable is read by `core/config.py`.
+The same `.env` serves runs with and without Docker: inside the container, paths that exist only on the
+computer are not used (`parafish check` lists them), and the runs always go to `HOST_RUNS_DIR`.
 
 ### Database paths
 

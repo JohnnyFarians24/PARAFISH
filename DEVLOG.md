@@ -1,5 +1,26 @@
 # DEVLOG
 
+## 2026-12-27 — A `.env` made for runs without Docker works in the container too
+
+**The problem.** Found on the first real installation of 1.2.0-rc1. `docker compose` hands `.env` to the container.
+One written for runs without Docker has paths of the computer (`/home/me/Trimmomatic-0.39/...`): Trimmomatic
+and BLAST were "not found" although the image has them, SILVA was looked for where it is not, and `RUNS_DIR`
+was a folder inside the container, so the runs would be lost when it is replaced.
+
+**The fix.** In the container, path variables that point to nothing there are not used, and the programs of the
+image and the installed references are (`core/config.py`). A path under `/data` that does not exist is still
+reported, since that is a mistake. `docker-compose.yml` always writes the runs to the mounted folder.
+`parafish check` lists what was left out.
+
+**The first install of MIDORI2.** SILVA was downloaded and matched its publisher's checksum. MIDORI2 was
+downloaded and refused: its name was not found in the publisher's file of checksums. That file is now read in
+any usual layout, and the message shows how it begins when the name is not there.
+
+**Tests.** 1202 tests pass, 2 skipped (1191 before). The Docker workflow runs `parafish check` with such paths.
+A test of the references failed when its file was run alone; fixed.
+
+**Not checked.** MIDORI2's own file of checksums: its site is not reachable from the machine this was written on.
+
 ## 2026-12-26 — Plan 2.7: 12S and 16S of fish, and reads of one side only
 
 **Markers.** 12S and 16S are markers now, and mean the mitochondrial genes. Four primer pairs: MiFish-U/E and

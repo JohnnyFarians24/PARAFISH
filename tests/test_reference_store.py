@@ -227,6 +227,13 @@ class TestWhenItGoesWrong:
         with pytest.raises(InstallError, match="does not have it"):
             store.fetch("taxdump", say=lambda _line: None)
 
+    @pytest.mark.parametrize("line", ["{sum}  {name}", "{sum} *./files/{name}", "{name}\t{sum}", "SHA256 ({name}) = {sum}", "{name},{SUM},442000000"])
+    def test_the_usual_layouts_of_a_file_of_checksums(self, line):
+        digest, name = "ab" * 32, "MIDORI2_GB273_SINTAX.zip"
+        text = "\n".join(line.format(name=other, sum=value, SUM=value.upper()) for other, value in ((f"x_{name}", "cd" * 32), (f"{name}.old", "ef" * 32), (name, digest)))
+        assert store._published_sum(text, name) == digest
+        assert store._published_sum(text, "another.zip") == ""
+
     def test_an_archive_with_another_layout_leaves_nothing(self, site):
         empty = io.BytesIO()
         zipfile.ZipFile(empty, "w").close()
