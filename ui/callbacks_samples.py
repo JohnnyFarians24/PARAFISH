@@ -533,29 +533,18 @@ def register_callbacks(app: Any) -> None:
 
 	@app.callback(
 		Output("store-samples", "data", allow_duplicate=True),
-		Input({"type": "sample-checkbox", "index": ALL}, "value"),
+		Input({"type": "sample-checkbox", "index": ALL, "table": ALL}, "value"),
 		State("store-samples", "data"),
 		prevent_initial_call=True,
 	)
-	def _update_sample_selection(checkbox_values, samples_data):
-		if not callback_context.triggered or samples_data is None:
-			raise PreventUpdate
-		samples = (samples_data or {}).get("samples") or []
-		triggered_ids = [t["prop_id"].split(".")[0] for t in callback_context.triggered]
-		for raw_id, values in zip(triggered_ids, checkbox_values):
-			try:
-				import json
-				id_dict = json.loads(raw_id)
-				sample_index = id_dict.get("index")
-			except Exception:
-				continue
-			for sample in samples:
-				if sample.get("internal_id") == sample_index:
-					sample["selected"] = bool(values)
-		return {**samples_data, "samples": samples}
+	def _update_sample_selection(_checkbox_values, samples_data):
+		return _apply_per_sample_edit(samples_data, "selected", bool, default=True)
 
-	def _apply_per_sample_edit(values, samples_data, field, coerce):
-		"""Write one edited cell back into the sample store, keyed by pattern id.
+	def _apply_per_sample_edit(samples_data, field, coerce, default=None):
+		"""Write the edited cells back into the sample store, keyed by pattern id.
+
+		The value comes with the cell that changed. It cannot be taken by position from the
+		values of the callback: those are of every cell, and the edited one is any of them.
 
 		Re-rendering the sample table recreates these inputs, which fires the
 		callback again with unchanged values. Bailing out when nothing actually
@@ -568,16 +557,16 @@ def register_callbacks(app: Any) -> None:
 		samples = (samples_data or {}).get("samples") or []
 		by_id = {sample.get("internal_id"): sample for sample in samples}
 		changed = False
-		for trigger, value in zip(callback_context.triggered, values):
+		for trigger in callback_context.triggered:
 			try:
-				sample_index = json.loads(trigger["prop_id"].split(".")[0]).get("index")
+				sample_index = json.loads(trigger["prop_id"].rsplit(".", 1)[0]).get("index")
 			except (ValueError, KeyError):
 				continue
 			sample = by_id.get(sample_index)
 			if sample is None:
 				continue
-			new_value = coerce(value)
-			if sample.get(field) != new_value:
+			new_value = coerce(trigger.get("value"))
+			if sample.get(field, default) != new_value:
 				sample[field] = new_value
 				changed = True
 		if not changed:
@@ -586,15 +575,15 @@ def register_callbacks(app: Any) -> None:
 
 	@app.callback(
 		Output("store-samples", "data", allow_duplicate=True),
-		Input({"type": "sample-type", "index": ALL}, "value"),
+		Input({"type": "sample-type", "index": ALL, "table": ALL}, "value"),
 		State("store-samples", "data"),
 		prevent_initial_call=True,
 	)
-	def _update_sample_type(type_values, samples_data):
+	def _update_sample_type(_type_values, samples_data):
 		# Plan 1.7: the type decides is_control too (every control stays out of diversity).
 		from core.models import SAMPLE, sample_type_of
 
-		updated = _apply_per_sample_edit(type_values, samples_data, "sample_type", lambda value: sample_type_of(value))
+		updated = _apply_per_sample_edit(samples_data, "sample_type", lambda value: sample_type_of(value))
 		for sample in updated.get("samples") or []:
 			sample["sample_type"] = sample_type_of(sample.get("sample_type"), bool(sample.get("is_control")) and not sample.get("sample_type"))
 			sample["is_control"] = sample["sample_type"] != SAMPLE
@@ -602,19 +591,19 @@ def register_callbacks(app: Any) -> None:
 
 	@app.callback(
 		Output("store-samples", "data", allow_duplicate=True),
-		Input({"type": "sample-group", "index": ALL}, "value"),
+		Input({"type": "sample-group", "index": ALL, "table": ALL}, "value"),
 		State("store-samples", "data"),
 		prevent_initial_call=True,
 	)
-	def _update_sample_group(group_values, samples_data):
-		return _apply_per_sample_edit(group_values, samples_data, "group", lambda value: (str(value).strip() or None) if value else None)
+	def _update_sample_group(_group_values, samples_data):
+		return _apply_per_sample_edit(samples_data, "group", lambda value: (str(value).strip() or None) if value else None)
 
 	@app.callback(
 		Output("store-samples", "data", allow_duplicate=True),
-		Input({"type": "sample-host", "index": ALL}, "value"),
+		Input({"type": "sample-host", "index": ALL, "table": ALL}, "value"),
 		State("store-samples", "data"),
 		prevent_initial_call=True,
 	)
-	def _update_sample_host(host_values, samples_data):
+	def _update_sample_host(_host_values, samples_data):
 		# Plan 1.6: the declared host species, written like a binomial.
-		return _apply_per_sample_edit(host_values, samples_data, "host", lambda value: (" ".join(str(value).replace("_", " ").split()) or None) if value else None)
+		return _apply_per_sample_edit(samples_data, "host", lambda value: (" ".join(str(value).replace("_", " ").split()) or None) if value else None)

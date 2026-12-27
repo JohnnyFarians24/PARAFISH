@@ -139,7 +139,7 @@ def register_callbacks(app: Any) -> None:
             (s.get("marker") for s in samples), {"primer_preset": primer_preset}
         )
         return (
-            render_sample_table(samples, selectable=True, run_marker=run_marker),
+            render_sample_table(samples, selectable=True, run_marker=run_marker, table="setup"),
             f"{selected} selected / {len(samples)} total",
         )
 

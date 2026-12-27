@@ -1,5 +1,29 @@
 # DEVLOG
 
+## 2026-12-27 — An edit in the sample table was stored for the wrong value
+
+**Before.** The callback of the sample table received the values of every cell and took the first one, whichever cell had
+changed. Any edit outside the first row stored the value of the first row:
+
+- unticking the second sample did not leave it out of the run;
+- a type, group or host written in the second row was lost, or replaced by the one of the first row.
+
+The table in Setup had the same ids as the one in Samples, so no edit made there was kept, in any row.
+
+**Now.** The value comes with the cell that changed, and each table has its own ids.
+
+**Which runs it touches.** Runs started from the page after editing the table by hand, in any row but the first or in Setup.
+Runs from a run file or the command line, and what a sample sheet fills in, do not go through that code. The selection has
+been wrong since the first version, the other columns since they exist. To check a run, compare its samples, types, groups
+and hosts with what was meant: they are in `progress.json`, in the folder of the run.
+
+**Checks.** 1412 tests pass, 6 skipped (1384 before). The new ones send what the browser sends, for each column, row and
+table: 22 of the 28 fail on the old code. Tried in Chrome too, with two samples, in both tables. Found by doing the tutorial of
+plan 5.1, where the host of the second sample did not stay.
+
+**Seen, not changed.** Typing faster than a person usually does (60 ms a key or less) can swap the last letters in these
+fields: Dash puts the cursor back after each key. What is shown is what is stored.
+
 ## 2026-12-27 — Plan 4.1: the image is published, and named by its digest; version 1.2.0-rc3
 
 **Before.** Everyone cloned the repository and built the image, for several minutes. Two people with the same version could have
