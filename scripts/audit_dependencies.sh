@@ -8,7 +8,7 @@ while read -r id _; do
   case "$id" in ''|'#'*) continue ;; esac
   ignored+=(--ignore-vuln "$id")
 done < .github/pip-audit-ignore.txt
-for lock in requirements.lock requirements-dev.lock; do
+for lock in requirements.lock requirements-dev.lock docs/requirements.lock; do
   echo "== $lock"
   pip-audit -r "$lock" --require-hashes --disable-pip "${ignored[@]}"
 done

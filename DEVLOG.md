@@ -1,5 +1,36 @@
 # DEVLOG
 
+## 2026-12-27 — Plan 5.1: a documentation site
+
+**Before.** The documentation was one README of 642 lines, with the installation, every setting, every output and the tests one
+after the other. There was no tutorial, nothing on how far to trust a result, and the lists of settings were kept by hand.
+
+**Now.** A site with 17 pages, made by MkDocs from `docs/`, with one version for each release and *dev* for `main`. The README has 200
+lines and points to it. The same files can be read on GitHub.
+
+- **Tutorial.** The whole path with the synthetic 18S reads that are in the image, with pictures of a real run and the numbers it
+  gives. It ends by comparing the names with what was put in the samples, including the one that must stay without a name.
+- **Reading the results.** Consensus, support, reliability, host, detections, controls, and why a species name can be wrong.
+- **Windows, macOS and Linux.** The steps for each, and a table of what was tried, when and with what result. Only what someone
+  did is there as working: no Mac, and no Windows without WSL, was tried. The rest of plan 4.5 is to fill that table. The tutorial gives the
+  same `otu_matrix.csv` from the page and from the command line, so its MD5 is the test.
+- **Never different from the code.** The settings with their defaults, the primer pairs and the list of errors are written by
+  `scripts/build_docs.py` from Setup, the run file and `core/failures.py`. A test fails if a page is out of date, or if a new
+  setting has no explanation.
+- **Developer guide.** How a run goes through the code, adding a program or a reference, refreezing, releasing.
+
+**Also.** Setup said that a typed primer was removed by counting its bases. It is found by its sequence, and now it says so.
+
+**Checks.** 1456 tests pass, 6 skipped (1412 before). They check every link between pages, every picture and the generated parts; the `docs`
+workflow builds the site on each push and fails on a broken link. Publishing was rehearsed in a copy of the repository: first
+*dev*, then a version, then *dev* again. The image check copies the tutorial's reads out of the image, as the page says. The pages were opened in Chrome, light,
+dark and at the width of a phone.
+
+**Left to do.** Turn on GitHub Pages for the branch `gh-pages`, which exists after the first merge. A person from outside doing the
+tutorial alone is plan 5.6.
+
+**To keep in mind.** Material for MkDocs ends on 5 May 2027; its authors made a successor, Zensical, that reads the same `mkdocs.yml`.
+
 ## 2026-12-27 — An edit in the sample table was stored for the wrong value
 
 **Before.** The callback of the sample table received the values of every cell and took the first one, whichever cell had

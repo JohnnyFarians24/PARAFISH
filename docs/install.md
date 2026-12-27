@@ -3,6 +3,9 @@
 Nothing is built and the code is not needed: Docker downloads the published image, which was tested
 before it was published.
 
+The [documentation](https://johnnyfarians24.github.io/PARAFISH/) has the steps for Windows, macOS and Linux, which
+systems it was tried on, and a tutorial.
+
 ## What the computer needs
 
 - Linux, or Windows with WSL2 (run the commands in the WSL terminal), or macOS.

@@ -1,0 +1,96 @@
+# Plan 5.1: the documentation site. The pages are docs/*.md, which also read well on GitHub.
+# Build it: pip install --require-hashes -r docs/requirements.lock && mkdocs serve
+site_name: PARAFISH
+site_description: DNA metabarcoding of fish and their parasites, in the browser
+site_url: https://johnnyfarians24.github.io/PARAFISH/
+repo_url: https://github.com/JohnnyFarians24/PARAFISH
+repo_name: JohnnyFarians24/PARAFISH
+edit_uri: ""
+copyright: MIT License. The programs and references have licences of their own, listed in the repository.
+
+theme:
+  name: material
+  # No fonts from Google. The page asks only GitHub, for the numbers beside the name of the repository.
+  font: false
+  logo: assets/logo.png
+  favicon: assets/logo.png
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: blue grey
+      accent: teal
+      toggle:
+        icon: material/weather-night
+        name: Dark
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: blue grey
+      accent: teal
+      toggle:
+        icon: material/weather-sunny
+        name: Light
+  features:
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - search.highlight
+    - content.code.copy
+
+plugins:
+  - search
+  - mike:
+      alias_type: copy
+      canonical_version: latest
+
+extra:
+  version:
+    provider: mike
+
+extra_css:
+  - assets/site.css
+
+hooks:
+  - scripts/docs_hooks.py
+
+markdown_extensions:
+  - tables
+  - attr_list
+  - toc:
+      permalink: true
+  - pymdownx.highlight
+  - pymdownx.superfences
+
+exclude_docs: |
+  setup_docker.md
+  requirements.*
+
+validation:
+  links:
+    not_found: warn
+    anchors: warn
+    absolute_links: warn
+    unrecognized_links: warn
+  nav:
+    omitted_files: warn
+
+nav:
+  - Home: index.md
+  - Install:
+      - Install: install.md
+      - Windows, macOS and Linux: operating_systems.md
+      - Laboratory server: install_lab_server.md
+      - HTTPS, people and backups: admin/https_and_backups.md
+      - Settings of the machine: configuration.md
+  - Tutorial: tutorial.md
+  - Use:
+      - Running an analysis: running.md
+      - Reading the results: results.md
+      - Settings of a run: parameters.md
+      - Reference databases: references.md
+      - What a run writes: outputs.md
+      - Without the browser: command_line.md
+      - When something fails: troubleshooting.md
+  - About:
+      - Reproducibility: reproducibility.md
+      - Limits and measurements: limits.md
+      - Developer guide: developer.md

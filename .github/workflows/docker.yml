@@ -235,6 +235,12 @@ jobs:
           docker compose exec -T worker python scripts/queue_smoke.py wait /data/runs/ci/image_run 2>&1 | tee -a "$log"
           docker compose logs >> "$log" 2>&1
           test "$(stat -c %u data/runs/ci/image_run/progress.json)" = "$(id -u)"
+          # Plan 5.1: the tutorial takes its reads from the image.
+          mkdir -p data/reads/tutorial
+          for name in BLANK_R1 BLANK_R2 SPIKED_R1 SPIKED_R2; do
+            docker compose cp parafish:/app/tests/data/public/reads/SYN18S_$name.fastq.gz data/reads/tutorial/
+          done
+          docker compose exec -T parafish sh -c 'gzip -t /data/reads/tutorial/*.fastq.gz && test "$(ls /data/reads/tutorial | wc -l)" = 4'
           python3 -c "import json; found = json.load(open('data/runs/ci/image_run/progress.json'))['run_config']; print(found['parafish_image'], found['parafish_commit']); assert found['parafish_image'] == 'parafish:ci'" | tee -a "$log"
           docker compose down
 
