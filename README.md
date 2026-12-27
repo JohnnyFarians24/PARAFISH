@@ -101,6 +101,12 @@ or skipped. The largest peak measured in the evaluation was 2.6 GB.
 
 ## Installation
 
+**To use it:** download the archive of a version from the
+[releases page](https://github.com/JohnnyFarians24/PARAFISH/releases), extract it and run `docker compose up -d`. Nothing is
+built and the code is not needed: [docs/install.md](docs/install.md) (from version 1.2.0-rc3 on).
+
+**To change it, or to build the image yourself:**
+
 ```bash
 git clone https://github.com/JohnnyFarians24/PARAFISH.git
 cd PARAFISH
@@ -116,7 +122,8 @@ then not write to them (`parafish check` says so and gives the command that corr
 
 Then open <http://localhost:8050>.
 
-Passing `PARAFISH_COMMIT` writes the code version into the record of every run; without
+Every run records the version and commit of the code and, when it was made with a published image, the image's
+digest. Passing `PARAFISH_COMMIT` writes the code version into the record of every run; without
 it, the record shows the commit as `unknown`. Build from a **clean clone**: the Dockerfile
 copies the working directory, so local runs, test data or reference caches would end up in
 the image.
@@ -134,6 +141,10 @@ uv pip compile requirements.txt --python-version 3.13 --python-platform x86_64-m
 uv pip compile requirements-dev.txt -c requirements.lock --python-version 3.13 --python-platform x86_64-manylinux_2_28 --generate-hashes -o requirements-dev.lock
 conda-lock lock -f environment.yml -p linux-64 --lockfile conda-lock.yml
 ```
+
+A version tag (`v1.2.0`) publishes the image, after the checks below pass, as
+`ghcr.io/johnnyfarians24/parafish:1.2.0` (and `latest`, unless it is a test version such as `-rc3`), and prepares a draft
+release with the installation files. The tag has to be the version in `pyproject.toml`.
 
 The image is built and tested on GitHub by the `docker-validation` workflow, which checks
 its environment against `docker/env-manifest.txt`, lists the tool versions inside it, runs

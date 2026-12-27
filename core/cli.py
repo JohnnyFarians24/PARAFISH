@@ -28,13 +28,14 @@ OK, WARN, FAIL = "ok", "warning", "FAIL"
 def _version() -> str:
     from importlib.metadata import PackageNotFoundError, version
 
-    from core.export import git_commit
+    from core.export import git_commit, image_reference, parafish_version
 
     try:
         number = version("parafish")
     except PackageNotFoundError:
-        number = "(not installed as a package)"
-    return f"parafish {number}, commit {git_commit()[:10]}"
+        number = parafish_version()
+    image = image_reference()
+    return f"parafish {number}, commit {git_commit()[:10]}" + (f", image {image}" if image else "")
 
 
 def _go_to_clone() -> None:

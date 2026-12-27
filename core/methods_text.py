@@ -254,10 +254,19 @@ def _software(w: _Writer) -> str:
         name += f" v{version}"
     else:
         w.note("The version of PARAFISH was not recorded, only the commit of its code." if commit not in _UNKNOWN else "The version of PARAFISH was not recorded.")
-    if commit in _UNKNOWN:
-        return f"{name} {w.cite('faria2026')}"
-    w.out.values.append(("parafish_commit", commit))
-    return f"{name} {w.cite('faria2026')[:-1]}; commit {commit[:10]})"
+    details = []
+    if commit not in _UNKNOWN:
+        w.out.values.append(("parafish_commit", commit))
+        details.append(f"commit {commit[:10]}")
+    image = str(w.config.get("parafish_image") or "")
+    if image:
+        w.out.values.append(("parafish_image", image))
+        digest = re.search(r"@sha256:([0-9a-f]{12})", image)
+        details.append(f"Docker image sha256:{digest.group(1)}" if digest else f"Docker image {image}")
+        if not digest:
+            w.note(f"The Docker image is recorded by its tag ({image}), which can be moved to another image; its digest identifies it.")
+    cited = w.cite("faria2026")
+    return f"{name} {cited[:-1]}; {'; '.join(details)})" if details else f"{name} {cited}"
 
 
 def _reads(w: _Writer, samples: List[dict]) -> List[str]:
