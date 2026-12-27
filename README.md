@@ -106,9 +106,13 @@ git clone https://github.com/JohnnyFarians24/PARAFISH.git
 cd PARAFISH
 cp .env.example .env
 # edit .env if needed (see Configuration); nothing in it has to change to start
+mkdir -p data/runs data/reads data/config data/dbs/{silva,pr2,bold_db,blast_db,taxdump,packages,refs}
 docker compose build --build-arg PARAFISH_COMMIT=$(git rev-parse HEAD)
 docker compose up
 ```
+
+The `mkdir` comes first because Docker makes the folders that are missing as root, and PARAFISH could
+then not write to them (`parafish check` says so and gives the command that corrects it).
 
 Then open <http://localhost:8050>.
 

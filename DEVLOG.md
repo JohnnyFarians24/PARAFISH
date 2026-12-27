@@ -1,5 +1,23 @@
 # DEVLOG
 
+## 2026-12-27 — MIDORI2 is checked by the files inside its zip
+
+**MIDORI2.** Its publisher's list of checksums has the 1,745 files of the release, not the zips that Zenodo
+distributes, so the check of plan 3.4 refused every download. The SHA-256 of the three files used (CO1, srRNA
+and lrRNA, of the list of 9 September 2026) are now in PARAFISH and compared with the ones in the zip. A package
+whose names were not understood is refused too: its runs would name nothing and look finished.
+
+**A runs folder that cannot be written.** Docker makes the mounted folders that are missing, as root, and
+PARAFISH could not write its runs. The README makes them first, and `parafish check` gives the command that
+corrects an installation that has the problem.
+
+**Also.** `parafish check` no longer shows a Biopython warning that does not apply.
+
+**Checks.** 1207 tests pass, 2 skipped (1202 before). On a real installation, SILVA, PR2 and the NCBI taxonomy were
+downloaded and matched their checksums, and every program was found in the container.
+
+**Not checked.** The three MIDORI2 files themselves: their site is not reachable from the machine this was written on.
+
 ## 2026-12-27 — A `.env` made for runs without Docker works in the container too
 
 **The problem.** Found on the first real installation of 1.2.0-rc1. `docker compose` hands `.env` to the container.

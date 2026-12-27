@@ -65,6 +65,24 @@ def test_the_check_finds_the_programs_and_says_what_it_left_out(tmp_path):
     assert "someone" not in blastn + jar and jar == "/opt/Trimmomatic/trimmomatic.jar" and runs == "/data/runs"
 
 
+def test_a_runs_folder_made_by_docker_as_root(monkeypatch):
+    from core.cli import _not_writable
+
+    monkeypatch.delenv("PARAFISH_IN_CONTAINER", raising=False)  # the tests also run inside the image
+    assert _not_writable("/x") == "/x cannot be written (RUNS_DIR)"
+    monkeypatch.setenv("PARAFISH_IN_CONTAINER", "1")
+    assert f"sudo chown -R {os.getuid()}:{os.getgid()} data" in _not_writable("/data/runs") and "HOST_RUNS_DIR" in _not_writable("/data/runs")
+
+
+def test_the_readme_makes_every_folder_compose_mounts():
+    """Docker makes the ones that are missing, as root."""
+    compose = (ROOT / "docker-compose.yml").read_text(encoding="utf-8")
+    line = next(line for line in (ROOT / "README.md").read_text(encoding="utf-8").splitlines() if line.startswith("mkdir -p data/runs"))
+    references = re.search(r"data/dbs/\{(.*)\}", line).group(1).split(",")
+    assert sorted(references) == sorted(re.findall(r"HOST_DB_ROOT:-./data/dbs\}/(\w+):", compose))
+    assert {part for part in line.split() if part.startswith("data/") and "{" not in part} == {f"data/{name}" for name in re.findall(r":-./data/(\w+)\}:/data", compose)}
+
+
 def test_compose_fixes_the_runs_folder():
     compose = (ROOT / "docker-compose.yml").read_text(encoding="utf-8")
     assert "\n  RUNS_DIR: /data/runs\n" in compose and "ENV PARAFISH_IN_CONTAINER=1" in (ROOT / "Dockerfile").read_text(encoding="utf-8")

@@ -75,22 +75,27 @@ def site(monkeypatch, tmp_path):
     if b"merged.dmp" not in gzip.decompress(files["taxdump.tar.gz"]):
         files["taxdump.tar.gz"] = _tar({**{path.name: path.read_bytes() for path in (MINI / "taxdump_mini").glob("*.dmp")}, "merged.dmp": b""})
     header = b">KX1.1.1.700;tax=k:Eukaryota_2759,p:Chordata_7711,c:Actinopteri_186623,o:Gadiformes_8043,f:Gadidae_8045,g:Gadus_8048,s:Gadus_morhua_8049\n" + b"ACGTTGCA" * 40 + b"\n"
-    midori = io.BytesIO()
-    with zipfile.ZipFile(midori, "w") as archive:
-        for gene in ("CO1", "srRNA", "lrRNA"):
-            archive.writestr(f"SINTAX/uniq/MIDORI2_UNIQ_NUC_GB273_{gene}_SINTAX.fasta.gz", gzip.compress(header.replace(b"KX1", gene.encode())))
-        archive.writestr("SINTAX/uniq/MIDORI2_UNIQ_NUC_GB273_Cytb_SINTAX.fasta.gz", gzip.compress(b">other\nA\n"))
-    files["MIDORI2_GB273_SINTAX.zip"] = midori.getvalue()
+    genes = {f"MIDORI2_UNIQ_NUC_GB273_{gene}_SINTAX.fasta.gz": gzip.compress(header.replace(b"KX1", gene.encode())) for gene in ("CO1", "srRNA", "lrRNA")}
+    inner = {name: hashlib.sha256(content).hexdigest() for name, content in genes.items()}
+
+    def midori(**changed):
+        """The zip, with ``changed`` genes; the publisher's checksums stay those of the first one."""
+        target = io.BytesIO()
+        with zipfile.ZipFile(target, "w") as archive:
+            for name, content in {**genes, "MIDORI2_UNIQ_NUC_GB273_Cytb_SINTAX.fasta.gz": gzip.compress(b">other\nA\n"), **changed}.items():
+                archive.writestr(f"SINTAX/uniq/{name}", content)
+        return target.getvalue()
+
+    files["MIDORI2_GB273_SINTAX.zip"] = midori()
 
     def sums():
         for name in list(files):
             if name.endswith((".gz", ".zip")):
                 files[f"{name}.md5"] = f"{hashlib.md5(files[name]).hexdigest()}  {name}\n".encode()
-        files["release_sha256.txt"] = f"{'0' * 64}  another.zip\n{hashlib.sha256(files['MIDORI2_GB273_SINTAX.zip']).hexdigest()}  MIDORI2_GB273_SINTAX.zip\n".encode()
 
     sums()
     catalogue = {
-        name: replace(item, files=tuple(replace(local(remote), sha256=hashlib.sha256(files[remote.name]).hexdigest() if remote.sha256 else "") for remote in item.files))
+        name: replace(item, files=tuple(replace(local(remote), sha256=hashlib.sha256(files[remote.name]).hexdigest() if remote.sha256 else "", inside=tuple((member, inner[member]) for member, _ in remote.inside)) for remote in item.files))
         for name, item in CATALOGUE.items() if name != "ncbi-ssu"
     }
     monkeypatch.setattr(store, "CATALOGUE", {**catalogue, "ncbi-ssu": CATALOGUE["ncbi-ssu"]})
@@ -100,7 +105,7 @@ def site(monkeypatch, tmp_path):
         monkeypatch.setenv(name, "127.0.0.1")
     for name in PATHS:
         monkeypatch.delenv(name, raising=False)
-    site = type("Site", (), {"files": files, "seen": seen, "cut": cut, "sums": staticmethod(sums), "refs": tmp_path / "refs"})
+    site = type("Site", (), {"files": files, "seen": seen, "cut": cut, "sums": staticmethod(sums), "midori": staticmethod(midori), "inner": inner, "refs": tmp_path / "refs"})
     yield site
     server.shutdown()
 
@@ -243,6 +248,26 @@ class TestWhenItGoesWrong:
             store.fetch("midori2", say=lambda _line: None)
         assert _nothing_installed(site, "midori2")
 
+    def test_a_changed_file_inside_the_midori2_zip_is_refused(self, site):
+        name = "MIDORI2_UNIQ_NUC_GB273_srRNA_SINTAX.fasta.gz"
+        for content in (site.midori(**{name: gzip.compress(b">x;tax=k:Eukaryota_2759\nACGT\n")}), site.midori()[:-40]):
+            site.files["MIDORI2_GB273_SINTAX.zip"] = content
+            with pytest.raises(InstallError, match=f"{name}, in MIDORI2_GB273_SINTAX.zip, does not match its publisher's checksum|damaged"):
+                store.fetch("midori2", say=lambda _line: None)
+            assert _nothing_installed(site, "midori2")
+
+    def test_names_that_are_not_understood_are_refused(self, site):
+        """Right checksum, another way of writing the names: the package would name nothing."""
+        name = "MIDORI2_UNIQ_NUC_GB273_CO1_SINTAX.fasta.gz"
+        content = gzip.compress(b">KX1 root; cellular organisms; Gadus morhua\n" + b"ACGT" * 80 + b"\n")
+        site.inner[name] = hashlib.sha256(content).hexdigest()
+        item = store.CATALOGUE["midori2"]
+        store.CATALOGUE["midori2"] = replace(item, files=(replace(item.files[0], inside=tuple(site.inner.items())),))
+        site.files["MIDORI2_GB273_SINTAX.zip"] = site.midori(**{name: content})
+        with pytest.raises(InstallError, match="only 0 of the first 1 sequences have a phylum and a species"):
+            store.fetch("midori2", say=lambda _line: None)
+        assert _nothing_installed(site, "midori2")
+
     def test_no_room_no_permission_and_no_such_name(self, site, monkeypatch, capsys):
         usage = shutil.disk_usage(ROOT)
         with monkeypatch.context() as patch:
@@ -280,12 +305,18 @@ class TestWithoutInternet:
             store.fetch("taxdump", say=lambda _line: None, from_folder=tmp_path)
 
 
+def test_every_midori2_gene_that_is_used_is_checked():
+    [remote] = CATALOGUE["midori2"].files
+    version = CATALOGUE["midori2"].version
+    assert [name for name, _ in remote.inside] == [f"MIDORI2_UNIQ_NUC_{version}_{gene}_SINTAX.fasta.gz" for gene in store.MIDORI2_GENES.values()]
+
+
 def test_the_catalogue_is_complete():
     """Every download is over HTTPS and has a checksum, pinned here or given by its publisher."""
     for item in CATALOGUE.values():
         assert item.licence and item.use
         for remote in item.files:
-            assert remote.url.startswith("https://") and (len(remote.sha256) == 64 or remote.sums.startswith("https://"))
+            assert remote.url.startswith("https://") and (len(remote.sha256) == 64 or remote.sums.startswith("https://") or (remote.inside and all(len(digest) == 64 for _, digest in remote.inside)))
     assert not [remote for name in store.DEFAULT_SET for remote in CATALOGUE[name].files[:1] if remote.sums_may_be_missing]
 
 

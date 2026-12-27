@@ -18,6 +18,7 @@ import os
 import signal
 import sys
 import threading
+import warnings
 from pathlib import Path
 from typing import List, Optional
 
@@ -150,6 +151,16 @@ def _check_host_paths() -> List[tuple]:
     return [(OK, "Not used", f"{', '.join(sorted(IGNORED_HOST_PATHS))}: .env gives paths of the computer, which do not exist inside the container")]
 
 
+def _not_writable(root) -> str:
+    if os.environ.get("PARAFISH_IN_CONTAINER", "").strip() != "1":
+        return f"{root} cannot be written (RUNS_DIR)"
+    # docker compose makes the folders that do not exist, and they belong to root.
+    return (
+        f"{root} cannot be written: Docker made the folder on the computer, as root. On the computer, in the folder of docker-compose.yml: "
+        f"sudo chown -R {os.getuid()}:{os.getgid()} data   (or the folder in HOST_RUNS_DIR)"
+    )
+
+
 def _check_machine() -> List[tuple]:
     from core.disk import free_bytes, gb
     from core.preflight import available_memory_bytes, max_samples_for_memory, total_memory_bytes
@@ -158,7 +169,7 @@ def _check_machine() -> List[tuple]:
 
     root = runs_root()
     writable = os.access(root, os.W_OK)
-    lines = [(OK, "Runs folder", f"{root}, {gb(free_bytes(root))} free") if writable else (FAIL, "Runs folder", f"{root} cannot be written (RUNS_DIR)")]
+    lines = [(OK, "Runs folder", f"{root}, {gb(free_bytes(root))} free") if writable else (FAIL, "Runs folder", _not_writable(root))]
     available, total = available_memory_bytes(), total_memory_bytes()
     if available and total:
         lines.append((OK, "Memory", f"{gb(available)} free of {gb(total)}; about {max_samples_for_memory(available)} samples per run"))
@@ -445,6 +456,8 @@ def main(argv: Optional[list] = None) -> int:
     from core.run_file import RunFileError
     from databases.reference_store import InstallError
 
+    # Biopython sees the pyproject.toml of Conda's own Python and takes it for its source tree.
+    warnings.filterwarnings("ignore", message="You may be importing Biopython")
     parser = _parser()
     args = parser.parse_args(argv)
     if args.version:
