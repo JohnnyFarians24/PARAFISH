@@ -31,12 +31,15 @@ def _marker_badge(marker: str, source: str = ""):
 	return html.Span(marker_upper, className=f"badge {css_class}", title=source or None)
 
 
-def render_sample_table(samples: list[dict] | None, selectable: bool = False, run_marker: str = ""):
+def render_sample_table(samples: list[dict] | None, selectable: bool = False, run_marker: str = "", table: str = "samples"):
 	"""``run_marker`` overrides the per-sample guess when the run resolved one.
 
 	The column used to show only what a regex found in each file name. Once the primer
 	preset decides the marker (Task 1), that per-sample guess is no longer what the run
 	acts on, and showing it is showing a number nobody uses.
+
+	``table`` names the page the table is on. Samples and Setup both have one, of the same
+	samples: without it their cells have the same ids, and Dash gives the value of one for the other.
 	"""
 	rows = samples or []
 	effective_marker = str(run_marker or "").strip()
@@ -55,7 +58,7 @@ def render_sample_table(samples: list[dict] | None, selectable: bool = False, ru
 					dcc.Checklist(
 						options=[{"label": "", "value": "selected"}],
 						value=["selected"] if sample.get("selected") else [],
-						id={"type": "sample-checkbox", "index": sample_id},
+						id={"type": "sample-checkbox", "index": sample_id, "table": table},
 						style={"margin": "0"},
 					)
 				)
@@ -77,7 +80,7 @@ def render_sample_table(samples: list[dict] | None, selectable: bool = False, ru
 			cells.append(
 				html.Td(
 					dcc.Dropdown(
-						id={"type": "sample-type", "index": sample_id},
+						id={"type": "sample-type", "index": sample_id, "table": table},
 						options=[{"label": SAMPLE_TYPE_LABELS[value], "value": value} for value in SAMPLE_TYPES],
 						value=sample_type_of(sample.get("sample_type"), bool(sample.get("is_control"))),
 						clearable=False,
@@ -93,7 +96,7 @@ def render_sample_table(samples: list[dict] | None, selectable: bool = False, ru
 			cells.append(
 				html.Td(
 					dcc.Input(
-						id={"type": "sample-group", "index": sample_id},
+						id={"type": "sample-group", "index": sample_id, "table": table},
 						value=sample.get("group") or "",
 						placeholder="e.g. site A",
 						debounce=True,
@@ -105,7 +108,7 @@ def render_sample_table(samples: list[dict] | None, selectable: bool = False, ru
 			cells.append(
 				html.Td(
 					dcc.Input(
-						id={"type": "sample-host", "index": sample_id},
+						id={"type": "sample-host", "index": sample_id, "table": table},
 						value=sample.get("host") or "",
 						placeholder="e.g. Gadus morhua",
 						debounce=True,
