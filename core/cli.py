@@ -142,6 +142,14 @@ def _check_references() -> List[tuple]:
     return lines
 
 
+def _check_host_paths() -> List[tuple]:
+    from core.config import IGNORED_HOST_PATHS
+
+    if not IGNORED_HOST_PATHS:
+        return []
+    return [(OK, "Not used", f"{', '.join(sorted(IGNORED_HOST_PATHS))}: .env gives paths of the computer, which do not exist inside the container")]
+
+
 def _check_machine() -> List[tuple]:
     from core.disk import free_bytes, gb
     from core.preflight import available_memory_bytes, max_samples_for_memory, total_memory_bytes
@@ -220,7 +228,7 @@ def _check(args) -> int:
     print(_version())
     failed = _print_lines("Tools", _check_tools())
     _print_lines("References", _check_references())
-    failed = _print_lines("Machine", _check_machine()) or failed
+    failed = _print_lines("Machine", _check_machine() + _check_host_paths()) or failed
     if request:
         from ui.runtime_state import runs_root
 

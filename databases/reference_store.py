@@ -240,13 +240,15 @@ def _hash(path: Path, kind: str) -> str:
 
 
 def _published_sum(text: str, name: str) -> str:
-    """The checksum of ``name`` in a file of sums: ``<sum>  <name>`` lines, or one sum alone."""
-    lines = [line.split() for line in text.splitlines() if line.strip()]
-    for fields in lines:
-        if len(fields) >= 2 and fields[-1].lstrip("*").rsplit("/", 1)[-1] == name:
-            return fields[0].lower()
-    if len(lines) == 1 and len(lines[0]) == 1:
-        return lines[0][0].lower()
+    """The checksum of ``name`` in a file of sums: a line with both, in any order, or one sum alone."""
+    lines = [line for line in text.splitlines() if line.strip()]
+    whole_name = re.compile(rf"(?<![\w.-]){re.escape(name)}(?![\w.-])")
+    for line in lines:
+        sums = re.findall(r"(?<![0-9A-Fa-f])(?:[0-9A-Fa-f]{64}|[0-9A-Fa-f]{32})(?![0-9A-Fa-f])", line)
+        if len(sums) == 1 and whole_name.search(line):
+            return sums[0].lower()
+    if len(lines) == 1 and len(lines[0].split()) == 1:
+        return lines[0].strip().lower()
     return ""
 
 
@@ -258,7 +260,8 @@ def _check(path: Path, remote: Remote, sums: Optional[str]) -> str:
         expected = _published_sum(sums or "", remote.name)
         kind, by = ("sha256" if len(expected) == 64 else "md5"), "the publisher's checksum"
         if sums is not None and not re.fullmatch(r"[0-9a-f]{32}|[0-9a-f]{64}", expected):
-            raise InstallError(f"{remote.name}: its publisher's file of checksums does not have it")
+            shown = " | ".join(line.strip()[:110] for line in (sums or "").splitlines() if line.strip())[:400] or "nothing"
+            raise InstallError(f"{remote.name}: its publisher's file of checksums does not have it. That file begins with: {shown}")
         if sums is None:
             return "only the file's own integrity: no checksum was available"
     found = _hash(path, kind)

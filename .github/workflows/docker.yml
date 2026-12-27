@@ -102,6 +102,11 @@ jobs:
         run: |
           set -o pipefail
           docker run --rm parafish:ci parafish check 2>&1 | tee -a ci_logs/02_versions.txt
+          # With the .env of someone who also runs PARAFISH without Docker: paths that are not in here.
+          docker run --rm -e TRIMMOMATIC_JAR_PATH=/home/someone/Trimmomatic-0.39/trimmomatic-0.39.jar -e BLASTN_PATH=/home/someone/blast/bin/blastn \
+            -e DB_SILVA_PATH=/home/someone/silva.fasta -e RUNS_DIR=/home/someone/runs parafish:ci parafish check 2>&1 | tee ci_logs/02_host_paths.txt
+          grep -q "Runs folder   /data/runs" ci_logs/02_host_paths.txt
+          grep -q "Not used" ci_logs/02_host_paths.txt
 
       - name: Test suite inside the image
         run: |

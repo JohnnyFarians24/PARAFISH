@@ -17,8 +17,11 @@ import pytest
 
 # The references installed on this machine (parafish db fetch) are not part of the tests.
 # Nor are the answers of NCBI and BOLD kept on it (tests/test_remote_cache.py turns them on).
-os.environ["PARAFISH_REMOTE_CACHE_DAYS"] = "0"
-os.environ["PARAFISH_REFS_DIR"] = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "no_references_installed")
+# Once: tests that import tests.conftest run this file again, over what a test has set.
+if os.environ.get("PARAFISH_TESTS_PID") != str(os.getpid()):
+    os.environ["PARAFISH_TESTS_PID"] = str(os.getpid())
+    os.environ["PARAFISH_REMOTE_CACHE_DAYS"] = "0"
+    os.environ["PARAFISH_REFS_DIR"] = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "no_references_installed")
 
 
 def _trimmomatic_present() -> bool:

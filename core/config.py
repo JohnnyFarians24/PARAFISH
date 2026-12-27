@@ -146,6 +146,51 @@ def _bootstrap_env() -> None:
 _bootstrap_env()
 
 
+# Where the programs, references, runs and reads are. In a container only some folders exist.
+_PATH_VARIABLES = (
+	"FASTQC_PATH", "VSEARCH_PATH", "MAFFT_PATH", "FASTTREE_PATH", "RAXML_PATH", "PEAR_PATH", "CUTADAPT_PATH", "BLASTN_PATH", "MAKEBLASTDB_PATH",
+	"RSCRIPT_PATH", "TRIMMOMATIC_JAR_PATH", "TRIMMOMATIC_ADAPTERS", "TRIMMOMATIC_ADAPTERS_PE", "BOLDIGGER_PYTHON", "BOLDIGGER_VENV_PYTHON",
+	"DB_SILVA_PATH", "SILVA_FASTA_PATH", "DB_SILVA_RANKS_PATH", "DB_PR2_PATH", "PR2_FASTA_PATH", "DB_PR2_TAX_PATH", "PR2_MOTHUR_TAX_PATH",
+	"DB_PR2_DADA2_PATH", "PR2_DADA2_FASTA_PATH", "PR2_MOTHUR_FASTA_PATH", "DB_TAXDUMP_PATH", "DB_BOLD_PATH", "BOLD_DB_PATH", "DB_BLAST_PATH", "NCBI_BLAST_DB",
+	"BLASTDB", "DB_PACKAGES_PATH", "GLOBAL_DB_ROOT", "DB_ROOT", "BOLD_CACHE_ROOT", "RUNS_DIR", "PARAFISH_DATA_ROOTS",
+)
+# The folders the image and docker-compose.yml give the container. A wrong path in one of
+# them is a mistake to report, not a path of the computer outside.
+_CONTAINER_FOLDERS = ("/data", "/app", "/opt")
+# What takes the place of a path left out, where leaving it unset would not do the same.
+_CONTAINER_DEFAULTS = {"DB_PACKAGES_PATH": "/data/packages", "PARAFISH_DATA_ROOTS": "Reads=/data/reads"}
+
+
+def ignore_host_paths(environ=None) -> dict:
+	"""Inside the container, forget the paths of the computer outside it; ``{variable: path}``.
+
+	docker compose hands ``.env`` to the container. The one of a person who also runs PARAFISH
+	without Docker says where things are on the computer (/home/me/Trimmomatic-0.39/...): in the
+	container Trimmomatic and BLAST were then "not found" although the image has them, and the
+	runs were written where they are lost with the container.
+	"""
+	environ = os.environ if environ is None else environ
+	if environ.get("PARAFISH_IN_CONTAINER", "").strip() != "1":
+		return {}
+	ignored = {}
+	for name in _PATH_VARIABLES:
+		value = str(environ.get(name) or "").strip()
+		paths = [part.split("=", 1)[-1].strip() for part in re.split(r"[;:,]", value) if part.strip()]
+		if not paths or not all(path.startswith(("/", "~")) for path in paths):
+			continue  # unset, or the name of a program
+		if any(Path(path).exists() or path.startswith(tuple(f"{folder}/" for folder in _CONTAINER_FOLDERS)) or path in _CONTAINER_FOLDERS for path in paths):
+			continue
+		ignored[name] = value
+		if name in _CONTAINER_DEFAULTS:
+			environ[name] = _CONTAINER_DEFAULTS[name]
+		else:
+			del environ[name]
+	return ignored
+
+
+IGNORED_HOST_PATHS = ignore_host_paths()
+
+
 def _resolve_db_root():
 	preferred = os.getenv("GLOBAL_DB_ROOT") or os.getenv("DB_ROOT") or "/data/dbs"
 	# In the clone as always; elsewhere (the parafish command, plan 3.3) not in the folder the

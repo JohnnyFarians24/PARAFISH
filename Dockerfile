@@ -9,6 +9,8 @@ ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
 # Dash listens on 127.0.0.1 unless HOST is set, which is unreachable from outside the container.
 ENV HOST=0.0.0.0
+# Paths in .env that exist only on the computer outside are not used in here (core/config.py).
+ENV PARAFISH_IN_CONTAINER=1
 
 USER root
 
