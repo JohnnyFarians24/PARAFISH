@@ -1,5 +1,29 @@
 # DEVLOG
 
+## 2026-12-27 — Plan 4.1: the image is published, and named by its digest; version 1.2.0-rc3
+
+**Before.** Everyone cloned the repository and built the image, for several minutes. Two people with the same version could have
+different images, and a run did not say which one made it.
+
+**Now.** A version tag makes GitHub build the image, run every check on it and only then publish it, as
+`ghcr.io/johnnyfarians24/parafish:<version>`. A draft release gets `parafish-<version>.tar.gz` (`scripts/release_bundle.py`): the
+Compose files naming that image by its digest, the HTTPS proxy's files, the instructions and the empty folders for the
+data. `docker compose up -d` in it starts PARAFISH; there is no code and nothing to build (`docs/install.md`).
+
+- A tag that is not the version in `pyproject.toml` fails before the build. A published version is never replaced, and a
+  test version (`-rc3`) does not become `latest`.
+- Every run records the image Compose started, in `PROVENANCE.txt`, the methods text and the support package. A container cannot
+  know its own digest, so it is Compose that says it: an image built here has none, and its commit identifies it.
+- The files belong to the user who installs it (`PARAFISH_UID` in `.env`), without building the image for that user.
+- In a clone nothing changes: Compose builds. `.env` is no longer obligatory.
+
+**Checks.** 1384 tests pass, 6 skipped (1368 before). The Docker check installs the archive in a folder without the code, as a user who is not
+1000, runs the public 18S reads and finds the image in the record. **Not run yet:** the publication itself, which only a tag starts.
+
+**Macs with Apple processors.** Every program has a build for ARM, but the versions PARAFISH uses cannot be installed together
+there: on 27 December 2026 conda could not reconcile R's, BLAST's and RAxML-NG's libraries. The image is for Intel and AMD, and
+Docker emulates them. How much slower that is was not measured, for lack of a Mac.
+
 ## 2026-12-27 — Plan 7.4: the licences of what is not PARAFISH's
 
 **Before.** The licences of the references were in the README and the code, those of the programs nowhere, and the image was

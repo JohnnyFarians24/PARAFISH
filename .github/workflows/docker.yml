@@ -3,6 +3,11 @@
 # tool versions inside it, runs the test suite inside it, runs the pipeline on the
 # fixture if fixtures/ is in the repository, and checks that the web app answers over
 # HTTP. All logs are uploaded as the artifact "docker-ci-logs".
+#
+# Plan 4.1: on a version tag (v*), the image that passed every check here is published in the
+# GitHub Container Registry, and a DRAFT release gets the files that install it without the code.
+# Nothing is public until the draft is published by hand (and, the first time, the package made
+# public in its settings).
 name: docker-validation
 
 on:
@@ -32,6 +37,8 @@ on:
       - "core/worker.py"
       - "core/run_queue.py"
       - "core/run_job.py"
+      - "scripts/release_bundle.py"
+      - "docs/install.md"
     tags: ["v*"]
   schedule:
     - cron: "17 5 * * 1"
@@ -40,13 +47,26 @@ defaults:
   run:
     shell: bash
 
+permissions:
+  contents: read
+
 jobs:
   docker:
+    permissions:
+      contents: read
+      packages: write  # used only by "Publish the image", on a version tag
+    outputs:
+      image: ${{ steps.publish.outputs.image }}
     # Pinned: ubuntu-latest moves to a new release from October 2026.
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+
+      # Before the long build: a tag that is not the version of the code would publish the wrong name.
+      - name: The tag is the version of the code
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: python3 scripts/release_bundle.py --check-tag "$GITHUB_REF_NAME"
 
       # The image (R, Bioconductor, BLAST, Java) needs more disk than the runner leaves free.
       - name: Free disk space on the runner
@@ -60,7 +80,11 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p ci_logs
-          /usr/bin/time -v docker build --build-arg PARAFISH_COMMIT=${{ github.sha }} -t parafish:ci . 2>&1 | tee ci_logs/01_build.log
+          /usr/bin/time -v docker build --build-arg PARAFISH_COMMIT=${{ github.sha }} \
+            --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --label "org.opencontainers.image.version=$GITHUB_REF_NAME" --label org.opencontainers.image.licenses=MIT \
+            --label "org.opencontainers.image.documentation=https://github.com/$GITHUB_REPOSITORY/blob/main/docs/install.md" \
+            -t parafish:ci . 2>&1 | tee ci_logs/01_build.log
           docker image ls parafish:ci | tee -a ci_logs/01_build.log
 
       # The image must hold exactly the environment recorded in docker/env-manifest.txt
@@ -195,6 +219,25 @@ jobs:
           check "removed" "$(code -u "tester:$password" $site/)" 401
           docker compose down
 
+      # Plan 4.1: what a release gives, in a folder without the code, with files of a user who is not 1000.
+      - name: Installation without the code
+        run: |
+          set -o pipefail
+          python3 scripts/release_bundle.py --image parafish:ci --out "$RUNNER_TEMP/release"
+          mkdir "$RUNNER_TEMP/elsewhere" && cd "$RUNNER_TEMP/elsewhere"
+          tar xzf "$RUNNER_TEMP"/release/parafish-*.tar.gz && cd parafish
+          printf 'PARAFISH_UID=%s\nPARAFISH_GID=%s\n' "$(id -u)" "$(id -g)" > .env
+          log="$GITHUB_WORKSPACE/ci_logs/09_install.log"
+          docker compose up -d --pull never 2>&1 | tee "$log"
+          for i in $(seq 1 36); do curl -sf -o /dev/null http://localhost:8050/ && break; sleep 5; done
+          docker compose exec -T parafish parafish check 2>&1 | tee -a "$log"
+          docker compose exec -T parafish python scripts/queue_smoke.py submit /data/runs/ci/image_run 2>&1 | tee -a "$log"
+          docker compose exec -T worker python scripts/queue_smoke.py wait /data/runs/ci/image_run 2>&1 | tee -a "$log"
+          docker compose logs >> "$log" 2>&1
+          test "$(stat -c %u data/runs/ci/image_run/progress.json)" = "$(id -u)"
+          python3 -c "import json; found = json.load(open('data/runs/ci/image_run/progress.json'))['run_config']; print(found['parafish_image'], found['parafish_commit']); assert found['parafish_image'] == 'parafish:ci'" | tee -a "$log"
+          docker compose down
+
       # Plan 4.4: known vulnerabilities in the image that have a fix. A critical one fails the
       # workflow (next step); the full report is in ci_logs. A scan that could not run, for
       # example because Trivy's database was unreachable, is a warning and not a failure.
@@ -223,9 +266,68 @@ jobs:
           fi
           python3 scripts/image_vulnerabilities.py ci_logs/07_trivy.json | tee -a "$GITHUB_STEP_SUMMARY"
 
+      # Only after every check above. A version that is already published is never replaced: its digest
+      # may be in the record of someone's runs.
+      - name: Publish the image
+        id: publish
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          version="${GITHUB_REF_NAME#v}"
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          if docker manifest inspect "$image:$version" > /dev/null 2>&1; then
+            echo "::warning::$image:$version was already published; it stays as it is."
+            docker pull -q "$image:$version"
+          else
+            docker tag parafish:ci "$image:$version"
+            docker push "$image:$version"
+            # A test version (1.2.0-rc3) does not become the one people get by default.
+            if [[ "$version" != *-* ]]; then docker tag parafish:ci "$image:latest" && docker push "$image:latest"; fi
+          fi
+          digest=$(docker image inspect --format '{{join .RepoDigests "\n"}}' "$image:$version" | grep -F "$image@" | grep -oE 'sha256:[0-9a-f]{64}' | head -1)
+          test -n "$digest"
+          docker logout ghcr.io
+          echo "image=$image:$version@$digest" >> "$GITHUB_OUTPUT"
+          echo "Published \`$image:$version@$digest\`" >> "$GITHUB_STEP_SUMMARY"
+
       - name: Upload logs
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
         with:
           name: docker-ci-logs
           path: ci_logs/
+
+  # A draft: it is seen, edited and published by hand.
+  release:
+    needs: docker
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - name: Files to install this version
+        env:
+          IMAGE: ${{ needs.docker.outputs.image }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 scripts/release_bundle.py --image "$IMAGE" --out dist
+          version="${GITHUB_REF_NAME#v}"
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            echo "::warning::The release $GITHUB_REF_NAME already exists; its files were not changed."
+            exit 0
+          fi
+          {
+            echo "To install, download \`parafish-$version.tar.gz\` and follow [the instructions](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/docs/install.md)."
+            echo
+            echo "Image: \`$IMAGE\`"
+            echo
+            echo "What changed: [DEVLOG](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/DEVLOG.md)."
+          } > notes.md
+          kind=(); [[ "$version" == *-* ]] && kind=(--prerelease)
+          gh release create "$GITHUB_REF_NAME" dist/* --draft --verify-tag "${kind[@]}" --title "PARAFISH $version" --notes-file notes.md

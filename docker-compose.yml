@@ -1,6 +1,10 @@
 # Two services from one image (plan 3.1): the interface only queues runs; the worker runs
 # them, each in a process of its own, PARAFISH_MAX_RUNS at a time. Restarting or updating
 # the interface does not touch a running analysis.
+#
+# In a clone this builds the image (docker compose build). To use a published one instead, put
+# PARAFISH_IMAGE=ghcr.io/johnnyfarians24/parafish:<version>@sha256:<digest> in .env and run
+# "docker compose up -d --no-build". Without a clone: docs/install.md.
 x-parafish-volumes: &parafish-volumes
   - ${HOST_DB_ROOT:-./data/dbs}/silva:/data/silva:ro
   - ${HOST_DB_ROOT:-./data/dbs}/pr2:/data/pr2:ro
@@ -31,6 +35,9 @@ x-parafish-environment: &parafish-environment
   # chooses where it is on the computer.
   RUNS_DIR: /data/runs
   PARAFISH_DATA_ROOTS: ${PARAFISH_DATA_ROOTS:-Reads=/data/reads}
+  # Plan 4.1: a container cannot know which image it comes from, so Compose tells it, and every run
+  # records it. Empty for an image built here, which its commit identifies.
+  PARAFISH_IMAGE: ${PARAFISH_IMAGE:-}
 
 services:
   parafish:
@@ -41,7 +48,7 @@ services:
         # The server user the files belong to (id -u, id -g), from .env.
         PARAFISH_UID: ${PARAFISH_UID:-1000}
         PARAFISH_GID: ${PARAFISH_GID:-1000}
-    image: parafish:latest
+    image: ${PARAFISH_IMAGE:-parafish:latest}
     container_name: parafish_app
     # Only this machine (plan 4.3): the interface has no login of its own. For other computers
     # use docker-compose.https.yml; PARAFISH_BIND=0.0.0.0 in .env opens the port to the
@@ -49,19 +56,21 @@ services:
     ports:
       - "${PARAFISH_BIND:-127.0.0.1}:8050:8050"
     env_file:
-      - .env
+      - path: .env
+        required: false
     volumes: *parafish-volumes
     restart: unless-stopped
     environment: *parafish-environment
 
   worker:
-    image: parafish:latest
+    image: ${PARAFISH_IMAGE:-parafish:latest}
     container_name: parafish_worker
     depends_on:
       - parafish
     command: ["python", "-m", "core.worker"]
     env_file:
-      - .env
+      - path: .env
+        required: false
     volumes: *parafish-volumes
     restart: unless-stopped
     environment: *parafish-environment

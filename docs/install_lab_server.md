@@ -5,6 +5,10 @@ several people will run PARAFISH from their own browser. It takes about an hour,
 it downloads. Commands are run in a terminal on the server; replace `<user>` and paths
 where needed.
 
+**Shorter way.** From version 1.2.0-rc3 on, the image is published and steps 2 and 5 need no clone and no build: do
+[install.md](install.md) instead of them, and use this guide for the references of the group (step 3), the
+folders (step 4) and the first analysis (step 6).
+
 ## 1. What the machine needs
 
 - Linux (Ubuntu 20.04 or newer) or Windows with WSL2, x86-64.
@@ -23,8 +27,8 @@ the results can be cited:
 ```bash
 git clone https://github.com/JohnnyFarians24/PARAFISH.git ~/parafish
 cd ~/parafish
-git tag --list            # pick the newest, e.g. v1.2.0-rc2
-git checkout v1.2.0-rc2
+git tag --list            # pick the newest, e.g. v1.2.0-rc3
+git checkout v1.2.0-rc3
 ```
 
 ## 3. Put the references in place

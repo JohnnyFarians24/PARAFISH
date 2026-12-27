@@ -59,7 +59,7 @@ Setup shows these licences for the sources chosen, and the methods text of a run
 
 (1) Not opened from the machine this was written on: read in the licence that
 [nf-core/ampliseq](https://github.com/nf-core/ampliseq/issues/1130) quotes from the record.
-(2) Read in a search engine's copy of the page, which does not let programs open it.
+(2) Read on the page itself by João Faria, on 27 December 2026.
 The page is about the current package: look at the one of the release you use.
 
 **BOLD packages.** `parafish db build bold` makes a package from BOLD's public data. It may be passed on, with credit to

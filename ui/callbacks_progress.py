@@ -375,6 +375,13 @@ def _run_provenance(run_config, run_config_data) -> dict:
     except Exception:
         block["parafish_version"] = "unknown"
     try:
+        from core.export import image_reference
+
+        if image := image_reference():
+            block["parafish_image"] = image
+    except Exception:
+        pass
+    try:
         from core.export import git_tree_state
 
         block["parafish_tree"] = git_tree_state()

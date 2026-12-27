@@ -140,6 +140,12 @@ def git_commit(repo_root=None) -> str:
     return commit or fallback
 
 
+def image_reference() -> str:
+    """The Docker image this runs from, as Compose was told to start it (plan 4.1); ``""`` outside Compose
+    or for an image built on this computer. With ``@sha256:`` it names one image and no other."""
+    return (os.environ.get("PARAFISH_IMAGE") or "").strip() if os.environ.get("PARAFISH_IN_CONTAINER", "").strip() == "1" else ""
+
+
 def parafish_version() -> str:
     """The version of the code that is running, or ``"unknown"``.
 
@@ -284,6 +290,8 @@ def _recorded_provenance_lines(config: dict) -> list:
         lines += ["", "PARAFISH commit", "-" * 46, f"  {commit}"]
         if config.get("parafish_version"):
             lines.append(f"  version: {config['parafish_version']}")
+        if config.get("parafish_image"):
+            lines.append(f"  image: {config['parafish_image']}")
         tree = config.get("parafish_tree")
         if isinstance(tree, dict) and tree.get("state"):
             if tree["state"] == "modified":

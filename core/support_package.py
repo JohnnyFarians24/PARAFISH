@@ -170,7 +170,7 @@ def _logs(run_dir: Path) -> List[Path]:
 
 def system_info(run_dir: Path, tool_versions=None) -> dict:
     from core.config import get_db_paths
-    from core.export import git_commit, git_tree_state
+    from core.export import git_commit, git_tree_state, image_reference
     from core.preflight import available_memory_bytes, total_memory_bytes
     from core.run_queue import run_mode
 
@@ -189,6 +189,7 @@ def system_info(run_dir: Path, tool_versions=None) -> dict:
         "memory_available_bytes": available_memory_bytes(),
         "runs_disk_free_bytes": disk.f_bavail * disk.f_frsize,
         "parafish_commit": git_commit(),
+        "parafish_image": image_reference(),
         "parafish_tree": git_tree_state(),
         "run_mode": run_mode(),
         "tool_versions_now": {str(tool): str(version) for tool, version in tool_versions or []},

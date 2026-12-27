@@ -7,7 +7,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "parafish"
-version = "1.2.0rc2"
+version = "1.2.0rc3"
 description = "Metabarcoding of fish parasites: quality control, OTUs and ASVs, taxonomy and trees, in the browser or from the command line."
 readme = "README.md"
 requires-python = ">=3.13"
