@@ -100,3 +100,6 @@ tests/data/public/references/taxdump_mini/*.sqlite
 *.egg-info/
 build/
 dist/
+
+# The documentation site, made by MkDocs
+/site/

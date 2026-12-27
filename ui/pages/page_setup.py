@@ -274,9 +274,9 @@ def _analysis_card():
                             html.Div(id="setup-primer-lengths-note", className="mini-note"),
                             _advanced(
                                 [
-                                    _param_label("Forward primer", "Overrides the preset. The first N bases are stripped from each merged read."),
+                                    _param_label("Forward primer", "Used instead of the preset. It is found in the reads by its sequence, with degenerate bases (IUPAC), and removed."),
                                     dcc.Input(id="setup-primer-fwd", type="text", placeholder="e.g. CCAGCASCYGCGGTAATTCC", debounce=True, className="dash-input"),
-                                    _param_label("Reverse primer", "Overrides the preset. The last N bases are stripped from each merged read."),
+                                    _param_label("Reverse primer", "Used instead of the preset, written 5' to 3', as it was ordered. Found and removed in the same way."),
                                     dcc.Input(id="setup-primer-rev", type="text", placeholder="e.g. ACTTTCGTTCTTGATYRA", debounce=True, className="dash-input"),
                                 ]
                             ),

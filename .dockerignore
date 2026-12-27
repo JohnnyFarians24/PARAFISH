@@ -34,3 +34,4 @@ databases/ncbi/
 .ruff_cache/
 *.egg-info/
 build/
+site/

@@ -10,6 +10,7 @@ on:
     paths:
       - "requirements.lock"
       - "requirements-dev.lock"
+      - "docs/requirements.lock"
       - ".github/pip-audit-ignore.txt"
       - "scripts/audit_dependencies.sh"
       - ".github/workflows/security.yml"
