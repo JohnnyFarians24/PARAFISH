@@ -140,6 +140,27 @@ def git_commit(repo_root=None) -> str:
     return commit or fallback
 
 
+def parafish_version() -> str:
+    """The version of the code that is running, or ``"unknown"``.
+
+    From the ``pyproject.toml`` beside the code when it is there: the installed metadata of an
+    editable clone keeps the version of the day it was installed.
+    """
+    try:
+        text = (Path(__file__).resolve().parent.parent / "pyproject.toml").read_text(encoding="utf-8")
+        found = re.search(r'^version\s*=\s*"([^"]+)"', text, re.MULTILINE)
+        if found:
+            return found.group(1)
+    except OSError:
+        pass
+    try:
+        from importlib.metadata import version
+
+        return version("parafish")
+    except Exception:
+        return "unknown"
+
+
 # How many changed paths the run record lists; the count is always complete.
 _TREE_STATE_MAX_PATHS = 20
 
@@ -261,6 +282,8 @@ def _recorded_provenance_lines(config: dict) -> list:
     commit = config.get("parafish_commit")
     if commit:
         lines += ["", "PARAFISH commit", "-" * 46, f"  {commit}"]
+        if config.get("parafish_version"):
+            lines.append(f"  version: {config['parafish_version']}")
         tree = config.get("parafish_tree")
         if isinstance(tree, dict) and tree.get("state"):
             if tree["state"] == "modified":
@@ -351,7 +374,26 @@ def render_provenance(config: dict, tool_versions=None) -> str:
     return "\n".join(lines) + "\n"
 
 
-def build_run_zip(run_id: str, stage_outputs: dict, provenance_text: str | None = None, run_dir=None) -> io.BytesIO:
+def run_zip(run_dir, state: dict, tool_versions=None) -> io.BytesIO:
+    """The ZIP of a run from its record (progress.json): the results, how they were made
+    (``PROVENANCE.txt``), and the text and citations for a paper (plan 5.4)."""
+    from core.methods_text import BIB_FILE, METHODS_FILE, describe_run
+
+    run_dir = Path(run_dir)
+    texts = {}
+    try:
+        methods = describe_run(state, run_dir)
+        texts = {METHODS_FILE: methods.markdown, BIB_FILE: methods.bib}
+    except Exception as exc:  # the results are worth more than their description
+        texts = {METHODS_FILE: f"The methods text could not be written: {type(exc).__name__}: {exc}\n"}
+    records = {"qc": "qc_record", "preprocess": "preprocess_record", "analysis": "analysis_record", "databases": "db_record", "phylo": "phylo_record"}
+    return build_run_zip(
+        run_dir.name, {stage: state.get(record) for stage, record in records.items()},
+        provenance_text=render_provenance(state.get("run_config") or {}, tool_versions), run_dir=run_dir, texts=texts,
+    )
+
+
+def build_run_zip(run_id: str, stage_outputs: dict, provenance_text: str | None = None, run_dir=None, texts: dict | None = None) -> io.BytesIO:
     if run_dir:
         # Plan 4.4: the record names the files, and only the run's own go into its ZIP.
         from core.path_guard import only_inside_run
@@ -365,6 +407,8 @@ def build_run_zip(run_id: str, stage_outputs: dict, provenance_text: str | None 
         # progress.json (see render_provenance), so it is a view of the single source.
         if provenance_text:
             zf.writestr(f"{run_id}/PROVENANCE.txt", provenance_text)
+        for name, text in (texts or {}).items():
+            zf.writestr(f"{run_id}/{name}", text)
         for stage in STAGE_ORDER:
             record = stage_outputs.get(stage) or {}
             outputs = record.get("outputs") or {}

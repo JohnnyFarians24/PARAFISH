@@ -352,6 +352,30 @@ def _export(args) -> int:
     return 0
 
 
+def _methods(args) -> int:
+    """Plan 5.4: methods.md and references.bib of a run, beside its results."""
+    from core.methods_text import BIB_FILE, METHODS_FILE, describe_run
+    from core.run_file import RunFileError
+    from core.run_registry import load_run_state
+
+    run_dir = Path(args.run).expanduser()
+    state = load_run_state(run_dir)
+    if not state:
+        raise RunFileError(f"{args.run} has no record of a run (progress.json)")
+    methods = describe_run(state, run_dir)
+    folder = Path(args.output).expanduser() if args.output else run_dir
+    folder.mkdir(parents=True, exist_ok=True)
+    texts = {folder / METHODS_FILE: methods.markdown, folder / BIB_FILE: methods.bib}
+    # Someone may have edited the text by hand since.
+    edited = [str(path) for path, text in texts.items() if path.exists() and path.read_text(encoding="utf-8") != text]
+    if edited:
+        raise RunFileError(f"{' and '.join(edited)} already there and different; give another folder with -o")
+    for path, text in texts.items():
+        path.write_text(text, encoding="utf-8")
+        print(path)
+    return 0
+
+
 # ── db ───────────────────────────────────────────────────────────────────
 
 def _db_list(_args) -> int:
@@ -433,6 +457,11 @@ def _parser() -> argparse.ArgumentParser:
     export.add_argument("run", help="the folder of the run")
     export.add_argument("-o", "--output", help="file to write (default: the screen)")
     export.set_defaults(action=_export)
+
+    methods = commands.add_parser("methods", help="write the methods text and the citations of a finished run")
+    methods.add_argument("run", help="the folder of the run")
+    methods.add_argument("-o", "--output", metavar="FOLDER", help="where to write them (default: the folder of the run)")
+    methods.set_defaults(action=_methods)
 
     db = commands.add_parser("db", help="install and list the references").add_subparsers(dest="db_command", metavar="command", required=True)
     db.add_parser("list", help="what can be installed and what is").set_defaults(action=_db_list)

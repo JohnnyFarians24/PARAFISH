@@ -415,11 +415,12 @@ the names of samples, files and folders. Its `README.txt` says how to start the 
 ## Outputs
 
 Everything goes to `RUNS_DIR/<project>/<run_id>/`, and **Download all** on the Results page
-packages it as a ZIP with a plain-text `PROVENANCE.txt`.
+packages it as a ZIP with a plain-text `PROVENANCE.txt`, the methods text and its citations.
 
 | Output | Path (`<set>` = `otu` or `asv`) |
 |---|---|
 | Provenance: sources, marker, primers, method, parameters, tool versions, reference checksums, code version | `PROVENANCE.txt` in the ZIP |
+| Methods text for a paper, and its citations for Zotero, Mendeley or LaTeX | `methods.md`, `references.bib` in the ZIP, on the Results page, or `parafish methods <run folder>` |
 | Abundance matrix | `analysis/otu_matrix.csv` |
 | Representative sequences | `analysis/pooled/otus.fasta`, `analysis/dada2/asv_sequences.fasta` |
 | Consensus taxonomy | `databases/<set>/taxonomy_consensus.csv` |
@@ -432,6 +433,12 @@ packages it as a ZIP with a plain-text `PROVENANCE.txt`.
 | Reads kept per sample and step | `preprocess/metrics/read_tracking.csv` |
 
 Counts are exported raw; rarefying is left to the analyst.
+
+**The methods text** is written from the record of the run, never from what Setup shows now: the programs
+and references that took part, with their versions, settings and articles. What was skipped or failed is not in it.
+Under *Check before publishing* it says what is missing or needs a look (a version that was not recorded, a
+reference that failed, few bootstrap trees). It covers the analysis only; sampling, DNA extraction, PCR and
+sequencing are yours to add.
 
 ---
 
@@ -448,6 +455,7 @@ the outputs are the same and the interface shows the runs it makes. In Docker it
 | `parafish run my_run.toml` | Starts the run described in the file and shows its log |
 | `parafish check my_run.toml` | Also checks that run: files, primers in the reads, disk |
 | `parafish export <run folder>` | Writes the run file of a run that exists |
+| `parafish methods <run folder>` | Writes `methods.md` and `references.bib` of a run |
 | `parafish db fetch`, `list`, `verify`, `build` | Installs and checks the references (see *Reference databases*) |
 | `parafish serve`, `parafish worker` | The interface (only for this machine, unless `--host` or `PARAFISH_HOST` says otherwise) and the queue's worker |
 
@@ -586,7 +594,8 @@ Released under the MIT License. See [LICENSE](LICENSE).
 
 Please cite the dissertation and this repository, and cite the underlying tools according
 to their own publications: FastQC, cutadapt, Trimmomatic, VSEARCH (and PEAR, if used), DADA2, SINTAX,
-BLAST+, BOLDigger3, MAFFT, FastTree 2, RAxML-NG, SILVA, PR2, BOLD and scikit-bio.
+BLAST+, BOLDigger3, MAFFT, FastTree 2, RAxML-NG, SILVA, PR2, MIDORI2, BOLD and scikit-bio. The
+`references.bib` of each run has the ones it used.
 
 > Faria, J. F. F. (2026). *Development of a Cross-Platform Graphical Interface for
 > Bioinformatic Analysis of Metabarcoding Data*. MSc dissertation in Bioinformatics,

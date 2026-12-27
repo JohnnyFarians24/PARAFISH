@@ -9,7 +9,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, Optional
 
-from dash import Input, Output, State, dcc, html
+from dash import Input, Output, State, ctx, dcc, html
 from dash.exceptions import PreventUpdate
 
 from ui.components.cards import empty_state, kpi, status_badge
@@ -243,48 +243,68 @@ def register_callbacks(app: Any) -> None:
             raise PreventUpdate
         return _zip_download(run_dir)
 
-    # ── Bloco H — reproducibility ────────────────────────────────────────
+    # ── Bloco H — methods text, citations, settings ────────────────────────────────────────
     @app.callback(
         Output("results-repro", "children"),
         Input("store-run-config", "data"),
+        # The run is set before it has a record, so its stages finishing is what fills this in.
+        Input("store-preprocess-outputs", "data"),
+        Input("store-analysis-outputs", "data"),
+        Input("store-databases-outputs", "data"),
+        Input("store-phylo-outputs", "data"),
         State("store-project", "data"),
     )
-    def _render_repro(run_config_data, project_data):
+    def _render_repro(run_config_data, _preprocess, _analysis, _databases, _phylo, project_data):
         run_dir, state = _state(run_config_data, project_data)
         if not state:
             return empty_state("No run.")
-        text = _reproducibility_block(run_dir, state, run_config_data)
+        from core.export import render_provenance
+        from core.methods_text import describe_run
+
+        methods = describe_run(state, run_dir)
+        box = {"width": "100%", "background": "#0e141c", "color": "#c2ccd8", "border": "1px solid #202b3c", "borderRadius": "8px", "padding": "10px"}
         return html.Div(
             [
-                html.Div("Copy this block into your methods section.", className="mini-note"),
-                dcc.Textarea(value=text, readOnly=True, style={"width": "100%", "height": "280px", "fontFamily": "monospace", "fontSize": "12px", "background": "#0e141c", "color": "#c2ccd8", "border": "1px solid #202b3c", "borderRadius": "8px", "padding": "10px"}),
+                html.Div(
+                    "Written from the record of this run, so it says what ran, not what Setup shows now. Read it before using it, and add the "
+                    "sampling, DNA extraction, PCR and sequencing.",
+                    className="mini-note",
+                ),
+                dcc.Textarea(id="results-methods-text", value=methods.markdown, readOnly=True, style={**box, "height": "420px", "fontSize": "13px", "lineHeight": "1.5"}),
+                html.Div("Every setting, version and checksum of the run (PROVENANCE.txt in the ZIP):", className="mini-note", style={"marginTop": "12px"}),
+                dcc.Textarea(value=render_provenance(state.get("run_config") or {}) + _figure_settings(state), readOnly=True, style={**box, "height": "280px", "fontFamily": "monospace", "fontSize": "12px"}),
             ]
         )
+
+    @app.callback(
+        Output("results-download-methods", "data"),
+        Input("btn-download-methods", "n_clicks"),
+        Input("btn-download-bib", "n_clicks"),
+        State("store-run-config", "data"),
+        State("store-project", "data"),
+        prevent_initial_call=True,
+    )
+    def _download_methods(_methods, _bib, run_config_data, project_data):
+        from core.methods_text import BIB_FILE, METHODS_FILE, describe_run
+
+        run_dir, state = _state(run_config_data, project_data)
+        if not state or not ctx.triggered_id or not ctx.triggered[0].get("value"):
+            raise PreventUpdate
+        methods = describe_run(state, run_dir)
+        if ctx.triggered_id == "btn-download-bib":
+            return dcc.send_string(methods.bib, f"{run_dir.name}_{BIB_FILE}")
+        return dcc.send_string(methods.markdown, f"{run_dir.name}_{METHODS_FILE}")
 
 
 # ── helpers ──────────────────────────────────────────────────────────────
 
 def _zip_download(run_dir: Path):
-    import io
-
-    from core.export import build_run_zip, render_provenance
+    from core.export import run_zip
     from core.run_registry import load_run_state
 
-    state = load_run_state(run_dir)
-    stage_outputs = {
-        "qc": state.get("qc_record"),
-        "preprocess": state.get("preprocess_record"),
-        "analysis": state.get("analysis_record"),
-        "databases": state.get("db_record"),
-        "phylo": state.get("phylo_record"),
-    }
-    # The recipe travels with the deliverable: render the run_config progress.json already
+    # The recipe travels with the deliverable: rendered from the run_config progress.json already
     # carries (never re-collected) plus the tool versions, so the ZIP is self-describing.
-    provenance = render_provenance(
-        state.get("run_config") or {},
-        [(tool, version) for tool, version, _ in _resolve_tool_versions()],
-    )
-    buf: io.BytesIO = build_run_zip(run_dir.name, stage_outputs, provenance_text=provenance, run_dir=run_dir)
+    buf = run_zip(run_dir, load_run_state(run_dir), [(tool, version) for tool, version, _ in _resolve_tool_versions()])
     return dcc.send_bytes(buf.getvalue(), f"{run_dir.name}.zip")
 
 
@@ -493,50 +513,21 @@ def _resolve_tool_versions() -> list[tuple[str, str, Optional[str]]]:
     return resolved_versions
 
 
-def _reproducibility_block(run_dir: Path, state: dict, run_config_data: Optional[dict]) -> str:
-    """A methods-section paragraph the user can paste into a paper."""
-    config = run_config_data or {}
-    lines = [
-        "PARAFISH — reproducibility block",
-        "=" * 46,
-        f"Run ID       : {state.get('run_id', '—')}",
-        f"Directory    : {run_dir}",
-        f"Method       : {config.get('analysis_method', '—')}",
-        f"Databases    : {', '.join(config.get('db_sources') or []) or '—'}",
-        "",
-        "Tools",
-        "-" * 46,
-    ]
-
-    for tool, version, resolved in _resolve_tool_versions():
-        if resolved is None:
-            lines.append(f"  {tool:10s} not installed")
-        else:
-            lines.append(f"  {tool:10s} {version:12s} {resolved}")
-
-    lines += ["", "Parameters", "-" * 46]
-    for section in ("trimmomatic_params", "pear_params", "vsearch_params", "dada2_params", "phylo_params"):
-        params = config.get(section)
-        if isinstance(params, dict) and params:
-            lines.append(f"  [{section}]")
-            for key, value in params.items():
-                if key in ("db_sources", "custom_db_path"):
-                    continue
-                lines.append(f"    {key} = {value}")
-
-    lines += ["", "Ordination", "-" * 46]
+def _figure_settings(state: dict) -> str:
+    """What the figures of this page use, which no run records because no stage does it."""
     from analysis.ordination import MIN_PREVALENCE, ZERO_REPLACEMENT
 
-    lines.append("  Default method : Aitchison PCA (CLR)")
-    lines.append(f"  Zero replacement : pseudocount = {ZERO_REPLACEMENT} (on counts)")
-    lines.append(f"  Minimum prevalence : {MIN_PREVALENCE} samples")
-
+    lines = [
+        "", "Figures of the Results page", "-" * 46,
+        "  Default ordination : Aitchison PCA (CLR)",
+        f"  Zero replacement   : pseudocount = {ZERO_REPLACEMENT} (on counts)",
+        f"  Minimum prevalence : {MIN_PREVALENCE} samples",
+    ]
     depth = _metric_paths(state, "analysis").get("rarefaction_depth_csv") or _metric_paths(state, "analysis").get("otu.rarefaction_depth_csv")
     frame = _read_csv(depth) if depth else None
     if frame is not None and not frame.empty and "depth" in frame.columns:
-        lines.append(f"  Rarefaction depth : {int(frame['depth'].iloc[0]):,} reads")
-
-    return "\n".join(lines)
+        lines.append(f"  Rarefaction depth  : {int(frame['depth'].iloc[0]):,} reads")
+    return "\n".join(lines) + "\n"
 
 
 # ── per-stage KPI card builders ──────────────────────────────────────────

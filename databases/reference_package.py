@@ -45,6 +45,7 @@ RESERVED_NAMES = {"SILVA", "PR2", "NCBI", "BOLD", "CUSTOM"}
 BLAST_OUTFMT = "6 qseqid sseqid pident length qlen evalue bitscore qcovhsp"
 CACHE_DIR_NAME = ".parafish_cache"
 MIN_QUERY_COVERAGE = 50
+BLAST_TASK, BLAST_EVALUE = "megablast", "1e-10"
 
 
 class PackageError(ValueError):
@@ -247,7 +248,7 @@ def run_package_blast(fasta_path, package: ReferencePackage, output_dir, threads
     table = output_dir / f"{package.name.lower()}_blast.tsv"
     command = [
         "blastn",
-        "-task", "megablast",
+        "-task", BLAST_TASK,
         "-query", str(fasta_path),
         "-db", str(database),
         "-outfmt", BLAST_OUTFMT,
@@ -256,7 +257,7 @@ def run_package_blast(fasta_path, package: ReferencePackage, output_dir, threads
         # 15% of an OTU is a conserved stretch, not a hit.
         "-max_hsps", "1",
         "-qcov_hsp_perc", str(MIN_QUERY_COVERAGE),
-        "-evalue", "1e-10",
+        "-evalue", BLAST_EVALUE,
         "-num_threads", str(max(1, int(threads))),
         "-out", str(table),
     ]
