@@ -1376,6 +1376,21 @@ def _run_pipeline_thread(run_config, run_config_data, progress_path):
             _write_progress_state()
             _publish()
 
+        # Plan 5.5: the formats other programs read, from whatever ran.
+        try:
+            from core.standard_export import write_exports
+
+            exported = write_exports(
+                run_config.output_dir,
+                {"preprocess_record": preprocess_record, "analysis_record": analysis_record, "phylo_record": phylo_record},
+            )
+            entry = _log_entry(utc_now_iso(), "OK", "Files for R, QIIME 2 and Python: " + ", ".join(sorted({f"export/{path.parent.name}/" for path in exported}))) if exported else None
+        except Exception as exc:
+            entry = _log_entry(utc_now_iso(), "WARN", f"The files for R, QIIME 2 and Python could not be written: {exc}")
+        if entry:
+            logs.append(entry)
+            append_log(progress_path, entry)
+
         overall = "success" if all(active_stage_results) else "failure"
         final_entry = _log_entry(utc_now_iso(), "OK" if overall == "success" else "ERR", f"Pipeline finished: {overall}")
         logs.append(final_entry)

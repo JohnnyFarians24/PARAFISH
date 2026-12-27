@@ -15,6 +15,11 @@ from ui.plots import SMALL_N, alpha_diversity_figure, qc_depth_box_figure
 
 
 class TableContrastTests(unittest.TestCase):
+    def test_the_row_under_the_mouse_stays_dark(self):
+        """Dash's own rule makes it nearly white, under text that is light."""
+        theme = (pathlib.Path(__file__).resolve().parent.parent / "assets" / "parafish_theme.css").read_text(encoding="utf-8")
+        self.assertRegex(theme, r"\.dash-spreadsheet-inner tr:hover \{ background-color: rgba\(255, 255, 255, 0\.0\d\) !important; \}")
+
     def test_every_themed_table_sets_an_explicit_text_colour(self):
         """QC and Preprocess passed only padding, so cells inherited Dash's near-black
         default on a dark background and the numbers were unreadable."""

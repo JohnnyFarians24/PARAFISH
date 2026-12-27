@@ -1,0 +1,10 @@
+# Only for the CI job that loads the exported files in R (tests/test_standard_export.py).
+# PARAFISH itself does not need phyloseq, so it is not in its environment or its image.
+name: parafish-r
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - r-base=4.5
+  - bioconductor-phyloseq=1.54.2
+  - bioconductor-biomformat=1.38.3
