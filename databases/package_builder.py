@@ -21,8 +21,8 @@
         --version 2026-10-06 --taxon Actinopterygii --taxon Platyhelminthes --out packages/bold_coi
     parafish db build bold --tsv BOLD_Public.02-Oct-2026.tsv --version 2026-10-02 ...
 
-Redistributing a BOLD package is assumed allowed until BOLD answers (issue #68); the
-manifest says so, and the package can be withdrawn without touching the code.
+BOLD's public data are CC BY-SA 4.0 (its page of data packages, 23 October 2026): a BOLD package can be
+passed on with credit to BOLD and under the same licence. Its manifest says so.
 """
 
 from __future__ import annotations
@@ -210,8 +210,8 @@ def cmd_midori2(args) -> int:
 
 BOLD_MARKER = "COI-5P"
 BOLD_LICENCE = (
-    "BOLD Systems public data (boldsystems.org); cite Ratnasingham & Hebert 2007 and the data release. "
-    "Redistribution assumed allowed pending BOLD's answer (PARAFISH issue #68)."
+    "CC BY-SA 4.0 (BOLD Systems public data, boldsystems.org): credit BOLD, cite Ratnasingham & Hebert 2007 and the "
+    "data release, and share copies or adapted versions under the same licence"
 )
 _IUPAC = set("ACGTRYSWKMBDHVN")
 

@@ -602,7 +602,9 @@ outputs; that diff goes into a pull request of its own.
 
 ## License
 
-Released under the MIT License. See [LICENSE](LICENSE).
+Released under the MIT License. See [LICENSE](LICENSE). The programs in the Docker image and the reference
+databases have licences of their own: [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) lists them and what they ask
+for. Setup shows the ones of the databases chosen, and the methods text of a run the ones it used.
 
 ## Citation
 

@@ -386,6 +386,7 @@ def _databases_card():
                         className="checkbox-group source-checklist",
                         labelStyle={"display": "flex", "alignItems": "center", "gap": "4px", "marginBottom": "6px"},
                     ),
+                    html.Div(id="setup-db-credits", className="mini-note"),
                     html.Hr(),
                     # ── Custom database upload (BLAST comparison) ──────────────
                     html.Label("Your own database (optional)", className="form-label"),

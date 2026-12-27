@@ -1,0 +1,338 @@
+installer	package	version	licence	licence_text	source
+conda	_openmp_mutex	4.5	BSD-3-Clause	yes	https://github.com/madler/zlib/releases/download/v1.3.1/zlib-1.3.1.tar.gz
+conda	_r-mutex	1.0.1	BSD	no	https://anaconda.org/r/_r-mutex
+conda	alsa-lib	1.2.16.1	LGPL-2.1-or-later	yes	https://github.com/alsa-project/alsa-lib/archive/v1.2.16.1.tar.gz
+conda	binutils_impl_linux-64	2.46.1	GPL-3.0-only	yes	https://ftp.gnu.org/gnu/binutils/binutils-2.46.1.tar.bz2
+conda	binutils_linux-64	2.46.1	GPL-3.0-only	yes	https://ftp.gnu.org/gnu/binutils/binutils-2.46.1.tar.bz2
+conda	bioconductor-biobase	2.70.0	Artistic-2.0	no	https://bioarchive.galaxyproject.org/Biobase_2.70.0.tar.gz
+conda	bioconductor-biocgenerics	0.56.0	Artistic-2.0	no	https://bioarchive.galaxyproject.org/BiocGenerics_0.56.0.tar.gz
+conda	bioconductor-biocparallel	1.44.0	GPL-3.0-only	yes	https://bioarchive.galaxyproject.org/BiocParallel_1.44.0.tar.gz
+conda	bioconductor-biostrings	2.78.0	Artistic-2.0	no	https://bioarchive.galaxyproject.org/Biostrings_2.78.0.tar.gz
+conda	bioconductor-cigarillo	1.0.0	Artistic-2.0	no	https://bioarchive.galaxyproject.org/cigarillo_1.0.0.tar.gz
+conda	bioconductor-dada2	1.38.0	LGPL-2	yes	https://bioarchive.galaxyproject.org/dada2_1.38.0.tar.gz
+conda	bioconductor-delayedarray	0.36.1	Artistic-2.0	no	https://bioarchive.galaxyproject.org/DelayedArray_0.36.1.tar.gz
+conda	bioconductor-genomicalignments	1.46.0	Artistic-2.0	no	https://bioarchive.galaxyproject.org/GenomicAlignments_1.46.0.tar.gz
+conda	bioconductor-genomicranges	1.62.1	Artistic-2.0	no	https://bioarchive.galaxyproject.org/GenomicRanges_1.62.1.tar.gz
+conda	bioconductor-iranges	2.44.0	Artistic-2.0	no	https://bioarchive.galaxyproject.org/IRanges_2.44.0.tar.gz
+conda	bioconductor-matrixgenerics	1.22.0	Artistic-2.0	no	https://bioarchive.galaxyproject.org/MatrixGenerics_1.22.0.tar.gz
+conda	bioconductor-pwalign	1.6.0	Artistic-2.0	no	https://bioarchive.galaxyproject.org/pwalign_1.6.0.tar.gz
+conda	bioconductor-rhtslib	3.6.0	LGPL (>= 2)	yes	https://bioarchive.galaxyproject.org/Rhtslib_3.6.0.tar.gz
+conda	bioconductor-rsamtools	2.26.0	Artistic-2.0 | file LICENSE	yes	https://bioarchive.galaxyproject.org/Rsamtools_2.26.0.tar.gz
+conda	bioconductor-s4arrays	1.10.1	Artistic-2.0	no	https://bioarchive.galaxyproject.org/S4Arrays_1.10.1.tar.gz
+conda	bioconductor-s4vectors	0.48.1	Artistic-2.0	no	https://bioarchive.galaxyproject.org/S4Vectors_0.48.1.tar.gz
+conda	bioconductor-seqinfo	1.0.0	Artistic-2.0	no	https://bioarchive.galaxyproject.org/Seqinfo_1.0.0.tar.gz
+conda	bioconductor-shortread	1.68.0	Artistic-2.0	no	https://bioarchive.galaxyproject.org/ShortRead_1.68.0.tar.gz
+conda	bioconductor-sparsearray	1.10.10	Artistic-2.0	no	https://bioarchive.galaxyproject.org/SparseArray_1.10.10.tar.gz
+conda	bioconductor-summarizedexperiment	1.40.0	Artistic-2.0	no	https://bioarchive.galaxyproject.org/SummarizedExperiment_1.40.0.tar.gz
+conda	bioconductor-xvector	0.50.0	Artistic-2.0	no	https://bioarchive.galaxyproject.org/XVector_0.50.0.tar.gz
+conda	blast	2.17.0	NCBI-PD	yes	https://ftp.ncbi.nlm.nih.gov/blast/executables/blast+/2.17.0/ncbi-blast-2.17.0+-src.tar.gz
+conda	bwidget	1.10.1	TCL	yes	https://downloads.sourceforge.net/project/tcllib/BWidget/1.10.1/bwidget-1.10.1.tar.gz
+conda	bzip2	1.0.8	bzip2-1.0.6	yes	https://gitlab.com/bzip2/bzip2/-/archive/bzip2-1.0.8/bzip2-bzip2-1.0.8.tar.gz
+conda	c-ares	1.34.9	MIT	yes	https://github.com/c-ares/c-ares/releases/download/v1.34.9/c-ares-1.34.9.tar.gz
+conda	ca-certificates	2026.11.20	ISC	yes	https://files.pythonhosted.org/packages/source/c/certifi/certifi-2026.11.20.tar.gz
+conda	cairo	1.18.6	LGPL-2.1-only OR MPL-1.1	yes	http://cairographics.org/releases/cairo-1.18.6.tar.xz
+conda	curl	8.24.0	curl	yes	http://curl.haxx.se/download/curl-8.24.0.tar.bz2
+conda	entrez-direct	26.0	Public Domain	no	https://ftp.ncbi.nlm.nih.gov/entrez/entrezdirect/versions/26.0.20260719/edirect.tar.gz
+conda	fastqc	0.13.0	GPL-3.0-or-later	yes	https://github.com/s-andrews/FastQC/archive/refs/tags/v0.13.0.tar.gz
+conda	fasttree	2.2.0	GPL-2.0-or-later	no	https://github.com/morgannprice/fasttree/archive/refs/tags/v2.2.0.tar.gz
+conda	font-ttf-dejavu-sans-mono	2.37	BSD-3-Clause	yes	https://sourceforge.net/projects/dejavu/files/dejavu/2.37/dejavu-sans-ttf-2.37.zip
+conda	font-ttf-inconsolata	3.000	OFL-1.1	yes	https://github.com/googlefonts/Inconsolata/archive/refs/tags/v3.000.tar.gz
+conda	font-ttf-source-code-pro	2.038	OFL-1.1	yes	https://github.com/adobe-fonts/source-code-pro/archive/refs/tags/2.038R-ro/1.058R-it/1.018R-VAR.tar.gz
+conda	font-ttf-ubuntu	0.83	Ubuntu-font-1.0	yes	https://assets.ubuntu.com/v1/0cef8205-ubuntu-font-family-0.83.zip
+conda	fontconfig	2.18.4	MIT	yes	https://gitlab.freedesktop.org/api/v4/projects/890/packages/generic/fontconfig/2.18.4/fontconfig-2.18.4.tar.xz
+conda	fonts-conda-ecosystem	1	BSD-3-Clause	yes	https://conda.io/
+conda	fonts-conda-forge	1	BSD-3-Clause	yes	https://conda.anaconda.org/conda-forge/noarch/font-ttf-dejavu-sans-mono-2.37-hab24e00_0.tar.bz2
+conda	fribidi	1.0.18	LGPL-2.1-or-later	yes	https://github.com/fribidi/fribidi/releases/download/v1.0.18/fribidi-1.0.18.tar.xz
+conda	gawk	5.4.2	GPL-3.0-or-later	yes	https://ftp.gnu.org/gnu/gawk/gawk-5.4.2.tar.gz
+conda	gcc_impl_linux-64	16.2.0	GPL-3.0-only WITH GCC-exception-3.1	no	https://github.com/madler/zlib/releases/download/v1.3.1/zlib-1.3.1.tar.gz
+conda	gcc_linux-64	16.2.0	BSD-3-Clause	yes	https://github.com/conda-forge/ctng-compiler-activation-feedstock
+conda	gfortran_impl_linux-64	16.2.0	GPL-3.0-only WITH GCC-exception-3.1	no	https://github.com/madler/zlib/releases/download/v1.3.1/zlib-1.3.1.tar.gz
+conda	giflib	6.1.3	MIT	yes	https://downloads.sourceforge.net/project/giflib/giflib-6.x/giflib-6.1.3.tar.gz
+conda	gmp	6.3.0	GPL-2.0-or-later OR LGPL-3.0-or-later	yes	https://gmplib.org/download/gmp/gmp-6.3.0.tar.xz
+conda	graphite2	1.3.15	LGPL-2.0-or-later	yes	https://github.com/silnrsi/graphite/releases/download/1.3.15/graphite2-1.3.15.tgz
+conda	gsl	2.7	GPL-3.0-or-later	yes	http://ftp.gnu.org/gnu/gsl/gsl-2.7.tar.gz
+conda	gxx_impl_linux-64	16.2.0	GPL-3.0-only WITH GCC-exception-3.1	no	https://github.com/madler/zlib/releases/download/v1.3.1/zlib-1.3.1.tar.gz
+conda	gxx_linux-64	16.2.0	BSD-3-Clause	yes	https://github.com/conda-forge/ctng-compiler-activation-feedstock
+conda	htslib	1.24	MIT	yes	https://github.com/samtools/htslib/releases/download/1.24/htslib-1.24.tar.bz2
+conda	icu	79.1	MIT	yes	https://github.com/unicode-org/icu/releases/download/release-79.1/icu4c-79.1-sources.tgz
+conda	kernel-headers_linux-64	4.18.0	LGPL-2.0-or-later AND LGPL-2.0-or-later WITH exceptions AND GPL-2.0-or-later	yes	https://repo.almalinux.org/vault/8.9
+conda	keyutils	1.6.3	LGPL-2.1-or-later	yes	https://git.kernel.org/pub/scm/linux/kernel/git/dhowells/keyutils.git/snapshot/keyutils-1.6.3.tar.gz
+conda	krb5	1.22.3	MIT	yes	https://github.com/krb5/krb5/archive/krb5-1.22.3-final.tar.gz
+conda	lcms2	2.20	MIT	yes	https://github.com/mm2/Little-CMS/releases/download/lcms2.20/lcms2-2.20.tar.gz
+conda	ld_impl_linux-64	2.46.1	GPL-3.0-only	yes	https://ftp.gnu.org/gnu/binutils/binutils-2.46.1.tar.bz2
+conda	lerc	4.3.0	Apache-2.0	yes	https://github.com/Esri/lerc/archive/v4.3.0.tar.gz
+conda	libasprintf	1.0	LGPL-2.1-or-later	yes	https://ftp.gnu.org/pub/gnu/gettext/gettext-1.0.tar.xz
+conda	libblas	3.11.0	BSD-3-Clause	yes	https://github.com/Reference-LAPACK/lapack/archive/v3.11.0.tar.gz
+conda	libcblas	3.11.0	BSD-3-Clause	yes	https://github.com/Reference-LAPACK/lapack/archive/v3.11.0.tar.gz
+conda	libcups	2.4.21	Apache-2.0	yes	https://github.com/OpenPrinting/cups/releases/download/v2.4.21/cups-2.4.21-source.tar.gz
+conda	libcurl	8.24.0	curl	yes	http://curl.haxx.se/download/curl-8.24.0.tar.bz2
+conda	libdeflate	1.26	MIT	yes	https://github.com/ebiggers/libdeflate/archive/v1.26.tar.gz
+conda	libedit	3.1.20260512	BSD-2-Clause	yes	http://thrysoee.dk/editline/libedit-20260512-3.1.tar.gz
+conda	libev	4.33	BSD-2-Clause OR GPL-2.0-or-later	yes	https://dist.schmorp.de/libev/Attic/libev-4.33.tar.gz
+conda	libexpat	2.11.0	MIT	yes	https://github.com/libexpat/libexpat/releases/download/R_2_11_0/expat-2.11.0.tar.xz
+conda	libffi	3.7.0	MIT	yes	https://github.com/libffi/libffi/releases/download/v3.7.0/libffi-3.7.0.tar.gz
+conda	libfreetype	2.15.0	GPL-2.0-only OR FTL	yes	https://download.savannah.gnu.org/releases/freetype/freetype-2.15.0.tar.gz
+conda	libfreetype6	2.15.0	GPL-2.0-only OR FTL	yes	https://download.savannah.gnu.org/releases/freetype/freetype-2.15.0.tar.gz
+conda	libgcc	16.2.0	GPL-3.0-only WITH GCC-exception-3.1	no	https://github.com/madler/zlib/releases/download/v1.3.1/zlib-1.3.1.tar.gz
+conda	libgcc-devel_linux-64	16.2.0	GPL-3.0-only WITH GCC-exception-3.1	no	https://github.com/madler/zlib/releases/download/v1.3.1/zlib-1.3.1.tar.gz
+conda	libgcc-ng	16.2.0	GPL-3.0-only WITH GCC-exception-3.1	no	https://github.com/madler/zlib/releases/download/v1.3.1/zlib-1.3.1.tar.gz
+conda	libgettextpo	1.0	GPL-3.0-or-later	yes	https://ftp.gnu.org/pub/gnu/gettext/gettext-1.0.tar.xz
+conda	libgfortran	16.2.0	GPL-3.0-only WITH GCC-exception-3.1	no	https://github.com/madler/zlib/releases/download/v1.3.1/zlib-1.3.1.tar.gz
+conda	libgfortran-ng	16.2.0	GPL-3.0-only WITH GCC-exception-3.1	no	https://github.com/madler/zlib/releases/download/v1.3.1/zlib-1.3.1.tar.gz
+conda	libgfortran5	16.2.0	GPL-3.0-only WITH GCC-exception-3.1	no	https://github.com/madler/zlib/releases/download/v1.3.1/zlib-1.3.1.tar.gz
+conda	libglib	2.90.2	LGPL-2.1-or-later	yes	https://download.gnome.org/sources/glib/2.90/glib-2.90.2.tar.xz
+conda	libgomp	16.2.0	GPL-3.0-only WITH GCC-exception-3.1	no	https://github.com/madler/zlib/releases/download/v1.3.1/zlib-1.3.1.tar.gz
+conda	libharfbuzz	15.2.0	MIT	yes	https://github.com/harfbuzz/harfbuzz/archive/15.2.0.tar.gz
+conda	libhwloc	2.12.2	BSD-3-Clause	yes	https://www.open-mpi.org/software/hwloc/v2.12/downloads/hwloc-2.12.2.tar.gz
+conda	libiconv	1.18	LGPL-2.1-only	yes	http://ftp.gnu.org/pub/gnu/libiconv/libiconv-1.18.tar.gz
+conda	libidn2	2.3.8	LGPL-2.0-only	yes	https://ftp.gnu.org/gnu/libidn/libidn2-2.3.8.tar.gz
+conda	libjpeg-turbo	3.2.2	IJG AND BSD-3-Clause AND Zlib	yes	https://github.com/libjpeg-turbo/libjpeg-turbo/archive/3.2.2.tar.gz
+conda	liblapack	3.11.0	BSD-3-Clause	yes	https://github.com/Reference-LAPACK/lapack/archive/v3.11.0.tar.gz
+conda	liblzma	5.8.5	0BSD	yes	https://github.com/tukaani-project/xz/releases/download/v5.8.5/xz-5.8.5.tar.gz
+conda	liblzma-devel	5.8.5	0BSD	yes	https://github.com/tukaani-project/xz/releases/download/v5.8.5/xz-5.8.5.tar.gz
+conda	libmpdec	4.0.0	BSD-2-Clause	yes	https://www.bytereef.org/software/mpdecimal/releases/mpdecimal-4.0.0.tar.gz
+conda	libnghttp2	1.71.0	MIT	yes	https://github.com/nghttp2/nghttp2/releases/download/v1.71.0/nghttp2-1.71.0.tar.gz
+conda	libopenblas	0.3.34	BSD-3-Clause	yes	https://github.com/OpenMathLib/OpenBLAS/archive/v0.3.34.tar.gz
+conda	libpango	1.58.3	LGPL-2.1-or-later	yes	https://download.gnome.org/sources/pango/1.58/pango-1.58.3.tar.xz
+conda	libpng	1.6.59	zlib-acknowledgement	yes	https://downloads.sourceforge.net/project/libpng/libpng16/1.6.59/libpng-1.6.59.tar.gz
+conda	libpsl	0.23.1	MIT	yes	https://github.com/rockdaboot/libpsl/releases/download/0.23.1/libpsl-0.23.1.tar.gz
+conda	libpython	3.13.18	Python-2.0	yes	https://www.python.org/ftp/python/3.13.18/Python-3.13.18.tar.xz
+conda	libsanitizer	16.2.0	GPL-3.0-only WITH GCC-exception-3.1	no	https://github.com/madler/zlib/releases/download/v1.3.1/zlib-1.3.1.tar.gz
+conda	libsqlite	3.55.0	blessing	no	https://www.sqlite.org/2026/sqlite-autoconf-3550000.tar.gz
+conda	libssh2	1.11.1	BSD-3-Clause	yes	https://www.libssh2.org/download/libssh2-1.11.1.tar.gz
+conda	libstdcxx	16.2.0	GPL-3.0-only WITH GCC-exception-3.1	no	https://github.com/madler/zlib/releases/download/v1.3.1/zlib-1.3.1.tar.gz
+conda	libstdcxx-devel_linux-64	16.2.0	GPL-3.0-only WITH GCC-exception-3.1	no	https://github.com/madler/zlib/releases/download/v1.3.1/zlib-1.3.1.tar.gz
+conda	libstdcxx-ng	16.2.0	GPL-3.0-only WITH GCC-exception-3.1	no	https://github.com/madler/zlib/releases/download/v1.3.1/zlib-1.3.1.tar.gz
+conda	libtiff	4.7.2	HPND	yes	https://download.osgeo.org/libtiff/tiff-4.7.2.tar.gz
+conda	libunistring	1.5	GPL-3.0-only OR LGPL-3.0-only	yes	https://ftp.gnu.org/gnu/libunistring/libunistring-1.5.tar.xz
+conda	libuuid	2.42.4	BSD-3-Clause	yes	https://github.com/util-linux/util-linux/archive/refs/tags/v2.42.4.tar.gz
+conda	libwebp-base	1.6.0	BSD-3-Clause	yes	http://storage.googleapis.com/downloads.webmproject.org/releases/webp/libwebp-1.6.0.tar.gz
+conda	libxcb	1.17.0	MIT	yes	https://xorg.freedesktop.org/archive/individual/lib/libxcb-1.17.0.tar.gz
+conda	libxcrypt	4.4.38	LGPL-2.1-or-later	yes	https://github.com/besser82/libxcrypt/releases/download/v4.4.38/libxcrypt-4.4.38.tar.xz
+conda	libxml2	2.15.4	MIT	yes	https://gitlab.gnome.org/GNOME/libxml2/-/archive/v2.15.4/libxml2-v2.15.4.tar.gz
+conda	libxml2-16	2.15.4	MIT	yes	https://gitlab.gnome.org/GNOME/libxml2/-/archive/v2.15.4/libxml2-v2.15.4.tar.gz
+conda	libzlib	1.3.2	Zlib	yes	http://zlib.net/zlib-1.3.2.tar.gz
+conda	mafft	7.526	BSD-3-Clause	yes	https://gitlab.com/sysimm/mafft/-/archive/v7.526/mafft-v7.526.zip
+conda	make	4.4.1	GPL-3.0-or-later	yes	https://ftp.gnu.org/gnu/make/make-4.4.1.tar.gz
+conda	mpfr	4.2.2	LGPL-3.0-only	yes	http://ftp.gnu.org/gnu/mpfr/mpfr-4.2.2.tar.gz
+conda	mpi	1.0	BSD 3-clause	no	https://github.com/conda-forge/mpi-feedstock
+conda	ncbi-vdb	3.4.1	Public Domain	no	https://github.com/ncbi/ncbi-vdb/archive/3.4.1.tar.gz
+conda	ncurses	6.6	X11 AND BSD-3-Clause	yes	https://invisible-island.net/archives/ncurses/ncurses-6.6.tar.gz
+conda	openjdk	27.0.1.1	GPL-2.0-or-later WITH Classpath-exception-2.0	yes	https://github.com/openjdk/jdk27u/archive/refs/tags/jdk-27.0.1.1+4.tar.gz
+conda	openmpi	4.1.6	BSD-3-Clause	yes	https://www.open-mpi.org/software/ompi/v4.1/downloads/openmpi-4.1.6.tar.bz2
+conda	openssl	3.6.5	Apache-2.0	yes	https://github.com/openssl/openssl/releases/download/openssl-3.6.5/openssl-3.6.5.tar.gz
+conda	pcre2	10.49	BSD-3-Clause	yes	https://github.com/PCRE2Project/pcre2/archive/refs/tags/pcre2-10.49.tar.gz
+conda	perl	5.32.1	GPL-1.0-or-later OR Artistic-1.0-Perl	yes	http://www.cpan.org/src/5.0/perl-5.32.1.tar.xz
+conda	perl-archive-tar	3.14	GPL-1.0-or-later OR Artistic-1.0-Perl	no	https://cpan.metacpan.org/authors/id/B/BI/BINGOS/Archive-Tar-3.14.tar.gz
+conda	perl-carp	1.50	GPL-1.0-or-later OR Artistic-1.0-Perl	yes	https://cpan.metacpan.org/authors/id/X/XS/XSAWYERX/Carp-1.50.tar.gz
+conda	perl-common-sense	3.75	GPL-1.0-or-later OR Artistic-1.0-Perl	yes	https://cpan.metacpan.org/authors/id/M/ML/MLEHMANN/common-sense-3.75.tar.gz
+conda	perl-compress-raw-bzip2	2.214	GPL-1.0-or-later OR Artistic-1.0-Perl	yes	https://cpan.metacpan.org/authors/id/P/PM/PMQS/Compress-Raw-Bzip2-2.214.tar.gz
+conda	perl-compress-raw-zlib	2.214	GPL-1.0-or-later OR Artistic-1.0-Perl	yes	https://cpan.metacpan.org/authors/id/P/PM/PMQS/Compress-Raw-Zlib-2.214.tar.gz
+conda	perl-encode	3.24	GPL-1.0-or-later OR Artistic-1.0-Perl	yes	https://cpan.metacpan.org/authors/id/D/DA/DANKOGAI/Encode-3.24.tar.gz
+conda	perl-exporter	5.74	GPL-1.0-or-later OR Artistic-1.0-Perl	yes	https://cpan.metacpan.org/authors/id/T/TO/TODDR/Exporter-5.74.tar.gz
+conda	perl-exporter-tiny	1.002002	GPL-1.0-or-later OR Artistic-1.0-Perl	yes	https://cpan.metacpan.org/authors/id/T/TO/TOBYINK/Exporter-Tiny-1.002002.tar.gz
+conda	perl-extutils-makemaker	7.70	GPL-1.0-or-later OR Artistic-1.0-Perl	yes	https://cpan.metacpan.org/authors/id/B/BI/BINGOS/ExtUtils-MakeMaker-7.70.tar.gz
+conda	perl-io-compress	2.216	GPL-1.0-or-later OR Artistic-1.0-Perl	no	https://cpan.metacpan.org/authors/id/P/PM/PMQS/IO-Compress-2.216.tar.gz
+conda	perl-io-zlib	1.15	GPL-1.0-or-later OR Artistic-1.0-Perl	no	https://cpan.metacpan.org/authors/id/T/TO/TOMHUGHES/IO-Zlib-1.15.tar.gz
+conda	perl-json	4.12	GPL-1.0-or-later OR Artistic-1.0-Perl	no	https://cpan.metacpan.org/authors/id/I/IS/ISHIGAKI/JSON-4.12.tar.gz
+conda	perl-json-xs	4.04	GPL-1.0-or-later OR Artistic-1.0-Perl	yes	https://cpan.metacpan.org/authors/id/M/ML/MLEHMANN/JSON-XS-4.04.tar.gz
+conda	perl-list-moreutils	0.430	apache_2_0	no	https://cpan.metacpan.org/authors/id/R/RE/REHSACK/List-MoreUtils-0.430.tar.gz
+conda	perl-list-moreutils-xs	0.430	apache_2_0	no	https://cpan.metacpan.org/authors/id/R/RE/REHSACK/List-MoreUtils-XS-0.430.tar.gz
+conda	perl-parent	0.243	GPL-1.0-or-later OR Artistic-1.0-Perl	yes	https://cpan.metacpan.org/authors/id/C/CO/CORION/parent-0.243.tar.gz
+conda	perl-pathtools	3.75	GPL-1.0-or-later OR Artistic-1.0-Perl	yes	https://cpan.metacpan.org/authors/id/X/XS/XSAWYERX/PathTools-3.75.tar.gz
+conda	perl-scalar-list-utils	1.70	GPL-1.0-or-later OR Artistic-1.0-Perl	yes	https://cpan.metacpan.org/authors/id/P/PE/PEVANS/Scalar-List-Utils-1.70.tar.gz
+conda	perl-storable	3.15	GPL-1.0-or-later OR Artistic-1.0-Perl	yes	https://cpan.metacpan.org/authors/id/X/XS/XSAWYERX/Storable-3.15.tar.gz
+conda	perl-types-serialiser	1.01	GPL-1.0-or-later OR Artistic-1.0-Perl	no	https://cpan.metacpan.org/authors/id/M/ML/MLEHMANN/Types-Serialiser-1.01.tar.gz
+conda	pip	26.3.1	MIT	yes	https://files.pythonhosted.org/packages/source/p/pip/pip-26.3.1.tar.gz
+conda	pixman	0.46.4	MIT	yes	http://cairographics.org/releases/pixman-0.46.4.tar.gz
+conda	pthread-stubs	0.4	MIT	yes	https://www.x.org/releases/individual/xcb/libpthread-stubs-0.4.tar.bz2
+conda	python	3.13.18	Python-2.0	yes	https://www.python.org/ftp/python/3.13.18/Python-3.13.18.tar.xz
+conda	python_abi	3.13	BSD-3-Clause	yes	https://github.com/conda-forge/python_abi-feedstock
+conda	r-abind	1.4_8	LGPL (>= 2)	yes	https://cloud.r-project.org/src/contrib/Archive/abind/abind_1.4-8.tar.gz
+conda	r-base	4.5.3	GPL-2.0-or-later	yes	https://cran.r-project.org/src/base/R-4/R-4.5.3.tar.gz
+conda	r-bh	1.93.0_1	BSL-1.0	yes	https://cloud.r-project.org/src/contrib/Archive/BH/BH_1.93.0-1.tar.gz
+conda	r-bitops	1.1_0	GPL-2.0-or-later	yes	https://cloud.r-project.org/src/contrib/Archive/bitops/bitops_1.1-0.tar.gz
+conda	r-cli	3.6.6	MIT	yes	https://cloud.r-project.org/src/contrib/Archive/cli/cli_3.6.6.tar.gz
+conda	r-codetools	0.2_20	GPL-2.0-or-later	yes	https://cloud.r-project.org/src/contrib/Archive/codetools/codetools_0.2-20.tar.gz
+conda	r-colorspace	2.1_3	BSD-3-Clause	yes	https://cloud.r-project.org/src/contrib/Archive/colorspace/colorspace_2.1-3.tar.gz
+conda	r-cpp11	0.5.5	MIT	yes	https://cloud.r-project.org/src/contrib/Archive/cpp11/cpp11_0.5.5.tar.gz
+conda	r-crayon	1.5.3	MIT	yes	https://cloud.r-project.org/src/contrib/Archive/crayon/crayon_1.5.3.tar.gz
+conda	r-deldir	2.0_4	GPL-2.0-or-later	yes	https://cloud.r-project.org/src/contrib/Archive/deldir/deldir_2.0-4.tar.gz
+conda	r-farver	2.1.2	MIT	yes	https://cloud.r-project.org/src/contrib/Archive/farver/farver_2.1.2.tar.gz
+conda	r-formatr	1.14	GPL-2.0-or-later	yes	https://cloud.r-project.org/src/contrib/Archive/formatR/formatR_1.14.tar.gz
+conda	r-futile.logger	1.4.9	LGPL-3.0-only	yes	https://cloud.r-project.org/src/contrib/Archive/futile.logger/futile.logger_1.4.9.tar.gz
+conda	r-futile.options	1.0.1	LGPL-3.0-only	yes	https://cloud.r-project.org/src/contrib/Archive/futile.options/futile.options_1.0.1.tar.gz
+conda	r-generics	0.1.4	MIT	yes	https://cloud.r-project.org/src/contrib/Archive/generics/generics_0.1.4.tar.gz
+conda	r-ggplot2	4.0.5	MIT	yes	https://cloud.r-project.org/src/contrib/Archive/ggplot2/ggplot2_4.0.5.tar.gz
+conda	r-glue	1.8.1	MIT	yes	https://cloud.r-project.org/src/contrib/Archive/glue/glue_1.8.1.tar.gz
+conda	r-gtable	0.3.6	MIT	yes	https://cloud.r-project.org/src/contrib/Archive/gtable/gtable_0.3.6.tar.gz
+conda	r-hwriter	1.3.2.1	LGPL-2.1-only	yes	https://cran.r-project.org/src/contrib/Archive/hwriter/hwriter_1.3.2.1.tar.gz
+conda	r-interp	1.1_6	GPL-2.0-or-later	yes	https://cran.r-project.org/src/contrib/Archive/interp/interp_1.1-6.tar.gz
+conda	r-isoband	0.3.0	MIT	yes	https://cloud.r-project.org/src/contrib/Archive/isoband/isoband_0.3.0.tar.gz
+conda	r-jpeg	0.1_11	GPL-2.0-or-later	yes	https://cloud.r-project.org/src/contrib/Archive/jpeg/jpeg_0.1-11.tar.gz
+conda	r-labeling	0.4.3	MIT	yes	https://cloud.r-project.org/src/contrib/Archive/labeling/labeling_0.4.3.tar.gz
+conda	r-lambda.r	1.2.6	LGPL-3.0-only	yes	https://cloud.r-project.org/src/contrib/Archive/lambda.r/lambda.r_1.2.6.tar.gz
+conda	r-lattice	0.23_1	GPL-2.0-or-later	yes	https://cloud.r-project.org/src/contrib/Archive/lattice/lattice_0.23-1.tar.gz
+conda	r-latticeextra	0.6_31	GPL-2.0-or-later	yes	https://cran.r-project.org/src/contrib/Archive/latticeExtra/latticeExtra_0.6-31.tar.gz
+conda	r-lifecycle	1.0.5	MIT	yes	https://cloud.r-project.org/src/contrib/Archive/lifecycle/lifecycle_1.0.5.tar.gz
+conda	r-magrittr	2.0.5	MIT	yes	https://cloud.r-project.org/src/contrib/Archive/magrittr/magrittr_2.0.5.tar.gz
+conda	r-mass	7.3_66	GPL-2.0-or-later	yes	https://cloud.r-project.org/src/contrib/Archive/MASS/MASS_7.3-66.tar.gz
+conda	r-matrix	1.7_6	GPL-2.0-or-later	yes	https://cloud.r-project.org/src/contrib/Archive/Matrix/Matrix_1.7-6.tar.gz
+conda	r-matrixstats	1.6.0	Artistic-2.0	yes	https://cloud.r-project.org/src/contrib/Archive/matrixStats/matrixStats_1.6.0.tar.gz
+conda	r-munsell	0.5.1	MIT	yes	https://cloud.r-project.org/src/contrib/Archive/munsell/munsell_0.5.1.tar.gz
+conda	r-plyr	1.8.9	MIT	yes	https://cloud.r-project.org/src/contrib/Archive/plyr/plyr_1.8.9.tar.gz
+conda	r-png	0.1_9	GPL-2.0-only OR GPL-3.0-only	yes	https://cloud.r-project.org/src/contrib/Archive/png/png_0.1-9.tar.gz
+conda	r-r6	2.6.1	MIT	yes	https://cloud.r-project.org/src/contrib/Archive/R6/R6_2.6.1.tar.gz
+conda	r-rcolorbrewer	1.1_3	Apache-2.0	yes	https://cloud.r-project.org/src/contrib/Archive/RColorBrewer/RColorBrewer_1.1-3.tar.gz
+conda	r-rcpp	1.1.2	GPL-2.0-or-later	yes	https://cloud.r-project.org/src/contrib/Archive/Rcpp/Rcpp_1.1.2.tar.gz
+conda	r-rcppeigen	0.5.0.1_1	GPL-2.0-or-later	yes	https://cloud.r-project.org/src/contrib/Archive/RcppEigen/RcppEigen_0.5.0.1-1.tar.gz
+conda	r-rcppparallel	5.1.11_2	GPL-3.0-or-later	yes	https://cran.r-project.org/src/contrib/Archive/RcppParallel/RcppParallel_5.1.11-2.tar.gz
+conda	r-reshape2	1.4.5	MIT	yes	https://cloud.r-project.org/src/contrib/Archive/reshape2/reshape2_1.4.5.tar.gz
+conda	r-rlang	1.3.0	GPL-3.0-only	yes	https://cloud.r-project.org/src/contrib/Archive/rlang/rlang_1.3.0.tar.gz
+conda	r-s7	1.0.1	MIT	yes	https://cloud.r-project.org/src/contrib/Archive/S7/S7_1.0.1.tar.gz
+conda	r-scales	1.4.0	MIT	yes	https://cloud.r-project.org/src/contrib/Archive/scales/scales_1.4.0.tar.gz
+conda	r-snow	0.4_4	GPL-2.0-or-later	yes	https://cloud.r-project.org/src/contrib/Archive/snow/snow_0.4-4.tar.gz
+conda	r-stringi	1.8.9	BSD-3-Clause AND ICU	yes	https://cloud.r-project.org/src/contrib/Archive/stringi/stringi_1.8.9.tar.gz
+conda	r-stringr	1.6.0	MIT	yes	https://cloud.r-project.org/src/contrib/Archive/stringr/stringr_1.6.0.tar.gz
+conda	r-vctrs	0.7.3	MIT	yes	https://cloud.r-project.org/src/contrib/Archive/vctrs/vctrs_0.7.3.tar.gz
+conda	r-viridislite	0.4.3	MIT	yes	https://cloud.r-project.org/src/contrib/Archive/viridisLite/viridisLite_0.4.3.tar.gz
+conda	r-withr	3.0.3	GPL-2.0-or-later	yes	https://cloud.r-project.org/src/contrib/Archive/withr/withr_3.0.3.tar.gz
+conda	raxml-ng	2.0.3	AGPL-3.0-or-later	yes	https://github.com/amkozlov/raxml-ng/releases/download/2.0.3/raxml-ng_v2.0.3_source.zip
+conda	readline	8.3	GPL-3.0-only	yes	https://ftp.gnu.org/gnu/readline/readline-8.3.tar.gz
+conda	sed	4.10	GPL-3.0-only	yes	http://ftp.gnu.org/gnu/sed/sed-4.10.tar.xz
+conda	sysroot_linux-64	2.28	LGPL-2.0-or-later AND LGPL-2.0-or-later WITH exceptions AND GPL-2.0-or-later	yes	https://repo.almalinux.org/vault/8.9
+conda	tbb	2022.3.0	Apache-2.0	yes	https://github.com/oneapi-src/oneTBB/archive/refs/tags/v2022.3.0.tar.gz
+conda	tbb-devel	2022.3.0	Apache-2.0	yes	https://github.com/oneapi-src/oneTBB/archive/refs/tags/v2022.3.0.tar.gz
+conda	tk	8.6.13	TCL	yes	https://downloads.sourceforge.net/tcl/tcl8.6.13-src.tar.gz
+conda	tktable	2.10	TCL	yes	http://downloads.sourceforge.net/project/tktable/tktable/2.10/Tktable2.10.tar.gz
+conda	trimmomatic	0.39	GPL-3.0	no	http://www.usadellab.org/cms/uploads/supplementary/Trimmomatic/Trimmomatic-0.39.zip
+conda	tzdata	2026e	LicenseRef-Public-Domain	yes	https://data.iana.org/time-zones/releases/tzdata2026e.tar.gz
+conda	vsearch	2.32.0	GPL-3.0-or-later OR BSD-2-Clause	yes	https://github.com/torognes/vsearch/archive/v2.32.0.tar.gz
+conda	wget	1.25.0	GPL-3.0-or-later	yes	https://ftp.gnu.org/gnu/wget/wget-1.25.0.tar.gz
+conda	xorg-libice	1.1.2	MIT	yes	https://www.x.org/releases/individual/lib/libICE-1.1.2.tar.xz
+conda	xorg-libsm	1.2.6	MIT	yes	https://www.x.org/releases/individual/lib/libSM-1.2.6.tar.xz
+conda	xorg-libx11	1.8.14	MIT	yes	https://www.x.org/releases/individual/lib/libX11-1.8.14.tar.xz
+conda	xorg-libxau	1.0.12	MIT	yes	https://www.x.org/releases/individual/lib/libXau-1.0.12.tar.xz
+conda	xorg-libxdmcp	1.1.5	MIT	yes	https://www.x.org/releases/individual/lib/libXdmcp-1.1.5.tar.xz
+conda	xorg-libxext	1.3.7	MIT	yes	https://www.x.org/releases/individual/lib/libXext-1.3.7.tar.xz
+conda	xorg-libxfixes	6.0.2	MIT	yes	https://www.x.org/releases/individual/lib/libXfixes-6.0.2.tar.xz
+conda	xorg-libxi	1.8.4	MIT	yes	https://www.x.org/releases/individual/lib/libXi-1.8.4.tar.xz
+conda	xorg-libxrandr	1.5.5	MIT	yes	https://www.x.org/releases/individual/lib/libXrandr-1.5.5.tar.xz
+conda	xorg-libxrender	0.9.13	MIT	yes	https://www.x.org/releases/individual/lib/libXrender-0.9.13.tar.xz
+conda	xorg-libxt	1.3.1	MIT	yes	https://www.x.org/releases/individual/lib/libXt-1.3.1.tar.xz
+conda	xorg-libxtst	1.2.6	MIT	yes	https://www.x.org/releases/individual/lib/libXtst-1.2.6.tar.gz
+conda	xz	5.8.5	0BSD AND LGPL-2.1-or-later AND GPL-2.0-or-later	yes	https://github.com/tukaani-project/xz/releases/download/v5.8.5/xz-5.8.5.tar.gz
+conda	xz-gpl-tools	5.8.5	0BSD AND LGPL-2.1-or-later AND GPL-2.0-or-later	yes	https://github.com/tukaani-project/xz/releases/download/v5.8.5/xz-5.8.5.tar.gz
+conda	xz-tools	5.8.5	0BSD AND LGPL-2.1-or-later	yes	https://github.com/tukaani-project/xz/releases/download/v5.8.5/xz-5.8.5.tar.gz
+conda	zlib	1.3.2	Zlib	yes	http://zlib.net/zlib-1.3.2.tar.gz
+conda	zstd	1.6.0	BSD-3-Clause	yes	https://github.com/facebook/zstd/archive/v1.6.0.tar.gz
+pip	annotated-types	0.8.0	MIT	yes	https://pypi.org/project/annotated-types/0.8.0/#files
+pip	anyio	4.16.0	MIT	yes	https://pypi.org/project/anyio/4.16.0/#files
+pip	appdirs	1.4.4	MIT	yes	https://pypi.org/project/appdirs/1.4.4/#files
+pip	array-api-compat	1.16.0	MIT	no	https://pypi.org/project/array-api-compat/1.16.0/#files
+pip	backports-zstd	1.9.0	PSF-2.0	yes	https://pypi.org/project/backports-zstd/1.9.0/#files
+pip	beautifulsoup4	4.15.0	MIT License	yes	https://pypi.org/project/beautifulsoup4/4.15.0/#files
+pip	bio	1.8.5	MIT	yes	https://pypi.org/project/bio/1.8.5/#files
+pip	biom-format	2.1.18	BSD	yes	https://pypi.org/project/biom-format/2.1.18/#files
+pip	biopython	1.88	LicenseRef-Biopython-License-Agreement	yes	https://pypi.org/project/biopython/1.88/#files
+pip	biothings-client	0.5.1	BSD-3-Clause	yes	https://pypi.org/project/biothings-client/0.5.1/#files
+pip	blinker	1.9.0	MIT License	yes	https://pypi.org/project/blinker/1.9.0/#files
+pip	blosc2	4.17.0	BSD-3-Clause	yes	https://pypi.org/project/blosc2/4.17.0/#files
+pip	boldigger3	3.0.3	MIT	yes	https://pypi.org/project/boldigger3/3.0.3/#files
+pip	bs4	0.0.2	MIT License	no	https://pypi.org/project/bs4/0.0.2/#files
+pip	certifi	2026.11.20	MPL-2.0	yes	https://pypi.org/project/certifi/2026.11.20/#files
+pip	charset-normalizer	3.5.3	MIT	yes	https://pypi.org/project/charset-normalizer/3.5.3/#files
+pip	click	8.5.1	BSD-3-Clause	yes	https://pypi.org/project/click/8.5.1/#files
+pip	cloudpickle	3.1.3	BSD-3-Clause	yes	https://pypi.org/project/cloudpickle/3.1.3/#files
+pip	comm	0.2.3	BSD License	yes	https://pypi.org/project/comm/0.2.3/#files
+pip	cssselect	1.6.0	BSD-3-Clause	yes	https://pypi.org/project/cssselect/1.6.0/#files
+pip	cutadapt	5.2	MIT	yes	https://pypi.org/project/cutadapt/5.2/#files
+pip	dash	4.4.1	MIT	yes	https://pypi.org/project/dash/4.4.1/#files
+pip	dash-bootstrap-components	2.0.4	Apache Software License	yes	https://pypi.org/project/dash-bootstrap-components/2.0.4/#files
+pip	dask	2026.11.0	BSD-3-Clause	yes	https://pypi.org/project/dask/2026.11.0/#files
+pip	decorator	5.3.2	BSD-2-Clause	yes	https://pypi.org/project/decorator/5.3.2/#files
+pip	dnaio	1.2.5	MIT	yes	https://pypi.org/project/dnaio/1.2.5/#files
+pip	duckdb	2.0.1	MIT License	yes	https://pypi.org/project/duckdb/2.0.1/#files
+pip	et-xmlfile	2.0.0	MIT	yes	https://pypi.org/project/et-xmlfile/2.0.0/#files
+pip	fake-useragent	2.2.0	Apache-2.0	yes	https://pypi.org/project/fake-useragent/2.2.0/#files
+pip	flask	3.1.3	BSD-3-Clause	yes	https://pypi.org/project/flask/3.1.3/#files
+pip	formulaic	1.2.2	MIT	yes	https://pypi.org/project/formulaic/1.2.2/#files
+pip	frostwork	0.2.2	Apache-2.0	yes	https://pypi.org/project/frostwork/0.2.2/#files
+pip	fsspec	2026.9.0	BSD-3-Clause	yes	https://pypi.org/project/fsspec/2026.9.0/#files
+pip	gprofiler-official	1.0.0	BSD-3-Clause	yes	https://pypi.org/project/gprofiler-official/1.0.0/#files
+pip	gunicorn	23.0.0	MIT	yes	https://pypi.org/project/gunicorn/23.0.0/#files
+pip	h11	0.16.0	MIT	yes	https://pypi.org/project/h11/0.16.0/#files
+pip	h2	4.4.1	MIT	yes	https://pypi.org/project/h2/4.4.1/#files
+pip	h5py	3.16.0	BSD-3-Clause	yes	https://pypi.org/project/h5py/3.16.0/#files
+pip	hpack	4.2.0	MIT	yes	https://pypi.org/project/hpack/4.2.0/#files
+pip	httpcore	1.0.9	BSD-3-Clause	yes	https://pypi.org/project/httpcore/1.0.9/#files
+pip	httpx	0.29.0	BSD-3-Clause	yes	https://pypi.org/project/httpx/0.29.0/#files
+pip	hyperframe	6.1.0	MIT License	yes	https://pypi.org/project/hyperframe/6.1.0/#files
+pip	idna	3.22	BSD-3-Clause	yes	https://pypi.org/project/idna/3.22/#files
+pip	importlib-metadata	10.2.0	Apache-2.0	yes	https://pypi.org/project/importlib-metadata/10.2.0/#files
+pip	interface-meta	2.0.1	MIT	yes	https://pypi.org/project/interface-meta/2.0.1/#files
+pip	isal	1.9.1	PSF-2.0	yes	https://pypi.org/project/isal/1.9.1/#files
+pip	itsdangerous	2.2.0	BSD License	yes	https://pypi.org/project/itsdangerous/2.2.0/#files
+pip	janus	2.1.1	Apache-2.0	yes	https://pypi.org/project/janus/2.1.1/#files
+pip	jinja2	3.1.6	BSD License	yes	https://pypi.org/project/jinja2/3.1.6/#files
+pip	lazy-importer	0.1.0	Apache-2.0	yes	https://pypi.org/project/lazy-importer/0.1.0/#files
+pip	locket	1.0.0	BSD-2-Clause	yes	https://pypi.org/project/locket/1.0.0/#files
+pip	luddite	1.0.4	Apache-2.0	yes	https://pypi.org/project/luddite/1.0.4/#files
+pip	lxml	6.1.3	BSD-3-Clause	yes	https://pypi.org/project/lxml/6.1.3/#files
+pip	lxml-html-clean	0.4.8	BSD-3-Clause	yes	https://pypi.org/project/lxml-html-clean/0.4.8/#files
+pip	markdown-it-py	4.4.0	MIT License	yes	https://pypi.org/project/markdown-it-py/4.4.0/#files
+pip	markupsafe	3.0.4	BSD-3-Clause	yes	https://pypi.org/project/markupsafe/3.0.4/#files
+pip	mdurl	0.1.2	MIT License	yes	https://pypi.org/project/mdurl/0.1.2/#files
+pip	more-itertools	11.2.1	MIT	yes	https://pypi.org/project/more-itertools/11.2.1/#files
+pip	msgpack	1.2.4	Apache-2.0	yes	https://pypi.org/project/msgpack/1.2.4/#files
+pip	mygene	3.2.2	BSD	yes	https://pypi.org/project/mygene/3.2.2/#files
+pip	narwhals	2.31.0	MIT	yes	https://pypi.org/project/narwhals/2.31.0/#files
+pip	ndindex	1.10.1	MIT	yes	https://pypi.org/project/ndindex/1.10.1/#files
+pip	nest-asyncio	1.6.0	BSD	yes	https://pypi.org/project/nest-asyncio/1.6.0/#files
+pip	numexpr	2.14.2	MIT	yes	https://pypi.org/project/numexpr/2.14.2/#files
+pip	numpy	2.5.4	BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0	yes	https://pypi.org/project/numpy/2.5.4/#files
+pip	openpyxl	3.1.5	MIT	yes	https://pypi.org/project/openpyxl/3.1.5/#files
+pip	packaging	26.4	Apache-2.0 OR BSD-2-Clause	yes	https://pypi.org/project/packaging/26.4/#files
+pip	pandas	3.1.0	BSD-3-Clause	yes	https://pypi.org/project/pandas/3.1.0/#files
+pip	parse	1.22.4	MIT	yes	https://pypi.org/project/parse/1.22.4/#files
+pip	partd	1.4.2	BSD	yes	https://pypi.org/project/partd/1.4.2/#files
+pip	patsy	1.0.3	2-clause BSD	yes	https://pypi.org/project/patsy/1.0.3/#files
+pip	platformdirs	4.16.0	MIT	yes	https://pypi.org/project/platformdirs/4.16.0/#files
+pip	plotly	7.2.0	MIT	yes	https://pypi.org/project/plotly/7.2.0/#files
+pip	pooch	1.9.0	BSD-3-Clause	yes	https://pypi.org/project/pooch/1.9.0/#files
+pip	py-cpuinfo	9.0.0	MIT	yes	https://pypi.org/project/py-cpuinfo/9.0.0/#files
+pip	pyarrow	26.0.1	Apache-2.0	yes	https://pypi.org/project/pyarrow/26.0.1/#files
+pip	pydantic	2.14.4	MIT	yes	https://pypi.org/project/pydantic/2.14.4/#files
+pip	pydantic-core	2.50.5	MIT	yes	https://pypi.org/project/pydantic-core/2.50.5/#files
+pip	pyee	11.1.1	MIT	yes	https://pypi.org/project/pyee/11.1.1/#files
+pip	pygments	2.21.0	BSD-2-Clause	yes	https://pypi.org/project/pygments/2.21.0/#files
+pip	pyppeteer	2.0.0	MIT	yes	https://pypi.org/project/pyppeteer/2.0.0/#files
+pip	pyquery	2.1.0	BSD	yes	https://pypi.org/project/pyquery/2.1.0/#files
+pip	python-dateutil	4.0.0	BSD-3-Clause	yes	https://pypi.org/project/python-dateutil/4.0.0/#files
+pip	python-dotenv	1.2.4	BSD-3-Clause	yes	https://pypi.org/project/python-dotenv/1.2.4/#files
+pip	pyyaml	6.0.5	MIT	yes	https://pypi.org/project/pyyaml/6.0.5/#files
+pip	requests	2.34.2	Apache-2.0	yes	https://pypi.org/project/requests/2.34.2/#files
+pip	requests-html	0.10.0	MIT	yes	https://pypi.org/project/requests-html/0.10.0/#files
+pip	retrying	1.4.2	Apache-2.0	yes	https://pypi.org/project/retrying/1.4.2/#files
+pip	rich	15.0.0	MIT	yes	https://pypi.org/project/rich/15.0.0/#files
+pip	scikit-bio	0.7.4	BSD-3-Clause	yes	https://pypi.org/project/scikit-bio/0.7.4/#files
+pip	scipy	1.18.1	BSD License	yes	https://pypi.org/project/scipy/1.18.1/#files
+pip	setuptools	84.2.1	MIT	yes	https://pypi.org/project/setuptools/84.2.1/#files
+pip	soupsieve	4.1.5	MIT	yes	https://pypi.org/project/soupsieve/4.1.5/#files
+pip	statsmodels	0.15.0	BSD-3-Clause	yes	https://pypi.org/project/statsmodels/0.15.0/#files
+pip	tables	3.11.1	BSD 3-Clause License	yes	https://pypi.org/project/tables/3.11.1/#files
+pip	threadpoolctl	3.8.0	BSD-3-Clause	yes	https://pypi.org/project/threadpoolctl/3.8.0/#files
+pip	toolz	1.2.0	BSD-3-Clause	yes	https://pypi.org/project/toolz/1.2.0/#files
+pip	tqdm	4.70.2	MPL-2.0 AND MIT	yes	https://pypi.org/project/tqdm/4.70.2/#files
+pip	typing-extensions	4.16.0	PSF-2.0	yes	https://pypi.org/project/typing-extensions/4.16.0/#files
+pip	typing-inspection	0.4.5	MIT	yes	https://pypi.org/project/typing-inspection/0.4.5/#files
+pip	tzdata	2026.6	Apache-2.0	yes	https://pypi.org/project/tzdata/2026.6/#files
+pip	urllib3	1.26.20	MIT	yes	https://pypi.org/project/urllib3/1.26.20/#files
+pip	w3lib	2.6.0	BSD-3-Clause	yes	https://pypi.org/project/w3lib/2.6.0/#files
+pip	websockets	10.4	BSD	yes	https://pypi.org/project/websockets/10.4/#files
+pip	werkzeug	3.1.9	BSD-3-Clause	yes	https://pypi.org/project/werkzeug/3.1.9/#files
+pip	wrapt	2.5.2	BSD-2-Clause	yes	https://pypi.org/project/wrapt/2.5.2/#files
+pip	xlsxwriter	3.3.6	BSD-2-Clause	yes	https://pypi.org/project/xlsxwriter/3.3.6/#files
+pip	xopen	2.1.0	MIT	yes	https://pypi.org/project/xopen/2.1.0/#files
+pip	zipp	4.1.2	MIT	yes	https://pypi.org/project/zipp/4.1.2/#files
+pip	zlib-ng	1.1.0	PSF-2.0	yes	https://pypi.org/project/zlib-ng/1.1.0/#files

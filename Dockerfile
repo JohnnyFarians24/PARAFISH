@@ -42,8 +42,14 @@ USER $MAMBA_USER
 # MAFFT's dash_client is left out: it is only for "mafft --dash", which asks a remote server
 # and PARAFISH never uses, and it was built with a Go version that has known vulnerabilities.
 COPY --chown=$MAMBA_USER:$MAMBA_USER conda-lock.yml /tmp/conda-lock.yml
+# The licence texts are in the package cache, which "clean" deletes; most of these licences ask
+# for their text to go with the program (plan 7.4, THIRD_PARTY_LICENSES.md), so they are kept.
 RUN micromamba install -y -n base -f /tmp/conda-lock.yml \
     && rm "$MAMBA_ROOT_PREFIX/libexec/mafft/dash_client" \
+    && L="$MAMBA_ROOT_PREFIX/share/third-party-licences" && mkdir -p "$L" \
+    && find "$MAMBA_ROOT_PREFIX/pkgs" -type d -path "*/info/licenses" \
+       | while read -r D; do P="${D%/info/licenses}"; cp -r "$D" "$L/${P##*/}"; done \
+    && test -f "$(ls "$L"/vsearch-*/LICENSE.txt)" \
     && micromamba clean -afy
 ENV PATH="$MAMBA_ROOT_PREFIX/bin:$PATH"
 # The environment is reached through PATH, as in the previous image, and not activated by
