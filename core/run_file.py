@@ -12,6 +12,7 @@ then it holds every setting, so it does not depend on the defaults of a later ve
 
     [reads]                       # a folder of FASTQ files ...
     folder = "/data/guadiana"
+    # sheet = "samples.xlsx"      # the lab's sheet, with the columns sample_id, r1 and r2
 
     [[samples]]                   # ... or each sample
     r1 = "reads/A_R1.fastq.gz"
@@ -67,7 +68,7 @@ _CHOICES = {
     ("dada2", "input"): ("primer_trimmed", "quality_trimmed"), ("dada2", "pool"): ("false", "pseudo"),
 }
 _RUN_KEYS = ("project", "method", "stages", "db_sources", "phylo_mode")
-_READS_KEYS = ("folder", "r1", "r2", "marker")
+_READS_KEYS = ("folder", "r1", "r2", "marker", "sheet", "hosts")
 _SAMPLE_KEYS = ("id", "label", "r1", "r2", "marker", "type", "group", "host", "metadata")
 
 
@@ -152,11 +153,61 @@ def _settings(data: dict, base: Path, stages) -> Dict[str, dict]:
     return groups
 
 
+def _sheet_samples(reads: dict, base: Path) -> List[dict]:
+    """Plan 5.2: the samples of the lab's sheet; every mistake in it is told, and none is left out."""
+    from core import sample_sheet, sheet_samples
+
+    for name in ("r1", "r2"):
+        if name in reads:
+            raise RunFileError(f"[reads] {name} is not used with sheet: the sheet says the files of each sample")
+    sheet_path = Path(_path(str(reads["sheet"]), base))
+    if not sheet_path.is_file():
+        raise RunFileError(f"[reads] sheet: {sheet_path} does not exist")
+    folder = Path(_path(reads["folder"], base)) if reads.get("folder") else sheet_path.parent
+    if not folder.is_dir():
+        raise RunFileError(f"[reads] folder: {folder} is not a folder")
+    hosts = reads.get("hosts", {})
+    if not isinstance(hosts, dict) or not all(isinstance(species, str) for species in hosts.values()):
+        raise RunFileError('[reads] hosts must be a table of codes, for example hosts = { APTL = "Trisopterus luscus" }')
+    reading = sample_sheet.read_sample_sheet(sheet_path.read_bytes(), sheet_path.name)
+    if not sheet_samples.has_files(reading):
+        raise RunFileError(f"[reads] sheet: {sheet_path.name} has no files (columns r1 and r2). " + " ".join(reading.notes))
+    files = [{"filename": path.name, "path": str(path)} for path in sorted(folder.rglob("*")) if path.is_file() and path.name.lower().endswith(sheet_samples.FASTQ_SUFFIXES)]
+
+    def absolute(written: str) -> str:
+        path = Path(written).expanduser()
+        if not path.is_file():
+            raise FileNotFoundError(written)
+        return os.path.abspath(path)
+
+    results = sheet_samples.plan_samples(
+        reading, sheet_samples.Files(files, absolute), {sample_sheet.normalize_name(code): species for code, species in hosts.items()}, marker=str(reads.get("marker") or ""),
+    )
+    problems = sheet_samples.problems_text(results) + [f"{result.where} ({result.label}): {warning}" for result in results for warning in result.warnings]
+    if problems:
+        more = f"\n  and {len(problems) - 20} more" if len(problems) > 20 else ""
+        raise RunFileError(f"[reads] sheet: {sheet_path.name} has {len(problems)} mistake(s):\n  " + "\n  ".join(problems[:20]) + more)
+    samples = [result.sample for result in results]
+    return [
+        _sample({
+            key: value for key, value in {
+                "id": sample["internal_id"], "label": sample["display_label"], "r1": sample["r1_path"], "r2": sample["r2_path"], "marker": sample["marker"],
+                "type": sample["sample_type"], "group": sample.get("group"), "host": sample.get("host"), "metadata": sample["metadata"],
+            }.items() if value
+        }, base, f"[reads] {sample['display_label']}")
+        for sample in samples
+    ]
+
+
 def _folder_samples(reads: dict, base: Path) -> List[dict]:
     """The samples of a folder, as the Samples page would make them; or, with ``r1`` and ``r2``
     (``"{id}_COI_R1.fastq.gz"``), one per file that fits, named by its ``{id}``."""
     for name in reads:
         _known(name, _READS_KEYS, "[reads]")
+    if reads.get("sheet"):
+        return _sheet_samples(reads, base)
+    if "hosts" in reads:
+        raise RunFileError("[reads] hosts needs sheet")
     if not isinstance(reads.get("folder"), str) or not reads["folder"]:
         raise RunFileError("[reads] needs folder, the folder of the FASTQ files")
     folder = Path(_path(reads["folder"], base))

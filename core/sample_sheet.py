@@ -46,10 +46,11 @@ HOST_HEADERS = tuple(_HEADERS["host"])
 # these keys; any other named column is kept under its own header (Season, Group...).
 KNOWN_FIELDS = ("sample_type", "tissue", "individual", "site", "date")
 FIELD_HEADERS = {name: tuple(_HEADERS[name]) for name in KNOWN_FIELDS}
-# File columns (r1, r2): matching loaded FASTQ files is done by name; reading files from
-# paths on the server is plan 3.5. They are not kept as fields.
-READ_HEADERS = tuple(_HEADERS["reads"])
-TEMPLATE_COLUMNS = ("sample_id", "host_species", "sample_type", "tissue", "individual", "site", "date", "group")
+# The files of the sample (core/sheet_samples.py makes samples from them). They and
+# the marker describe the reads, so they are not kept as fields.
+READ_HEADERS = {name: tuple(_HEADERS[name]) for name in ("r1", "r2")}
+MARKER_HEADERS = tuple(_HEADERS["marker"])
+TEMPLATE_COLUMNS = ("sample_id", "r1", "r2", "marker", "host_species", "sample_type", "tissue", "individual", "site", "date", "group")
 # Gills are "G" (guelra) in some sheets and "B" (brânquias) in the file names.
 DEFAULT_TISSUE_SYNONYMS = {"G": "B"}
 # File-name tokens that are not part of the sample's identity.
@@ -108,6 +109,7 @@ class SheetRow:
     hosts: List[str]  # every host-like column, in order (Host, Host.1, ...)
     # Plan 5.2: the other non-empty cells, by KNOWN_FIELDS key or by the column's header.
     fields: Dict[str, str] = field(default_factory=dict)
+    reads: Dict[str, str] = field(default_factory=dict)  # r1, r2 and marker, when the sheet has them
 
 
 @dataclass
@@ -130,7 +132,7 @@ def _field_columns(header: List[str], taken: set) -> Dict[int, str]:
     used: set = set()
     for index, cell in enumerate(header):
         name = _header_name(cell)
-        if index in taken or not name or name in READ_HEADERS or name.startswith("unnamed"):
+        if index in taken or not name or name.startswith("unnamed"):
             continue
         key = next((known for known, names in FIELD_HEADERS.items() if name in names), clean_text(cell))
         if key in used:  # a second column with the same meaning: the first one wins
@@ -149,9 +151,11 @@ def _rows_from_table(sheet: str, table: List[List[str]], reading: SheetReading) 
     header = table[header_line]
     sample_column = _header_index(header, SAMPLE_HEADERS)[0]
     host_columns = _header_index(header, HOST_HEADERS)
-    field_columns = _field_columns(header, {sample_column, *host_columns})
-    if not host_columns and not field_columns:
-        reading.notes.append(f"Sheet '{sheet}': only a sample column (expected others such as Host or Sample type); skipped.")
+    read_columns = {key: found[0] for key, names in (*READ_HEADERS.items(), ("marker", MARKER_HEADERS)) if (found := _header_index(header, names))}
+    files = {index for names in (*READ_HEADERS.values(), MARKER_HEADERS) for index in _header_index(header, names)}
+    field_columns = _field_columns(header, {sample_column, *host_columns, *files})
+    if not host_columns and not field_columns and not files:
+        reading.notes.append(f"Sheet '{sheet}': only a sample column (expected others such as r1, Host or Sample type); skipped.")
         return
     for number, row in enumerate(table[header_line + 1 :], start=header_line + 2):
         sample = row[sample_column] if sample_column < len(row) else ""
@@ -159,7 +163,8 @@ def _rows_from_table(sheet: str, table: List[List[str]], reading: SheetReading) 
             continue
         hosts = [row[column] for column in host_columns if column < len(row) and row[column]]
         fields = {key: row[column] for column, key in field_columns.items() if column < len(row) and row[column]}
-        reading.rows.append(SheetRow(sheet, number, sample, hosts, fields))
+        reads = {key: row[column] for key, column in read_columns.items() if column < len(row) and row[column]}
+        reading.rows.append(SheetRow(sheet, number, sample, hosts, fields, reads))
 
 
 def read_sample_sheet(data: bytes, filename: str) -> SheetReading:
@@ -261,6 +266,7 @@ class RowMatch:
 def match_rows(rows: List[SheetRow], samples: List[dict], tissue_synonyms: Optional[Dict[str, str]] = None) -> List[RowMatch]:
     """Each sheet row and the loaded samples it fits: by exact name first, then by code + number + tissue."""
     synonyms = dict(DEFAULT_TISSUE_SYNONYMS if tissue_synonyms is None else tissue_synonyms)
+    markers = {sample.get("internal_id"): str(sample.get("marker") or "") for sample in samples}
     by_core: Dict[str, List[str]] = {}
     by_parts: Dict[Tuple[str, int, str], List[str]] = {}
     for sample in samples:
@@ -282,7 +288,10 @@ def match_rows(rows: List[SheetRow], samples: List[dict], tissue_synonyms: Optio
     for row in rows:
         name = normalize_name(row.sample)
         if name in by_core:
-            matches.append(RowMatch(row, by_core[name], "name"))
+            found = by_core[name]
+            if len(found) > 1 and row.reads.get("marker"):  # one sample with two markers: a row for each
+                found = [sample_id for sample_id in found if markers[sample_id].upper() == row.reads["marker"].upper()] or found
+            matches.append(RowMatch(row, found, "name"))
             continue
         parts = name_parts(name)
         found: List[str] = []
@@ -615,9 +624,9 @@ def template_csv() -> str:
     """A sample sheet to fill in: the columns, and three example rows."""
     rows = [
         TEMPLATE_COLUMNS,
-        ("APTL64B", "Trisopterus luscus", "sample", "gills", "APTL64", "Matosinhos", "2023-05-04", "spring"),
-        ("APTL64F", "Trisopterus luscus", "sample", "liver", "APTL64", "Matosinhos", "2023-05-04", "spring"),
-        ("BLANK_EXT1", "", "extraction blank", "", "", "", "2023-05-04", ""),
+        ("APTL64B", "APTL64B_R1.fastq.gz", "APTL64B_R2.fastq.gz", "18S", "Trisopterus luscus", "sample", "gills", "APTL64", "Matosinhos", "2023-05-04", "spring"),
+        ("APTL64F", "APTL64F_R1.fastq.gz", "APTL64F_R2.fastq.gz", "18S", "Trisopterus luscus", "sample", "liver", "APTL64", "Matosinhos", "2023-05-04", "spring"),
+        ("BLANK_EXT1", "BLANK_EXT1_R1.fastq.gz", "BLANK_EXT1_R2.fastq.gz", "18S", "", "extraction blank", "", "", "", "2023-05-04", ""),
     ]
     out = io.StringIO()
     csv.writer(out, lineterminator="\n").writerows(rows)
