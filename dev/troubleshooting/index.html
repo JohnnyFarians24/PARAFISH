@@ -1,0 +1,1834 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="DNA metabarcoding of fish and their parasites, in the browser">
+      
+      
+      
+        <link rel="canonical" href="https://johnnyfarians24.github.io/PARAFISH/latest/troubleshooting/">
+      
+      
+        <link rel="prev" href="../command_line/">
+      
+      
+        <link rel="next" href="../reproducibility/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/logo.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>When something fails - PARAFISH</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../assets/site.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="blue-grey" data-md-color-accent="teal">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#when-something-fails" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="PARAFISH" class="md-header__button md-logo" aria-label="PARAFISH" data-md-component="logo">
+      
+  <img src="../assets/logo.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            PARAFISH
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              When something fails
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="blue-grey" data-md-color-accent="teal"  aria-label="Dark"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="blue-grey" data-md-color-accent="teal"  aria-label="Light"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/JohnnyFarians24/PARAFISH" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    JohnnyFarians24/PARAFISH
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="PARAFISH" class="md-nav__button md-logo" aria-label="PARAFISH" data-md-component="logo">
+      
+  <img src="../assets/logo.png" alt="logo">
+
+    </a>
+    PARAFISH
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/JohnnyFarians24/PARAFISH" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    JohnnyFarians24/PARAFISH
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Install
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Install
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../install/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Install
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../operating_systems/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Windows, macOS and Linux
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../install_lab_server/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Laboratory server
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../admin/https_and_backups/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    HTTPS, people and backups
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Settings of the machine
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorial
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Use
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Use
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../running/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Running an analysis
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../results/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reading the results
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../parameters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Settings of a run
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../references/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference databases
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../outputs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    What a run writes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../command_line/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Without the browser
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    When something fails
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    When something fails
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#it-does-not-start" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        It does not start
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-run-failed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A run failed
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-messages-of-a-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The messages of a run
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="The messages of a run">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#blast-cannot-connect-to-ncbi" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        BLAST cannot connect to NCBI
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-remote-server-refused-the-search" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The remote server refused the search
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#not-enough-disk-space" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Not enough disk space
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#not-enough-memory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Not enough memory
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#no-permission-on-a-file-or-folder" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        No permission on a file or folder
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-primer-preset-does-not-exist" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The primer preset does not exist
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-primers-were-not-removed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The primers were not removed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-primers-are-not-in-the-reads" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The primers are not in the reads
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#a-reads-file-is-damaged-or-incomplete" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A reads file is damaged or incomplete
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#r1-and-r2-do-not-match" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        R1 and R2 do not match
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#a-reads-file-is-not-where-it-was" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A reads file is not where it was
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#quality-trimming-removed-every-read" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Quality trimming removed every read
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#no-reads-reached-this-step" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        No reads reached this step
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-quality-filter-removed-every-read" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The quality filter removed every read
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#no-otu-or-asv-was-left" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        No OTU or ASV was left
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#too-few-sequences-for-a-tree" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Too few sequences for a tree
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#this-stage-had-nothing-to-work-on" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        This stage had nothing to work on
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#a-remote-server-did-not-answer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A remote server did not answer
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#a-program-parafish-needs-is-not-installed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A program PARAFISH needs is not installed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-adapter-file-is-missing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The adapter file is missing
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#a-reference-database-is-missing-or-cannot-be-read" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A reference database is missing or cannot be read
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#no-source-could-classify-the-sequences" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        No source could classify the sequences
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-primers-were-not-removed-cutadapt-failed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The primers were not removed: cutadapt failed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-step-failed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The step failed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    About
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    About
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reproducibility/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reproducibility
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../limits/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Limits and measurements
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../developer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Developer guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#it-does-not-start" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        It does not start
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-run-failed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A run failed
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-messages-of-a-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The messages of a run
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="The messages of a run">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#blast-cannot-connect-to-ncbi" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        BLAST cannot connect to NCBI
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-remote-server-refused-the-search" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The remote server refused the search
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#not-enough-disk-space" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Not enough disk space
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#not-enough-memory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Not enough memory
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#no-permission-on-a-file-or-folder" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        No permission on a file or folder
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-primer-preset-does-not-exist" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The primer preset does not exist
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-primers-were-not-removed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The primers were not removed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-primers-are-not-in-the-reads" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The primers are not in the reads
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#a-reads-file-is-damaged-or-incomplete" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A reads file is damaged or incomplete
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#r1-and-r2-do-not-match" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        R1 and R2 do not match
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#a-reads-file-is-not-where-it-was" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A reads file is not where it was
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#quality-trimming-removed-every-read" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Quality trimming removed every read
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#no-reads-reached-this-step" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        No reads reached this step
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-quality-filter-removed-every-read" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The quality filter removed every read
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#no-otu-or-asv-was-left" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        No OTU or ASV was left
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#too-few-sequences-for-a-tree" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Too few sequences for a tree
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#this-stage-had-nothing-to-work-on" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        This stage had nothing to work on
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#a-remote-server-did-not-answer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A remote server did not answer
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#a-program-parafish-needs-is-not-installed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A program PARAFISH needs is not installed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-adapter-file-is-missing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The adapter file is missing
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#a-reference-database-is-missing-or-cannot-be-read" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A reference database is missing or cannot be read
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#no-source-could-classify-the-sequences" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        No source could classify the sequences
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-primers-were-not-removed-cutadapt-failed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The primers were not removed: cutadapt failed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-step-failed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The step failed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="when-something-fails">When something fails<a class="headerlink" href="#when-something-fails" title="Permanent link">&para;</a></h1>
+<h2 id="it-does-not-start">It does not start<a class="headerlink" href="#it-does-not-start" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>docker: command not found</code></td>
+<td>Docker is not installed, or on Windows its integration with Ubuntu is off: <a href="../operating_systems/">Windows, macOS and Linux</a></td>
+</tr>
+<tr>
+<td><code>Cannot connect to the Docker daemon</code></td>
+<td>Open Docker Desktop, or on Linux <code>sudo systemctl start docker</code></td>
+</tr>
+<tr>
+<td><code>permission denied</code> when running <code>docker</code> on Linux</td>
+<td><code>sudo usermod -aG docker $USER</code>, then log out and in again</td>
+</tr>
+<tr>
+<td><code>port is already allocated</code></td>
+<td>Another program uses the port 8050, perhaps another PARAFISH: <code>docker ps</code> shows it</td>
+</tr>
+<tr>
+<td>The page does not open</td>
+<td><code>docker compose ps</code> should show two services running. If not, <code>docker compose logs parafish</code> says why. After a start, wait half a minute</td>
+</tr>
+<tr>
+<td>The page opens on the server but not on other computers</td>
+<td>It is meant to: <a href="../admin/https_and_backups/">HTTPS and people</a></td>
+</tr>
+<tr>
+<td><code>parafish check</code> says a folder cannot be written</td>
+<td>Docker made it as root. The message has the command that corrects it</td>
+</tr>
+</tbody>
+</table>
+<p><code>docker compose exec parafish parafish check</code> looks at the programs, the references, the disk and the memory. It ends with
+<strong>Ready</strong> when all is well.</p>
+<h2 id="a-run-failed">A run failed<a class="headerlink" href="#a-run-failed" title="Permanent link">&para;</a></h2>
+<p><strong>Progress</strong>, <strong>Results</strong> and the page of the stage say what happened, the probable cause and what to do. An amber entry is a
+warning: part of the stage failed and the rest was kept.</p>
+<p>If that does not solve it, press <strong>Download support package</strong> in Progress and send the ZIP to whoever maintains PARAFISH, or
+<a href="https://github.com/JohnnyFarians24/PARAFISH/issues">open an issue</a>. It has no reads, sequences or passwords, but it does have the
+names of samples and files: look at it before making it public.</p>
+<h2 id="the-messages-of-a-run">The messages of a run<a class="headerlink" href="#the-messages-of-a-run" title="Permanent link">&para;</a></h2>
+<p>This list is written from the code, and is what the pages show.</p>
+<!-- generated: errors -->
+
+<h3 id="blast-cannot-connect-to-ncbi">BLAST cannot connect to NCBI<a class="headerlink" href="#blast-cannot-connect-to-ncbi" title="Permanent link">&para;</a></h3>
+<p><strong>Probable cause.</strong> The installed blastn is an old package that cannot open a secure connection to NCBI.</p>
+<p><strong>What to do.</strong> Use the blastn of the PARAFISH environment or image, or install the current BLAST+ and set BLASTN_PATH to it.</p>
+<h3 id="the-remote-server-refused-the-search">The remote server refused the search<a class="headerlink" href="#the-remote-server-refused-the-search" title="Permanent link">&para;</a></h3>
+<p><strong>Probable cause.</strong> NCBI limits how much each user may search. This is a refusal, not an absence of matches.</p>
+<p><strong>What to do.</strong> Try again later, keep megablast as the BLAST task, or use a local database (SILVA, PR2, BOLD or a reference package).</p>
+<h3 id="not-enough-disk-space">Not enough disk space<a class="headerlink" href="#not-enough-disk-space" title="Permanent link">&para;</a></h3>
+<p><strong>Probable cause.</strong> The disk that holds the runs is full, or too small for this run.</p>
+<p><strong>What to do.</strong> Delete old runs, or choose "Delete intermediate files when the run succeeds" in Setup, and start again.</p>
+<h3 id="not-enough-memory">Not enough memory<a class="headerlink" href="#not-enough-memory" title="Permanent link">&para;</a></h3>
+<p><strong>Probable cause.</strong> The step needed more memory (RAM) than was free, and the system stopped it or PARAFISH did not start it.</p>
+<p><strong>What to do.</strong> Close other programs or wait for other runs to end, then start again. If it repeats, run fewer samples at a time or give the machine more memory (on Windows, the memory= line of .wslconfig).</p>
+<h3 id="no-permission-on-a-file-or-folder">No permission on a file or folder<a class="headerlink" href="#no-permission-on-a-file-or-folder" title="Permanent link">&para;</a></h3>
+<p><strong>Probable cause.</strong> PARAFISH may not write in the runs folder, or may not read one of the files.</p>
+<p><strong>What to do.</strong> Check who owns the folder named in the message. With Docker, the image must be built with your user number (PARAFISH_UID and PARAFISH_GID in .env).</p>
+<h3 id="the-primer-preset-does-not-exist">The primer preset does not exist<a class="headerlink" href="#the-primer-preset-does-not-exist" title="Permanent link">&para;</a></h3>
+<p><strong>Probable cause.</strong> The run asks for a preset that this version of PARAFISH does not have.</p>
+<p><strong>What to do.</strong> Choose a preset from the list in Setup, or type the two primers.</p>
+<h3 id="the-primers-were-not-removed">The primers were not removed<a class="headerlink" href="#the-primers-were-not-removed" title="Permanent link">&para;</a></h3>
+<p><strong>Probable cause.</strong> This marker has no single standard pair, and no primers were chosen.</p>
+<p><strong>What to do.</strong> Choose the preset of your assay in Setup, or type the two primers, and run again.</p>
+<h3 id="the-primers-are-not-in-the-reads">The primers are not in the reads<a class="headerlink" href="#the-primers-are-not-in-the-reads" title="Permanent link">&para;</a></h3>
+<p><strong>Probable cause.</strong> The chosen primers are probably those of another assay, or the primers were already removed from the reads.</p>
+<p><strong>What to do.</strong> Confirm the primer preset in Setup. If the sequencing service already removed the primers, choose "None — do not strip primers".</p>
+<h3 id="a-reads-file-is-damaged-or-incomplete">A reads file is damaged or incomplete<a class="headerlink" href="#a-reads-file-is-damaged-or-incomplete" title="Permanent link">&para;</a></h3>
+<p><strong>Probable cause.</strong> The file was probably cut short when it was copied or uploaded, or it is not a FASTQ.</p>
+<p><strong>What to do.</strong> Copy or upload that sample's files again, compare their size with the original, and start again.</p>
+<h3 id="r1-and-r2-do-not-match">R1 and R2 do not match<a class="headerlink" href="#r1-and-r2-do-not-match" title="Permanent link">&para;</a></h3>
+<p><strong>Probable cause.</strong> One of the two files is missing, or the two do not hold the same reads in the same order.</p>
+<p><strong>What to do.</strong> In Samples, check that R1 and R2 belong to the same sample and come from the same delivery, and load them again.</p>
+<h3 id="a-reads-file-is-not-where-it-was">A reads file is not where it was<a class="headerlink" href="#a-reads-file-is-not-where-it-was" title="Permanent link">&para;</a></h3>
+<p><strong>Probable cause.</strong> The file was moved or deleted after the sample was loaded, its folder is no longer available, or the step before did not write it.</p>
+<p><strong>What to do.</strong> If an earlier step of this sample failed, fix that one. Otherwise load the sample again in Samples.</p>
+<h3 id="quality-trimming-removed-every-read">Quality trimming removed every read<a class="headerlink" href="#quality-trimming-removed-every-read" title="Permanent link">&para;</a></h3>
+<p><strong>Probable cause.</strong> The reads are shorter than the minimum length, or their quality is too low.</p>
+<p><strong>What to do.</strong> See the read lengths and quality in QC, then lower MINLEN in Setup.</p>
+<h3 id="no-reads-reached-this-step">No reads reached this step<a class="headerlink" href="#no-reads-reached-this-step" title="Permanent link">&para;</a></h3>
+<p><strong>Probable cause.</strong> The steps before it removed every read.</p>
+<p><strong>What to do.</strong> Fix the failures above first. If there is none, see how many reads each step kept in Preprocess.</p>
+<h3 id="the-quality-filter-removed-every-read">The quality filter removed every read<a class="headerlink" href="#the-quality-filter-removed-every-read" title="Permanent link">&para;</a></h3>
+<p><strong>Probable cause.</strong> The merged reads are shorter than the minimum length or have more expected errors than allowed.</p>
+<p><strong>What to do.</strong> See how many reads each step kept in Preprocess, then lower "Min length" or raise "Max expected errors" in Setup. If almost nothing was merged, check the marker and the primers first.</p>
+<h3 id="no-otu-or-asv-was-left">No OTU or ASV was left<a class="headerlink" href="#no-otu-or-asv-was-left" title="Permanent link">&para;</a></h3>
+<p><strong>Probable cause.</strong> Too few reads reached this step, or all of them were taken for chimeras.</p>
+<p><strong>What to do.</strong> See how many reads each step kept in Preprocess and Analysis; very few reads usually means wrong primers or poor quality.</p>
+<h3 id="too-few-sequences-for-a-tree">Too few sequences for a tree<a class="headerlink" href="#too-few-sequences-for-a-tree" title="Permanent link">&para;</a></h3>
+<p><strong>Probable cause.</strong> The analysis found fewer OTUs or ASVs than a tree needs. This says nothing against the other results.</p>
+<p><strong>What to do.</strong> Nothing to fix: use the taxonomy. Turn Phylo off in Setup for small runs.</p>
+<h3 id="this-stage-had-nothing-to-work-on">This stage had nothing to work on<a class="headerlink" href="#this-stage-had-nothing-to-work-on" title="Permanent link">&para;</a></h3>
+<p><strong>Probable cause.</strong> The stage before it failed.</p>
+<p><strong>What to do.</strong> Fix the failure of the stage before; this one needs nothing else.</p>
+<h3 id="a-remote-server-did-not-answer">A remote server did not answer<a class="headerlink" href="#a-remote-server-did-not-answer" title="Permanent link">&para;</a></h3>
+<p><strong>Probable cause.</strong> The NCBI or BOLD server is busy or down, or this machine has no internet access.</p>
+<p><strong>What to do.</strong> Check the internet connection and try again later. What was already answered is kept: repeat the run from Databases and only the rest is asked. A local reference (SILVA, PR2, a BOLD package or MIDORI2) does not depend on them.</p>
+<h3 id="a-program-parafish-needs-is-not-installed">A program PARAFISH needs is not installed<a class="headerlink" href="#a-program-parafish-needs-is-not-installed" title="Permanent link">&para;</a></h3>
+<p><strong>Probable cause.</strong> The program is missing, or the setting with its path points to the wrong place.</p>
+<p><strong>What to do.</strong> The badge at the top of the page names the missing programs. Use the Docker image, or install the environment of environment.yml.</p>
+<h3 id="the-adapter-file-is-missing">The adapter file is missing<a class="headerlink" href="#the-adapter-file-is-missing" title="Permanent link">&para;</a></h3>
+<p><strong>Probable cause.</strong> The setting with the path of Trimmomatic's adapters points to a file that is not there.</p>
+<p><strong>What to do.</strong> Set TRIMMOMATIC_ADAPTERS and TRIMMOMATIC_ADAPTERS_PE in .env, or use the Docker image, which has them.</p>
+<h3 id="a-reference-database-is-missing-or-cannot-be-read">A reference database is missing or cannot be read<a class="headerlink" href="#a-reference-database-is-missing-or-cannot-be-read" title="Permanent link">&para;</a></h3>
+<p><strong>Probable cause.</strong> The source is selected in Setup, but its file is not at the configured place or is not valid.</p>
+<p><strong>What to do.</strong> Check the DB_ paths in .env (docs/references.md lists the files), or deselect this source in Setup.</p>
+<h3 id="no-source-could-classify-the-sequences">No source could classify the sequences<a class="headerlink" href="#no-source-could-classify-the-sequences" title="Permanent link">&para;</a></h3>
+<p><strong>Probable cause.</strong> Every selected source failed, was skipped, or found nothing. Other entries of this stage say which, when it is known.</p>
+<p><strong>What to do.</strong> Fix the sources listed here, if any, or choose at least one that covers this marker (18S: SILVA or PR2; COI: BOLD).</p>
+<h3 id="the-primers-were-not-removed-cutadapt-failed">The primers were not removed: cutadapt failed<a class="headerlink" href="#the-primers-were-not-removed-cutadapt-failed" title="Permanent link">&para;</a></h3>
+<p><strong>Probable cause.</strong> cutadapt failed on this sample, so its reads went on with the primers still in them. That can split one species into several OTUs.</p>
+<p><strong>What to do.</strong> Read the cutadapt log of the sample and run again; do not use these results as they are.</p>
+<h3 id="the-step-failed">The step failed<a class="headerlink" href="#the-step-failed" title="Permanent link">&para;</a></h3>
+<p><strong>Probable cause.</strong> PARAFISH does not recognise this error, so the cause is not known.</p>
+<p><strong>What to do.</strong> Read the end of the log named here. If it does not help, download the support package and send it to whoever maintains PARAFISH.</p>
+<!-- /generated -->
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../command_line/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Without the browser">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Without the browser
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../reproducibility/" class="md-footer__link md-footer__link--next" aria-label="Next: Reproducibility">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Reproducibility
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      MIT License. The programs and references have licences of their own, listed in the repository.
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.top", "navigation.footer", "search.highlight", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

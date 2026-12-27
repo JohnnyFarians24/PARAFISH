@@ -1,0 +1,5 @@
+/* The pictures of the interface are dark: an edge keeps them apart from the page. */
+.md-typeset img { border: 1px solid var(--md-default-fg-color--lightest); border-radius: 6px; }
+/* Wide tables of settings: the names must not break in the middle. */
+.md-typeset table:not([class]) td:first-child { min-width: 9rem; }
+.md-typeset table:not([class]) code { overflow-wrap: anywhere; }
