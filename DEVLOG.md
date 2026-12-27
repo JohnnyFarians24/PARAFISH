@@ -1,5 +1,29 @@
 # DEVLOG
 
+## 2026-12-27 — Plan 5.5: a run in the formats R, QIIME 2 and Python read
+
+**Before.** The BIOM table had no sample data, the phyloseq script did not load the tree or the sequences, and none of
+it existed without the Databases stage. The Results page linked the script without the tables it needs.
+
+**Now.** Every run ends by writing `export/otu/` and `export/asv/` (`core/standard_export.py`): BIOM with taxonomy and
+sample data, the same two as tables, the sequences, the tree with the names of the features, and a short script that
+puts it all in one phyloseq object. Without Databases the taxonomy is empty; without Phylo there is no tree.
+
+- They are in the ZIP of the run, and alone in a new button of Results, which also makes them for older runs.
+- phyloseq drops without a word the features a tree does not have. The script keeps them all, leaves the tree out and
+  says so. It matters for 12S V5, whose fragments of about 106 bases can fall under the 100 the alignment asks for.
+- `databases/<set>/table.biom` and `phyloseq/` stay as they were, for scripts that use them.
+
+**Also.** In every table, the row under the mouse turned white with light text, and could not be read. It is now a shade lighter.
+
+**Checks.** 1347 tests pass, 2 skipped (1333 before), and 4 more in R. A new CI job, `formats`, installs phyloseq 1.54.2 (not in
+PARAFISH's own environment) and compares features, samples, counts, taxonomy, sequences and tree with the run, also with one
+sample and with one feature. The Guadiana 12S run opened in R with its 10,106 OTUs, 39 samples and 2,362,306 reads.
+The QIIME 2 command of the README was not run: QIIME 2 is not installed here.
+
+**Left to decide.** Darwin Core, for GBIF and OBIS. It needs what a run does not know (coordinates, sampling method,
+who identified), so it is a decision about what the sample sheet should ask.
+
 ## 2026-12-27 — Plan 5.4: the methods text and the citations of a run
 
 **Before.** Results had a block to paste into a paper, made of a list of settings. It took them from the browser

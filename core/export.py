@@ -376,7 +376,7 @@ def render_provenance(config: dict, tool_versions=None) -> str:
 
 def run_zip(run_dir, state: dict, tool_versions=None) -> io.BytesIO:
     """The ZIP of a run from its record (progress.json): the results, how they were made
-    (``PROVENANCE.txt``), and the text and citations for a paper (plan 5.4)."""
+    (``PROVENANCE.txt``), the text and citations for a paper (plan 5.4), and ``export/`` (plan 5.5)."""
     from core.methods_text import BIB_FILE, METHODS_FILE, describe_run
 
     run_dir = Path(run_dir)
@@ -386,6 +386,12 @@ def run_zip(run_dir, state: dict, tool_versions=None) -> io.BytesIO:
         texts = {METHODS_FILE: methods.markdown, BIB_FILE: methods.bib}
     except Exception as exc:  # the results are worth more than their description
         texts = {METHODS_FILE: f"The methods text could not be written: {type(exc).__name__}: {exc}\n"}
+    try:
+        from core.standard_export import export_files
+
+        texts.update(export_files(run_dir, state))
+    except Exception as exc:
+        texts["export/ERROR.txt"] = f"The files for R, QIIME 2 and Python could not be written: {type(exc).__name__}: {exc}\n"
     records = {"qc": "qc_record", "preprocess": "preprocess_record", "analysis": "analysis_record", "databases": "db_record", "phylo": "phylo_record"}
     return build_run_zip(
         run_dir.name, {stage: state.get(record) for stage, record in records.items()},

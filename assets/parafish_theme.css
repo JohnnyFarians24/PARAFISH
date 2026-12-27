@@ -889,6 +889,8 @@ html, body { background: radial-gradient(1200px 600px at 50% -200px, #0e141c 0%,
    numbers effectively invisible. */
 .dash-table-container .dash-cell div.dash-cell-value { color: var(--text-0) !important; }
 .dash-table-container .dash-header div { color: #f4f7fb !important; }
+/* Dash paints the row under the mouse nearly white, and the text of ours is light. */
+.dash-table-container .dash-spreadsheet-container .dash-spreadsheet-inner tr:hover { background-color: rgba(255, 255, 255, 0.07) !important; }
 
 /* ── What failed, why and what to do (plan 3.8) ──────── */
 .failures { margin: 12px 0; display: flex; flex-direction: column; gap: 8px; }

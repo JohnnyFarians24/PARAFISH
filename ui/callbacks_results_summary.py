@@ -9,7 +9,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, Optional
 
-from dash import Input, Output, State, ctx, dcc, html
+from dash import Input, Output, State, ctx, dcc, html, no_update
 from dash.exceptions import PreventUpdate
 
 from ui.components.cards import empty_state, kpi, status_badge
@@ -243,6 +243,33 @@ def register_callbacks(app: Any) -> None:
             raise PreventUpdate
         return _zip_download(run_dir)
 
+    @app.callback(
+        Output("results-download-formats", "data"),
+        Output("results-formats-status", "children"),
+        Input("btn-download-formats", "n_clicks"),
+        State("store-run-config", "data"),
+        State("store-project", "data"),
+        prevent_initial_call=True,
+    )
+    def _download_formats(n_clicks, run_config_data, project_data):
+        """Plan 5.5: the export folder alone. Made now for a run older than it."""
+        import io
+        import zipfile
+
+        from core.standard_export import export_files
+
+        if not n_clicks:
+            raise PreventUpdate
+        run_dir, state = _state(run_config_data, project_data)
+        files = export_files(run_dir, state) if state else {}
+        if not files:
+            return no_update, "There is no abundance table to export: the Analysis stage did not finish."
+        buffer = io.BytesIO()
+        with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
+            for name, content in files.items():
+                archive.writestr(f"{run_dir.name}_{name}", content)
+        return dcc.send_bytes(buffer.getvalue(), f"{run_dir.name}_export.zip"), ""
+
     # ── Bloco H — methods text, citations, settings ────────────────────────────────────────
     @app.callback(
         Output("results-repro", "children"),
@@ -318,7 +345,7 @@ def _human_size(size: int) -> str:
 
 # label, path relative to the run dir, reason it might be missing
 #
-# The taxonomy-derived rows below (relative composition, BIOM, phyloseq) need a
+# The taxonomy-derived rows below (relative composition) need a
 # consensus, not merely a Databases stage that ran: with every reference skipped for
 # lack of RAM there is no taxonomy to collapse, and they are legitimately absent. Their
 # reason says so, because "the Databases stage did not run" would be a lie the user would go and
@@ -336,11 +363,6 @@ _EXPORTS = [
     ("Rarefaction curves", "analysis/metrics/otu/rarefaction.csv", "the Analysis stage did not run"),
     ("Relative composition (genus, %)", "databases/otu/taxa_tables/taxa_table_genus_relative.csv", _NO_TAXONOMY),
     ("Relative composition (species, %)", "databases/otu/taxa_tables/taxa_table_species_relative.csv", _NO_TAXONOMY),
-    ("BIOM table (QIIME/phyloseq)", "databases/otu/table.biom", _NO_TAXONOMY),
-    # The link gives the script alone; its three tables are siblings on disk and travel
-    # in the run .zip. The label says "script" rather than "script + tabelas" because
-    # the download is the script — promising the tables in a single click would be a lie.
-    ("phyloseq (R script, tables in the .zip)", "databases/otu/phyloseq/load_phyloseq.R", _NO_TAXONOMY),
     # The phylo artifacts sit under their runner's subdir (MAFFT/RAxML), not flat in the
     # set dir — the previous ``phylo/otu/tree.nwk`` never existed, so a completed tree
     # always read as "did not run". These paths match the default HYBRID mode the golden

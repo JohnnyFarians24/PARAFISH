@@ -201,8 +201,21 @@ def layout():
                 "Downloads",
                 html.Div(
                     [
-                        html.Button("Download all (zip)", id="btn-download-all", className="btn-parafish"),
+                        html.Div(
+                            [
+                                html.Button("Download all (zip)", id="btn-download-all", className="btn-parafish"),
+                                html.Button("For R, QIIME 2 and Python (zip)", id="btn-download-formats", className="btn-parafish"),
+                            ],
+                            style={"display": "flex", "gap": "10px", "flexWrap": "wrap"},
+                        ),
+                        html.Div(
+                            "The second has, for the OTUs and the ASVs: BIOM table with taxonomy and sample data, sequences, tree, "
+                            "tables, and an R script that loads it all in phyloseq.",
+                            className="mini-note",
+                        ),
+                        html.Div(id="results-formats-status", className="mini-note"),
                         dcc.Download(id="results-download-all"),
+                        dcc.Download(id="results-download-formats"),
                         dcc.Loading(html.Div(id="results-exports"), type="dot"),
                     ]
                 ),

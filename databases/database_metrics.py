@@ -397,8 +397,19 @@ def _relative_taxa_table(absolute_csv: Path, out_path: Path) -> Optional[Path]:
     return out_path
 
 
-def write_biom(matrix_path, consensus_csv, out_path) -> Optional[Path]:
-    """Write a BIOM 1.0 (JSON) table with taxonomy metadata per feature.
+def consensus_lineages(consensus_csv, features) -> dict[str, list[str]]:
+    """``{feature: [kingdom, ..., species]}``, a blank where the consensus stopped."""
+    consensus = _read_consensus(consensus_csv) if consensus_csv else {}
+    lineages = {}
+    for feature in features:
+        row = consensus.get(feature) or {}
+        values = [row.get(_CONSENSUS_COLUMN[rank]) for rank in TAXONOMY_RANKS]
+        lineages[feature] = ["" if _blank(value) else str(value).strip() for value in values]
+    return lineages
+
+
+def write_biom(matrix_path, consensus_csv, out_path, *, sample_metadata: Optional[dict[str, dict]] = None, table_id: str = "") -> Optional[Path]:
+    """Write a BIOM 1.0 (JSON) table with taxonomy metadata per feature, and per sample when given.
 
     Hand-rolled rather than pulled in via the ``biom-format`` package: the sparse
     JSON schema is small, and this keeps the export dependency-free and readable.
@@ -410,16 +421,8 @@ def write_biom(matrix_path, consensus_csv, out_path) -> Optional[Path]:
     features, samples, counts = load_matrix(matrix_path)
     if not features or not samples:
         return None
-    consensus = _read_consensus(consensus_csv) if consensus_csv else {}
-
-    def _lineage(feature: str) -> list[str]:
-        row = consensus.get(feature) or {}
-        prefixes = {"kingdom": "k__", "phylum": "p__", "class_": "c__", "order": "o__", "family": "f__", "genus": "g__", "species": "s__"}
-        lineage = []
-        for rank in TAXONOMY_RANKS:
-            value = row.get(_CONSENSUS_COLUMN[rank])
-            lineage.append(f"{prefixes[rank]}{'' if _blank(value) else str(value).strip()}")
-        return lineage
+    lineages = consensus_lineages(consensus_csv, features)
+    prefixes = [f"{rank[0]}__" for rank in TAXONOMY_RANKS]  # k__ ... s__, the Greengenes convention
 
     # BIOM's sparse "data" is [row, column, value] over non-zero cells only.
     data = [
@@ -429,7 +432,7 @@ def write_biom(matrix_path, consensus_csv, out_path) -> Optional[Path]:
         if counts[sample_index, feature_index] > 0
     ]
     table = {
-        "id": Path(matrix_path).stem,
+        "id": table_id or Path(matrix_path).stem,
         "format": "Biological Observation Matrix 1.0.0",
         "format_url": "http://biom-format.org",
         "type": "OTU table",
@@ -438,8 +441,8 @@ def write_biom(matrix_path, consensus_csv, out_path) -> Optional[Path]:
         "matrix_type": "sparse",
         "matrix_element_type": "int",
         "shape": [len(features), len(samples)],
-        "rows": [{"id": feature, "metadata": {"taxonomy": _lineage(feature)}} for feature in features],
-        "columns": [{"id": sample, "metadata": None} for sample in samples],
+        "rows": [{"id": feature, "metadata": {"taxonomy": [prefix + name for prefix, name in zip(prefixes, lineages[feature])]}} for feature in features],
+        "columns": [{"id": sample, "metadata": (sample_metadata or {}).get(sample)} for sample in samples],
         "data": data,
     }
     out_path = Path(out_path)
