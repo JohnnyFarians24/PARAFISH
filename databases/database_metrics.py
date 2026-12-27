@@ -130,7 +130,8 @@ def taxonomic_resolution(consensus_csv, matrix_path=None) -> list[dict]:
 # that an expected count is under 5, Fisher's exact test as a mid-p value. A feature found
 # in every sample scores 0.5; one found in fewer than two samples is not scored. Samples
 # with no reads are left out first, as decontam does. tests/test_decontam.py holds scores
-# computed by decontam 1.30.0 itself, which this port must reproduce.
+# computed by decontam 1.30.0 itself, which this port must reproduce. decontam is under the
+# Artistic-2.0 licence, and so is what is translated from it here (THIRD_PARTY_LICENSES.md).
 
 CONTAMINANT_COLUMNS = [
     "feature",

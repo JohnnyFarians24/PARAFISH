@@ -26,6 +26,7 @@ from pathlib import Path
 from typing import Any, Dict, Iterable, List, Tuple
 
 from core.citations import PRESET_WORKS, WORKS, bibtex, in_text, reference
+from core.licences import credit_line
 
 METHODS_FILE, BIB_FILE = "methods.md", "references.bib"
 
@@ -57,6 +58,7 @@ class Methods:
     run_id: str
     paragraphs: List[Tuple[str, str]] = field(default_factory=list)  # (heading, text)
     notes: List[str] = field(default_factory=list)
+    credits: List[str] = field(default_factory=list)  # the licence of each reference used (plan 7.4)
     works: List[str] = field(default_factory=list)  # keys of core.citations.WORKS, in order
     versions: Dict[str, str] = field(default_factory=dict)  # work key -> version used
     values: List[Tuple[str, Any]] = field(default_factory=list)  # (where in the record, value)
@@ -74,6 +76,8 @@ class Methods:
         ]
         for heading, text in self.paragraphs:
             lines += [f"## {heading}", "", text, ""]
+        if self.credits:
+            lines += ["## Licences of the reference data", "", *(f"- {credit}" for credit in self.credits), ""]
         if self.notes:
             lines += ["## Check before publishing", "", *(f"- {note}" for note in self.notes), ""]
         if self.works:
@@ -163,6 +167,11 @@ class _Writer:
     def note(self, text: str) -> None:
         if text not in self.out.notes:
             self.out.notes.append(text)
+
+    def credit(self, source: str, label: str = "", licence: str = "") -> None:
+        line = credit_line(source, label, licence)
+        if line not in self.out.credits:
+            self.out.credits.append(line)
 
     def cite(self, *keys: str) -> str:
         """"(Edgar, 2016)"."""
@@ -457,6 +466,7 @@ def _reference_name(w: _Writer, title: str, source: str, pattern: str, work: str
     """"SILVA 138.2 (Quast et al., 2013)", from the file name the run recorded."""
     file = Path(str(_reference_entry(w, source).get("file") or "")).name
     found = re.search(pattern, file)
+    w.credit(source, f"{title} {found.group(1)}" if found else title)
     if found:
         w.out.values.append((f"references.{source}.file", found.group(1)))
         return f"{title} {found.group(1)} {w.cite(work)}"
@@ -473,8 +483,7 @@ def _package_name(w: _Writer, source: str) -> str:
     snapshot = str(entry.get("snapshot") or "")
     label, licence = snapshot.split(" · ")[0] or source, snapshot.partition("licence: ")[2]
     w.out.values.append((f"references.pkg:{source}", label))
-    if licence:
-        w.note(f"Licence of {label}: {licence}.")
+    w.credit(source, label, licence)
     known = {"midori": "leray2022", "bold": "ratnasingham2007", "ncbi": "sayers2022"}
     work = next((work for word, work in known.items() if word in source.lower()), "")
     if not work:
@@ -564,6 +573,7 @@ def _own_file(w: _Writer) -> str:
 
 def _taxdump(w: _Writer) -> str:
     entry, cited = _reference_entry(w, "taxdump"), w.cite("schoch2020")
+    w.credit("taxdump")
     date = str(entry.get("mtime") or "")[:10]
     if not date:
         w.note("The date of the NCBI Taxonomy files was not recorded.")
@@ -599,6 +609,7 @@ def _ncbi(w: _Writer, subject: str, row: dict, sets: List[str]) -> str:
         w.out.values.append(("ncbi database date", date))
     where = f"the {'NCBI' if remote else 'local NCBI'} database{f' {database}' if database else ''} {w.cite('sayers2022')}"
     where = f"{where[:-1]}; {date})" if date and not remote else where
+    w.credit("ncbi")
     word = w.value("databases.ncbi.word_size")
     _origin(w, "NCBI", str(row.get("detail") or ""))
     if remote:
@@ -615,6 +626,7 @@ def _ncbi(w: _Writer, subject: str, row: dict, sets: List[str]) -> str:
 
 def _bold(w: _Writer, subject: str, row: dict) -> str:
     _origin(w, "BOLD", str(row.get("detail") or ""))
+    w.credit("bold")
     w.note(f"BOLD was searched on its servers on {_search_day(w)}; the database changes, so give the date.")
     thresholds = w.value("databases.bold.thresholds") or []
     levels = f", and identity thresholds of {_and(f'{_plain(value)}%' for value in thresholds)}" if thresholds else ""

@@ -208,7 +208,7 @@ class BoldBuilderTests(unittest.TestCase):
         self.assertIn("2 sequences", result.stdout)
         package = load_package(tmp / "pkg")
         self.assertEqual((package.name, package.markers), ("BOLD-COI", ["COI"]))
-        self.assertIn("issue #68", package.licence)
+        self.assertIn("CC BY-SA 4.0", package.licence)
         with gzip.open(package.taxonomy, "rt") as handle:
             rows = list(csv.DictReader(handle, delimiter="\t"))
         self.assertEqual([(row["id"], row["family"], row["species"]) for row in rows], [("P1", "Gadidae", "Gadus morhua"), ("P3", "Gadidae", "")])

@@ -1,5 +1,24 @@
 # DEVLOG
 
+## 2026-12-27 — Plan 7.4: the licences of what is not PARAFISH's
+
+**Before.** The licences of the references were in the README and the code, those of the programs nowhere, and the image was
+built without the licence texts: `micromamba clean` deletes the package cache, which is where they are.
+
+**Now.** `THIRD_PARTY_LICENSES.md` has the programs, the code adapted from decontam, the references and the test data, each with
+the page or file that states its licence. `docker/licences.tsv` has all 337 packages of the image, made by
+`scripts/licences.py`. The image keeps the texts in `$MAMBA_ROOT_PREFIX/share/third-party-licences/`.
+
+- **BOLD.** Its page of data packages (23 October 2026) says CC BY-SA 4.0: the data can be passed on, with credit and under the
+  same licence. That answers the question of issue #68. The COI test reference that issue asks for is still to be made.
+- Setup shows the licence of each source chosen and what it asks for; the methods text, of each one the run used.
+- `decontam_prevalence` is a translation of decontam's code, which is Artistic-2.0. The code and the file now say so.
+
+**Checks.** 1368 tests pass, 6 skipped, 4 of which run in the CI job `formats` (1347 before). A test fails if a package of either lock has no licence, or one that forbids commercial
+use. The build of the image fails if the texts are not in it.
+
+**Not opened from here:** the Zenodo record of MIDORI2 and the page of BOLD. The file says how each was read.
+
 ## 2026-12-27 — Plan 5.5: a run in the formats R, QIIME 2 and Python read
 
 **Before.** The BIOM table had no sample data, the phyloseq script did not load the tree or the sequences, and none of

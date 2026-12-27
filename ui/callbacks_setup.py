@@ -290,6 +290,31 @@ def register_callbacks(app: Any) -> None:
             return html.Div(str(exc), className="badge badge-red"), no_update
         return _custom_db_loaded(Path(path), resolved.name, uploaded=False)
 
+    @app.callback(Output("setup-db-credits", "children"), Input("setup-db-sources", "value"))
+    def _render_credits(db_sources):
+        """Plan 7.4: the licence of each source chosen, and what it asks for."""
+        from core.config import get_db_paths
+        from core.licences import credits_of
+        from databases.reference_package import PackageError, discover_packages, load_package
+
+        packages = {}
+        if any(str(source).startswith("pkg:") for source in db_sources or []):
+            for name, folder in discover_packages(get_db_paths().packages).items():
+                try:
+                    packages[name] = load_package(folder).licence
+                except PackageError:
+                    continue
+        rows = credits_of(db_sources, packages)
+        if not rows:
+            return None
+        return [
+            html.Div("Licences of the data:"),
+            *(
+                html.Div([f"{title}: ", html.A(licence, href=page, target="_blank", rel="noopener") if page else licence, f"; {asks}." if asks else "."])
+                for title, licence, page, asks in rows
+            ),
+        ]
+
     @app.callback(
         Output("setup-preflight", "children"),
         Input("store-samples", "data"),
