@@ -3,7 +3,10 @@
 For the first time, do the [tutorial](tutorial.md).
 
 1. **Project**: create or select a project.
-2. **Samples**: upload or select FASTQ files (`.fastq`, `.fq`, gzipped or not). Assign
+2. **Samples**: put the FASTQ files (`.fastq`, `.fq`, gzipped or not) in a folder inside `data/reads` and open it in
+   **From a folder on the server**, or upload them if they are few. The two files of a pair are found by their names:
+   `X_R1` and `X_R2`, `X_1` and `X_2`, or those Illumina gives, `X_S1_L001_R1_001`. A sample sequenced in several lanes
+   makes one sample for each lane. Assign
    groups and set each sample's **Type**: sample, field, extraction or PCR blank, or
    positive control. The blanks are the reference of the contamination screen (decontam's
    prevalence method); every control is kept out of diversity and prevalence. All of this
@@ -20,6 +23,11 @@ For the first time, do the [tutorial](tutorial.md).
 4. **Progress**: press **Start Pipeline** and follow the log.
 5. **Results**: read funnel, per-stage summary, composition, ordination and downloads.
    [Reading the results](results.md) says how far to trust a name.
+
+![A folder with four files, which make two samples](assets/tutorial/samples_folder.png)
+
+What you write in **Samples** is kept with the project, and **Start Pipeline** always makes a new run: an earlier one is never
+written over.
 
 Closing the browser does not lose a run: every page rebuilds its state from the run
 directory on disk.

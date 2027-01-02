@@ -84,10 +84,10 @@ def _write_reads(folder: Path, preset: str, fragments: dict, copies: int = 60, l
     return paths
 
 
-def _config(tmp_path, paths: dict, preset="", mode="PE", **vsearch) -> RunConfig:
+def _config(tmp_path, paths: dict, preset="", mode="PE", marker=Marker.MT_12S, **vsearch) -> RunConfig:
     sample = Sample(
         internal_id="fish", display_label="fish", paths=SamplePaths(r1=paths.get("R1"), r2=paths.get("R2") if mode == "PE" else None),
-        mode=AnalysisMode(mode), marker=Marker.MT_12S,
+        mode=AnalysisMode(mode), marker=marker,
     )
     config = RunConfig(run_id="t", samples=[sample], branch=AnalysisBranch.VSEARCH, output_dir=tmp_path / "out")
     config.vsearch_params.update({"primer_preset": preset, **vsearch})
@@ -121,6 +121,10 @@ class TestMarkersAndPrimers:
     def test_there_is_no_automatic_pair_for_12s(self, tmp_path):
         [problem] = run_problems(_config(tmp_path, _write_reads(tmp_path, "12S_MiFish_UE", {"x": "ACGT" * 42}, 5), "auto"))
         assert "12S run and no primers are set" in problem
+
+    def test_names_without_a_marker_ask_for_the_primers_in_plain_words(self, tmp_path):
+        [problem] = run_problems(_config(tmp_path, _write_reads(tmp_path, "12S_MiFish_UE", {"x": "ACGT" * 42}, 5), "auto", marker=Marker.OTHER))
+        assert "names of the files do not say which marker" in problem and "OTHER" not in problem and "PCR primers" in problem
 
 
 # ── lengths ────────────────────────────────────────────────────────────────

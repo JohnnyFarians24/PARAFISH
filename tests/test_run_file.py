@@ -45,6 +45,7 @@ def setup_page():
 
 def _press_run(setup_page, samples, monkeypatch, tmp_path, **touched):
     monkeypatch.setenv("RUNS_DIR", str(tmp_path / "runs"))
+    monkeypatch.setattr("ui.callbacks_setup._no_reference_left", lambda *_: "")  # the computer of the tests has none
     function, fields, values = setup_page
     stores = {"store-project": {"project_name": "Shared"}, "store-samples": {"samples": samples}, "store-custom-db": None}
     given = {**values, **stores, **{f"setup-{name.replace('_', '-')}": value for name, value in touched.items()}}

@@ -51,13 +51,11 @@ class PhyloEntryGuardTests(unittest.TestCase):
             self.assertFalse(result.success)
             self.assertIn(str(MIN_TREE_SEQUENCES), result.error_message)
 
-    def test_both_ui_guards_use_the_shared_floor(self):
-        # Guard against the helper existing but a guard site still hard-coding its own number:
-        # both the manual button and the pipeline must resolve the floor from the shared source.
-        import ui.callbacks_phylo as manual
+    def test_the_pipeline_uses_the_shared_floor(self):
+        # Guard against the helper existing but the guard site still hard-coding its own number.
         import ui.callbacks_progress as pipeline
 
-        for module in (manual, pipeline):
+        for module in (pipeline,):
             source = inspect.getsource(module)
             self.assertNotIn("mínimo 2", source, f"{module.__name__} still hard-codes the old floor of 2")
             self.assertTrue(

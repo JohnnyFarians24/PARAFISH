@@ -154,7 +154,7 @@ This list is written from the code, and is what the pages show.
 
 **Probable cause.** The source is selected in Setup, but its file is not at the configured place or is not valid.
 
-**What to do.** Check the DB_ paths in .env (docs/references.md lists the files), or deselect this source in Setup.
+**What to do.** Install it: parafish db fetch (with Docker: docker compose exec parafish parafish db fetch); the page References shows what is installed. If you set its DB_ path in .env, check that path. Or deselect this source in Setup.
 
 ### No source could classify the sequences
 

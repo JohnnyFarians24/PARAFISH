@@ -118,13 +118,16 @@ def parse_sample_names(filenames: list[str]):
             })
 
         # PE: agrupa por pares (mate 1 + mate 2)
+        # By name: by order, a file without its pair shifted all the ones after it.
         r1_files = [(f, p) for f, p in pe_files if p.mate == 1]
         r2_files = [(f, p) for f, p in pe_files if p.mate == 2]
-        # Pair by order when the counts match, falling back to alphabetical
-        pairs = list(zip(
-            sorted(r1_files, key=lambda x: x[0]),
-            sorted(r2_files, key=lambda x: x[0]),
-        ))
+        pairs = []
+        for first in list(r1_files):
+            second = next((item for item in r2_files if item[1].pair == first[1].pair), None)
+            if second:
+                pairs.append((first, second))
+                r1_files.remove(first)
+                r2_files.remove(second)
         for (f1, p1), (f2, p2) in pairs:
             idx += 1
             internal = f"{_slug(base)}_{idx:02d}"
@@ -141,25 +144,24 @@ def parse_sample_names(filenames: list[str]):
                 "r1": f1,
                 "r2": f2,
             })
-        # Unpaired PE (odd count): fall back to SE
-        if len(r1_files) != len(r2_files):
-            unpaired = r1_files[len(pairs):] + r2_files[len(pairs):]
-            for f, p in unpaired:
-                idx += 1
-                internal = f"{_slug(base)}_{idx:02d}"
-                samples.append({
-                    "internal_sample_id": internal,
-                    "internal_id": internal,
-                    "display_label": p.display_label,
-                    "mode": "SE",
-                    "kind": "SE",
-                    "marker": marker,
-                    "status": "ready",
-                    "selected": True,
-                    "paths": {"se": f},
-                    "r1": f,
-                    "r2": None,
-                })
+        # One file of a pair, alone: it is used as single-end, and the table says what is missing.
+        for f, p in r1_files + r2_files:
+            idx += 1
+            internal = f"{_slug(base)}_{idx:02d}"
+            samples.append({
+                "internal_sample_id": internal,
+                "internal_id": internal,
+                "display_label": p.display_label,
+                "mode": "SE",
+                "kind": "SE",
+                "marker": marker,
+                "status": f"no R{3 - p.mate}",
+                "status_color": "amber",
+                "selected": True,
+                "paths": {"se": f},
+                "r1": f,
+                "r2": None,
+            })
 
     return samples
 
@@ -186,8 +188,16 @@ def _save_samples(samples: list[dict], files: list[dict], run_root, project_data
 		"run_root": str(run_root),
 		"updated_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z"),
 	}
-	# Persist samples into the active project so they survive a project switch,
-	# browser restart, or a different machine.
+	return remember_samples(project_data, samples_store)
+
+
+def remember_samples(project_data, samples_store):
+	"""Keep the samples with their project, so that it opens the same after a switch or on another computer.
+
+	Every callback that changes the samples ends here. Only loading the files did, so the host,
+	type, group and selection were lost when the project was opened again, without a word, and a
+	run repeated then had no host and no blanks.
+	"""
 	active_id = (project_data or {}).get("active_id")
 	active_project = ((project_data or {}).get("projects") or {}).get(active_id)
 	if active_id and active_project is not None:
@@ -220,6 +230,16 @@ def store_made_samples(made: list[dict], files: list[dict], project_data, existi
 
 def _samples_from_files(written_files: list[dict], run_root: Path, project_data, existing_samples_data, headline: str, preview: str | None = None, location: str | None = None):
 	"""Samples from FASTQ files already on disk (uploaded, or in a server data folder), merged into the store."""
+	from core.fastq_check import fastq_problem
+
+	problems = {item["filename"]: problem for item in written_files if (problem := fastq_problem(item["path"]))}
+	written_files = [item for item in written_files if item["filename"] not in problems]
+	left_out = html.Div(
+		[html.Div(f"{len(problems)} file(s) left out:")] + [html.Div(f"{name} {problem}.", className="small") for name, problem in list(problems.items())[:10]],
+		className="status-pill badge badge-red",
+	)
+	if not written_files:
+		return no_update, no_update, left_out
 	filenames_only = [item["filename"] for item in written_files]
 	samples = parse_sample_names(filenames_only)
 	for sample in samples:
@@ -245,6 +265,12 @@ def _samples_from_files(written_files: list[dict], run_root: Path, project_data,
 		html.Div(headline, className="status-pill"),
 		html.Div(f"{len(samples)} sample group(s) detected in {location or run_root}", className="mini-note"),
 	]
+	if problems:
+		status_children.append(left_out)
+	alone = [sample["r1"] for sample in samples if str(sample.get("status", "")).startswith("no R")]
+	if alone:
+		names = ", ".join(alone[:5]) + (f" and {len(alone) - 5} more" if len(alone) > 5 else "")
+		status_children.append(html.Div(f"The other file of the pair was not found for {names}: used as single-end reads.", className="status-pill badge badge-amber"))
 	if preview:
 		status_children.append(html.Div(preview[:80], className="mini-note"))
 	existing_samples = (existing_samples_data or {}).get("samples") or []
@@ -524,21 +550,23 @@ def register_callbacks(app: Any) -> None:
 		Output("samples-table", "children", allow_duplicate=True),
 		Output("samples-upload-status", "children", allow_duplicate=True),
 		Input("btn-clear-samples", "n_clicks"),
+		State("store-project", "data"),
 		prevent_initial_call=True,
 	)
-	def _clear_samples(n_clicks):
+	def _clear_samples(n_clicks, project_data):
 		if not n_clicks:
 			raise PreventUpdate
-		return {}, render_sample_table([], selectable=True), html.Div("Samples cleared.", className="status-pill")
+		return remember_samples(project_data, {}), render_sample_table([], selectable=True), html.Div("Samples cleared.", className="status-pill")
 
 	@app.callback(
 		Output("store-samples", "data", allow_duplicate=True),
 		Input({"type": "sample-checkbox", "index": ALL, "table": ALL}, "value"),
 		State("store-samples", "data"),
+		State("store-project", "data"),
 		prevent_initial_call=True,
 	)
-	def _update_sample_selection(_checkbox_values, samples_data):
-		return _apply_per_sample_edit(samples_data, "selected", bool, default=True)
+	def _update_sample_selection(_checkbox_values, samples_data, project_data):
+		return remember_samples(project_data, _apply_per_sample_edit(samples_data, "selected", bool, default=True))
 
 	def _apply_per_sample_edit(samples_data, field, coerce, default=None):
 		"""Write the edited cells back into the sample store, keyed by pattern id.
@@ -577,9 +605,10 @@ def register_callbacks(app: Any) -> None:
 		Output("store-samples", "data", allow_duplicate=True),
 		Input({"type": "sample-type", "index": ALL, "table": ALL}, "value"),
 		State("store-samples", "data"),
+		State("store-project", "data"),
 		prevent_initial_call=True,
 	)
-	def _update_sample_type(_type_values, samples_data):
+	def _update_sample_type(_type_values, samples_data, project_data):
 		# Plan 1.7: the type decides is_control too (every control stays out of diversity).
 		from core.models import SAMPLE, sample_type_of
 
@@ -587,23 +616,25 @@ def register_callbacks(app: Any) -> None:
 		for sample in updated.get("samples") or []:
 			sample["sample_type"] = sample_type_of(sample.get("sample_type"), bool(sample.get("is_control")) and not sample.get("sample_type"))
 			sample["is_control"] = sample["sample_type"] != SAMPLE
-		return updated
+		return remember_samples(project_data, updated)
 
 	@app.callback(
 		Output("store-samples", "data", allow_duplicate=True),
 		Input({"type": "sample-group", "index": ALL, "table": ALL}, "value"),
 		State("store-samples", "data"),
+		State("store-project", "data"),
 		prevent_initial_call=True,
 	)
-	def _update_sample_group(_group_values, samples_data):
-		return _apply_per_sample_edit(samples_data, "group", lambda value: (str(value).strip() or None) if value else None)
+	def _update_sample_group(_group_values, samples_data, project_data):
+		return remember_samples(project_data, _apply_per_sample_edit(samples_data, "group", lambda value: (str(value).strip() or None) if value else None))
 
 	@app.callback(
 		Output("store-samples", "data", allow_duplicate=True),
 		Input({"type": "sample-host", "index": ALL, "table": ALL}, "value"),
 		State("store-samples", "data"),
+		State("store-project", "data"),
 		prevent_initial_call=True,
 	)
-	def _update_sample_host(_host_values, samples_data):
+	def _update_sample_host(_host_values, samples_data, project_data):
 		# Plan 1.6: the declared host species, written like a binomial.
-		return _apply_per_sample_edit(samples_data, "host", lambda value: (" ".join(str(value).replace("_", " ").split()) or None) if value else None)
+		return remember_samples(project_data, _apply_per_sample_edit(samples_data, "host", lambda value: (" ".join(str(value).replace("_", " ").split()) or None) if value else None))

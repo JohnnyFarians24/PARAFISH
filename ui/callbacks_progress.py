@@ -47,7 +47,7 @@ from preprocess.trimmomatic_runner import run_trimmomatic
 from qc.fastqc_runner import run_fastqc
 from qc.qc_metrics import build_qc_metrics
 from ui.pipeline_state import stamp_record, utc_now_iso
-from ui.runtime_state import build_sample_from_record, run_config_from_store, serialize_step_output
+from ui.runtime_state import build_sample_from_record, run_config_from_store, serialize_step_output, timestamp_slug
 
 def _stage_entry(stage_name: str, status: str) -> str:
     return f"{stage_name}: {status}"
@@ -1473,6 +1473,15 @@ def _any_pipeline_running() -> bool:
         return any(thread.is_alive() for thread in _pipeline_threads.values())
 
 
+DOUBLE_CLICK_SECONDS = 3
+
+
+def _next_run_id(previous: str) -> str:
+    """The time now, as every run is named; or the previous one and a letter, in the same second."""
+    now = timestamp_slug()
+    return now if now > previous else f"{previous}b"
+
+
 def _launch_pipeline_run(run_config, run_config_data) -> bool:
     """Starts the background pipeline thread for run_config, unless a run is already
     live in this process.
@@ -1511,6 +1520,8 @@ def register_callbacks(app: Any) -> None:
         Output("progress-interval", "disabled", allow_duplicate=True),
         Output("progress-overall-status", "children", allow_duplicate=True),
         Output("btn-start-progress", "disabled", allow_duplicate=True),
+        Output("store-run-config", "data", allow_duplicate=True),
+        Output("progress-queue-note", "children", allow_duplicate=True),
         Input("btn-start-progress", "n_clicks"),
         State("store-project", "data"),
         State("store-samples", "data"),
@@ -1524,6 +1535,33 @@ def register_callbacks(app: Any) -> None:
         run_config.samples = _selected_samples(run_config.samples)
         from core import run_queue
 
+        def refuse(message):
+            return no_update, no_update, no_update, no_update, html.Div(message, className="badge badge-amber")
+
+        existing = run_queue.get(run_config.run_id) if run_queue.run_mode() == "queue" else None
+        if existing and existing["state"] in (run_queue.QUEUED, run_queue.RUNNING):
+            return False, f"Already {existing['state']}", True, no_update, ""
+        if run_queue.run_mode() == "queue" and any(
+            Path(run["output_dir"]).parent == run_config.output_dir.parent and time.time() - run["submitted_at"] < DOUBLE_CLICK_SECONDS
+            for run in run_queue.runs(states=[run_queue.QUEUED, run_queue.RUNNING])
+        ):
+            raise PreventUpdate  # the second click of a double click: the first one is being answered
+        if run_queue.run_mode() != "queue" and _any_pipeline_running():
+            return False, "Already running...", True, no_update, ""
+        # Only Setup writes this. Without it there are no settings, sources or checked primers: the
+        # page was opened on an old run, or the samples were loaded and Setup was not.
+        if not (run_config_data or {}).get("workflow_mode"):
+            return refuse("There is no run prepared. Open Setup, check the settings and press Run Pipeline.")
+        if not run_config.samples:
+            return refuse("No sample is selected. Load the reads, or select them, in Samples.")
+        if read_progress(run_config.output_dir / "progress.json"):
+            # These settings have run already. In the same folder it would write over those results,
+            # and leave there the files of the samples that are no longer in.
+            while run_config.output_dir.exists():
+                run_config.run_id = _next_run_id(run_config.run_id)
+                run_config.output_dir = run_config.output_dir.with_name(run_config.run_id)
+            run_config_data = {**run_config_data, "run_id": run_config.run_id, "output_dir": str(run_config.output_dir)}
+
         request = {
             "run_id": run_config.run_id,
             "project_data": project_data,
@@ -1532,20 +1570,16 @@ def register_callbacks(app: Any) -> None:
         }
         if run_queue.run_mode() == "queue":
             # Plan 3.1: the interface only asks; the worker runs it in a process of its own.
-            existing = run_queue.get(run_config.run_id)
-            if existing and existing["state"] in (run_queue.QUEUED, run_queue.RUNNING):
-                return False, f"Already {existing['state']}", False
             run_queue.submit(run_config.run_id, run_config.output_dir, request)
             place = run_queue.position(run_config.run_id)
-            return False, f"Queued (position {place})" if place else "Queued", False
+            return False, f"Queued (position {place})" if place else "Queued", True, run_config_data, ""
         # Kept with the run, as in the queue: the support package needs it (plan 3.8), and
         # python -m core.run_job can start the same run again from it.
-        if not _any_pipeline_running():
-            run_queue.write_request(run_config.output_dir, request)
+        run_queue.write_request(run_config.output_dir, request)
         started = _launch_pipeline_run(run_config, run_config_data)
         # Disable the button the instant a run is live, so a second click or tab cannot
         # even attempt a launch; the backend guard is the real lock, this is the UI half.
-        return False, "Running..." if started else "Already running...", _any_pipeline_running()
+        return False, "Running..." if started else "Already running...", _any_pipeline_running(), run_config_data if started else no_update, ""
 
     # Plan 3.8. Fires when the status line changes, so it reads the logs once, at the end of
     # the run, and not at every tick.
@@ -1695,7 +1729,12 @@ def register_callbacks(app: Any) -> None:
         # disabled while a run is genuinely executing and re-enables the moment the
         # thread ends — including an OOM kill, which never writes `done` and would
         # otherwise leave the button dead forever if it keyed on progress.json.
-        start_disabled = _any_pipeline_running()
+        # With the worker, the queue knows: a run whose process died is taken off it. Once the run
+        # is done the polling stops, so what the queue says in that last second must not count.
+        from core import run_queue
+
+        queued = run_queue.get(run_id) if run_queue.run_mode() == "queue" and not done else None
+        start_disabled = _any_pipeline_running() or bool(queued and queued["state"] in (run_queue.QUEUED, run_queue.RUNNING))
         if state.get("interrupted"):
             # Nothing more will be written: stop polling.
             return stage_rows, log_block, overall_text, True, start_disabled, no_update, no_update, no_update, no_update, no_update

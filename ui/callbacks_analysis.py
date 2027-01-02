@@ -5,15 +5,12 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from dash import Input, Output, State, dcc, html, no_update
-from dash.exceptions import PreventUpdate
+from dash import Input, Output, State, dcc, html
 
-from analysis.analysis_metrics import DEFAULT_CORE_FRACTION, build_metrics_from_outputs
-from analysis.dada2_runner import run_dada2
-from analysis.vsearch_runner import run_vsearch_filter_sample, run_vsearch_pool_and_cluster
+from analysis.analysis_metrics import DEFAULT_CORE_FRACTION
 from ui.components.table import data_table
-from ui.pipeline_state import _normalize_store, get_stage_record, stage_ready, stage_status, utc_now_iso
-from ui.runtime_state import run_config_from_store, serialize_step_output, build_sample_from_record, latest_run_dir
+from ui.pipeline_state import _normalize_store, get_stage_record, stage_status
+from ui.runtime_state import latest_run_dir
 
 
 
@@ -234,15 +231,12 @@ def register_callbacks(app: Any) -> None:
         )
 
     @app.callback(
-        Output("analysis-summary", "children", allow_duplicate=True),
+        Output("analysis-summary", "children"),
         Input("store-analysis-outputs", "data"),
         State("store-samples", "data"),
         State("store-preprocess-outputs", "data"),
-        prevent_initial_call="initial_duplicate",
     )
     def _sync_analysis_summary(analysis_data, samples_data, preprocess_data):
-        # A pipeline launched from Setup fills the store directly, so the summary
-        # has to follow the store and not only the on-page "Run Analysis" button.
         return run_analysis(
             samples_data=samples_data,
             step_outputs={"preprocess": _normalize_store(preprocess_data), "analysis": _normalize_store(analysis_data)},
@@ -596,147 +590,3 @@ def register_callbacks(app: Any) -> None:
             _card(values["asv"], "ASVs", values["asv_hint"]),
             _card(values["consensus"], "Consensus", values["consensus_hint"]),
         )
-
-    @app.callback(
-        Output("analysis-summary", "children"),
-        Output("store-analysis-outputs", "data"),
-        Input("btn-run-analysis", "n_clicks"),
-        State("store-project", "data"),
-        State("store-run-config", "data"),
-        State("store-samples", "data"),
-        State("store-preprocess-outputs", "data"),
-        State("store-analysis-outputs", "data"),
-        prevent_initial_call=True,
-    )
-    def _run_analysis(n_clicks, project_data, run_config_data, samples_data, preprocess_outputs, analysis_outputs):
-        if not n_clicks:
-            raise PreventUpdate
-        run_config = run_config_from_store(project_data, samples_data, run_config_data)
-        preprocess_record = preprocess_outputs or {}
-        existing = analysis_outputs or {}
-        signature = "|".join([run_config.run_id, run_config.branch.value, preprocess_record.get("signature", "")])
-
-        if existing.get("signature") == signature and stage_status(existing) in {"success", "failure", "blocked"}:
-            return run_analysis(samples_data=samples_data, step_outputs={"preprocess": preprocess_record, "analysis": existing}), no_update
-
-        if not stage_ready(preprocess_record):
-            record = {
-                "signature": signature,
-                "status": "blocked" if stage_status(preprocess_record) == "failure" else "pending",
-                "updated_at": utc_now_iso(),
-                "outputs": {},
-                "log_lines": [{"ts": utc_now_iso(), "level": "ERR" if stage_status(preprocess_record) == "failure" else "INF", "msg": "Analysis waiting for preprocess to complete"}],
-                "blocked_by": "preprocess" if stage_status(preprocess_record) == "failure" else None,
-            }
-            return run_analysis(samples_data=samples_data, step_outputs={"preprocess": preprocess_record, "analysis": record}), record
-
-        input_errors = []
-        for sample_record in (preprocess_record.get("next_samples") or []):
-            sample = build_sample_from_record(sample_record)
-            try:
-                sample.paths.validate(sample.mode)
-            except AssertionError as exc:
-                input_errors.append(str(exc))
-        if input_errors:
-            record = {
-                "signature": signature,
-                "status": "failure",
-                "updated_at": utc_now_iso(),
-                "outputs": {},
-                "log_lines": [{"ts": utc_now_iso(), "level": "ERR", "msg": error} for error in input_errors],
-                "error_message": "; ".join(input_errors),
-            }
-            return run_analysis(samples_data=samples_data, step_outputs={"preprocess": preprocess_record, "analysis": record}), record
-
-        run_vsearch_branch = run_config.analysis_method in ("vsearch", "both")
-        run_dada2_branch = run_config.analysis_method in ("dada2", "both")
-
-        log_lines = [{"ts": utc_now_iso(), "level": "RUN", "msg": f"Analysis method: {run_config.analysis_method}"}]
-        outputs = {}
-        success = True
-
-        if run_vsearch_branch:
-            filtered_fastas = {}
-            unmerged_pairs = {}
-            for sample_record in (preprocess_record.get("next_samples") or []):
-                sample_id = sample_record["internal_id"]
-                pear_record = (preprocess_record.get("outputs") or {}).get(sample_id, {}).get("pear")
-                if not pear_record:
-                    success = False
-                    log_lines.append({"ts": utc_now_iso(), "level": "ERR", "msg": f"Missing merge output for {sample_id}"})
-                    continue
-                assembled_value = (pear_record.get("files") or {}).get("assembled")
-                if not assembled_value:
-                    success = False
-                    log_lines.append({"ts": utc_now_iso(), "level": "ERR", "msg": f"Merged reads path missing for {sample_id}"})
-                    continue
-                assembled_path = Path(assembled_value)
-                if not assembled_path.exists():
-                    success = False
-                    log_lines.append({"ts": utc_now_iso(), "level": "ERR", "msg": f"Merged reads file missing for {sample_id}"})
-                    continue
-                filter_res = run_vsearch_filter_sample(assembled_path, run_config, run_config.output_dir / "analysis" / sample_id, sample_id)
-                outputs.setdefault(sample_id, {})["vsearch_filter"] = serialize_step_output(filter_res)
-                from ui.callbacks_progress import _unmerged_pair
-
-                unmerged = _unmerged_pair(pear_record)
-                if unmerged and filter_res.success:
-                    unmerged_pairs[sample_id] = unmerged
-                if filter_res.success:
-                    filtered_fastas[sample_id] = filter_res.files["filtered_fasta"]
-                    log_lines.append({"ts": utc_now_iso(), "level": "OK", "msg": f"VSEARCH filter completed: {sample_id}"})
-                else:
-                    success = False
-                    log_lines.append({"ts": utc_now_iso(), "level": "ERR", "msg": f"VSEARCH filter failed: {sample_id} -> {filter_res.error_message or 'unknown error'}"})
-
-            if filtered_fastas:
-                pool_res = run_vsearch_pool_and_cluster(filtered_fastas, run_config, run_config.output_dir / "analysis" / "pooled", unmerged_pairs=unmerged_pairs)
-                outputs["vsearch_pool"] = serialize_step_output(pool_res)
-                if pool_res.success:
-                    outputs["combined_fasta_vsearch"] = str(pool_res.files["otus_fasta"])
-                    log_lines.append({"ts": utc_now_iso(), "level": "OK", "msg": "VSEARCH pooled clustering completed"})
-                else:
-                    success = False
-                    outputs["combined_fasta_vsearch"] = ""
-                    log_lines.append({"ts": utc_now_iso(), "level": "ERR", "msg": f"VSEARCH pooled clustering failed -> {pool_res.error_message or 'unknown error'}"})
-            else:
-                success = False
-                outputs["combined_fasta_vsearch"] = ""
-                log_lines.append({"ts": utc_now_iso(), "level": "ERR", "msg": "No sample produced filtered reads for VSEARCH."})
-
-        if run_dada2_branch:
-            analysis_samples = [build_sample_from_record(sample_record) for sample_record in (preprocess_record.get("next_samples") or [])]
-            dada2_result = run_dada2(analysis_samples, run_config, run_config.output_dir / "analysis" / "dada2")
-            outputs["dada2"] = serialize_step_output(dada2_result)
-            if dada2_result.success:
-                outputs["combined_fasta_dada2"] = str(dada2_result.files.get("asv_sequences_fasta"))
-                log_lines.append({"ts": utc_now_iso(), "level": "OK", "msg": "DADA2 completed"})
-            else:
-                success = False
-                outputs["combined_fasta_dada2"] = ""
-                log_lines.append({"ts": utc_now_iso(), "level": "ERR", "msg": f"DADA2 failed -> {dada2_result.error_message or 'unknown error'}"})
-
-        if run_vsearch_branch:
-            outputs["combined_fasta"] = outputs.get("combined_fasta_vsearch") or ""
-        elif run_dada2_branch:
-            outputs["combined_fasta"] = outputs.get("combined_fasta_dada2") or ""
-        else:
-            outputs["combined_fasta"] = ""
-            success = False
-            log_lines.append({"ts": utc_now_iso(), "level": "ERR", "msg": f"Invalid analysis method: {run_config.analysis_method}"})
-
-        try:
-            metrics_files = build_metrics_from_outputs(run_config.output_dir / "analysis", outputs)
-        except Exception as exc:
-            metrics_files = {}
-            log_lines.append({"ts": utc_now_iso(), "level": "ERR", "msg": f"Failed to build analysis metrics: {exc}"})
-
-        record = {
-            "signature": signature,
-            "status": "success" if success else "failure",
-            "updated_at": utc_now_iso(),
-            "outputs": outputs,
-            "metrics_files": metrics_files,
-            "log_lines": log_lines,
-        }
-        return run_analysis(samples_data=samples_data, step_outputs={"preprocess": preprocess_record, "analysis": record}), record

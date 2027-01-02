@@ -11,6 +11,7 @@ import tarfile
 import threading
 import zipfile
 from dataclasses import replace
+from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -326,7 +327,7 @@ def test_the_page_shows_what_is_installed(site):
     before = str(installed_table())
     assert "not installed" in before and "MIDORI2" in before
     store.fetch("pr2", say=lambda _line: None)
-    assert "2026" in str(installed_table()) and str(site.refs) in str(in_use_table())
+    assert f"{datetime.now(timezone.utc):%Y-%m-%d}" in str(installed_table()) and str(site.refs) in str(in_use_table())
 
 
 @pytest.mark.tools

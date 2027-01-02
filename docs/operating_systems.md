@@ -20,7 +20,7 @@ Only what someone did is listed as working. *Not tried* does not mean it fails.
 **Tried it on another system?** Do the [tutorial](tutorial.md) and check that the table of OTUs is the same:
 
 ```bash
-docker compose exec parafish sh -c 'md5sum /data/runs/tutorial/*/analysis/otu_matrix.csv'
+docker compose exec parafish sh -c 'md5sum /data/runs/example_18s/*/analysis/otu_matrix.csv'
 # ab8ca83c521f989f916a0944ca6c5aa6
 ```
 

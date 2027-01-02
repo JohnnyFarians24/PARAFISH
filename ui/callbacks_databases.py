@@ -8,21 +8,12 @@ from typing import Any
 from dash import Input, Output, State, dcc, html, no_update
 from dash.exceptions import PreventUpdate
 
-from core.config import get_db_paths
-from databases.bold_db import BOLDConfig
 from core.path_guard import NameRefused, upload_name
 from databases.custom_db import CustomDBConfig
-from databases.ncbi_db import NCBIConfig
-from databases.pr2_db import PR2Config
-from databases.reference_filter import resolve_run_marker
-from databases.silva_db import SILVAConfig, silva_rank_path
-from databases.reference_package import selected_packages
-from databases.taxonomy_runner import run_taxonomy_pipeline
-from preprocess.cutadapt_runner import resolve_primers
 from ui.components.collapsible import details
 from ui.components.table import data_table
-from ui.pipeline_state import _normalize_store, get_stage_record, stage_ready, stage_status, utc_now_iso
-from ui.runtime_state import decode_upload_content, latest_run_dir, resolve_project_data, run_config_from_store, serialize_step_output, slugify
+from ui.pipeline_state import _normalize_store, get_stage_record, stage_status
+from ui.runtime_state import decode_upload_content, latest_run_dir, resolve_project_data, slugify
 
 
 # Plain-language headers: "Best_Identity" is a column name, "% identidade" is what the
@@ -1126,12 +1117,11 @@ def register_callbacks(app: Any) -> None:
         return html.Div(children, style={"display": "flex", "flexDirection": "column", "gap": "10px"})
 
     @app.callback(
-        Output("databases-summary", "children", allow_duplicate=True),
+        Output("databases-summary", "children"),
         Input("store-databases-outputs", "data"),
         State("store-project", "data"),
         State("store-samples", "data"),
         State("store-analysis-outputs", "data"),
-        prevent_initial_call="initial_duplicate",
     )
     def _sync_databases_summary(db_out, project_data, samples_data, analysis_out):
         return run_db_classification(
@@ -1455,169 +1445,3 @@ def register_callbacks(app: Any) -> None:
             ),
             raw,
         )
-
-    @app.callback(
-        Output("databases-summary", "children"),
-        Output("store-databases-outputs", "data"),
-        Input("btn-run-databases", "n_clicks"),
-        State("store-project", "data"),
-        State("store-run-config", "data"),
-        State("store-samples", "data"),
-        State("store-analysis-outputs", "data"),
-        State("store-databases-outputs", "data"),
-        prevent_initial_call=True,
-    )
-    def _run_databases(n_clicks, project_data, run_config_data, samples_data, analysis_outputs, databases_outputs):
-        if not n_clicks:
-            raise PreventUpdate
-        run_config = run_config_from_store(project_data, samples_data, run_config_data)
-        analysis_record = _normalize_store(analysis_outputs)
-        existing = _normalize_store(databases_outputs)
-        signature = "|".join([run_config.run_id, run_config.branch.value, analysis_record.get("signature", "")])
-
-        if existing.get("signature") == signature and stage_status(existing) in {"success", "failure", "blocked"}:
-            return run_db_classification(project_data=project_data, samples_data=samples_data, step_outputs={"analysis": analysis_record, "databases": existing}), no_update
-
-        if not stage_ready(analysis_record):
-            record = {
-                "signature": signature,
-                "status": "blocked" if stage_status(analysis_record) == "failure" else "pending",
-                "updated_at": utc_now_iso(),
-                "outputs": {},
-                "log_lines": [{"ts": utc_now_iso(), "level": "ERR" if stage_status(analysis_record) == "failure" else "INF", "msg": "Taxonomy waiting for the analysis to complete"}],
-                "blocked_by": "analysis" if stage_status(analysis_record) == "failure" else None,
-            }
-            return run_db_classification(project_data=project_data, samples_data=samples_data, step_outputs={"analysis": analysis_record, "databases": record}), record
-
-        combined_fasta_value = (analysis_record.get("outputs") or {}).get("combined_fasta")
-        if not combined_fasta_value:
-            record = {
-                "signature": signature,
-                "status": "failure",
-                "updated_at": utc_now_iso(),
-                "outputs": {},
-                "log_lines": [{"ts": utc_now_iso(), "level": "ERR", "msg": "The analysis produced no combined FASTA"}],
-                "error_message": "The analysis produced no combined FASTA",
-            }
-            return run_db_classification(project_data=project_data, samples_data=samples_data, step_outputs={"analysis": analysis_record, "databases": record}), record
-
-        fasta_path = Path(combined_fasta_value)
-        if not fasta_path.exists():
-            record = {
-                "signature": signature,
-                "status": "failure",
-                "updated_at": utc_now_iso(),
-                "outputs": {},
-                "log_lines": [{"ts": utc_now_iso(), "level": "ERR", "msg": f"Combined FASTA not found: {fasta_path}"}],
-                "error_message": f"Combined FASTA not found: {fasta_path}",
-            }
-            return run_db_classification(project_data=project_data, samples_data=samples_data, step_outputs={"analysis": analysis_record, "databases": record}), record
-        db_paths = get_db_paths()
-        custom_db_raw = (run_config.vsearch_params or {}).get("custom_db_path")
-        custom_db_path = Path(custom_db_raw) if custom_db_raw and Path(custom_db_raw).exists() else None
-        custom_db_kind = (run_config.vsearch_params or {}).get("custom_db_kind")
-        from ui.callbacks_results import _find_abundance_matrix
-
-        abundance_matrix_path = _find_abundance_matrix(analysis_record.get("outputs") or {}, run_config.output_dir)
-        sintax_cutoff = float(run_config.vsearch_params.get("sintax_cutoff", 0.8))
-        db_sources = set(
-            (run_config_data or {}).get("db_sources")
-            or (run_config_data or {}).get("vsearch_params", {}).get("db_sources")
-            or []
-        )
-       
-        silva_ranks, _silva_ranks_note = silva_rank_path(db_paths)
-        silva_config = SILVAConfig(db_path=db_paths.silva, rank_path=silva_ranks) if "silva" in db_sources and db_paths.silva and db_paths.silva.exists() else None
-        pr2_config = PR2Config(db_path=db_paths.pr2, tax_path=db_paths.pr2_tax) if "pr2" in db_sources and db_paths.pr2 and db_paths.pr2.exists() else None
-        # BOLDigger3 works against the remote BOLD API, so it must NOT be gated on
-        # a local directory existing — only on the user enabling the BOLD source.
-        # ``run_boldigger`` surfaces a clear message if credentials/tool are absent.
-        bold_config = (
-            BOLDConfig(
-                db_path=db_paths.bold_dir or Path("databases/bold"),
-                db_source=int(run_config.bold_params.get("db", 1)),
-                mode=int(run_config.bold_params.get("mode", 2)),
-            )
-            if "bold" in db_sources
-            else None
-        )
-        ncbi_config = (
-            NCBIConfig(
-                local_db_path=db_paths.blast,
-                use_remote=not (db_paths.blast and db_paths.blast.exists()),
-                evalue=float(run_config.vsearch_params.get("ncbi_evalue", 1e-10)),
-                max_target_seqs=int(run_config.vsearch_params.get("ncbi_maxhits", 5)),
-            )
-            if "ncbi" in db_sources
-            else None
-        )
-
-        log_lines = [{"ts": utc_now_iso(), "level": "RUN", "msg": "Starting taxonomy pipeline"}]
-        run_marker, marker_note = resolve_run_marker(
-            (sample.marker for sample in run_config.samples), run_config.vsearch_params
-        )
-        log_lines.append({"ts": utc_now_iso(), "level": "INFO", "msg": f"Run marker: {run_marker or 'not identified'}"})
-        if marker_note:
-            log_lines.append({"ts": utc_now_iso(), "level": "WARN", "msg": marker_note})
-        taxonomy_result = run_taxonomy_pipeline(
-			fasta_path,
-			run_config.output_dir / "databases",
-			silva_config=silva_config,
-			pr2_config=pr2_config,
-			ncbi_config=ncbi_config,
-			bold_config=bold_config,
-            custom_db_path=custom_db_path,
-            custom_db_kind=custom_db_kind,
-            abundance_matrix_path=Path(abundance_matrix_path) if abundance_matrix_path else None,
-            sintax_cutoff=sintax_cutoff,
-            consensus_method=str(run_config.vsearch_params.get("db_consensus") or "lca"),
-            threads=int(run_config.vsearch_params.get("threads", 8)),
-            # Cut SILVA/PR2 to the region this run amplified: it is what lets them run
-            # locally at all on a small machine, and it matches reference to query.
-            marker=run_marker,
-            primers=resolve_primers(run_config),
-            identity_floor=run_config.vsearch_params.get("identity_floor"),
-            taxdump_path=getattr(get_db_paths(), "taxdump", None),
-            reference_packages=selected_packages(db_sources, getattr(get_db_paths(), "packages", ())),
-		)
-        log_lines.append({"ts": utc_now_iso(), "level": "OK" if taxonomy_result.success else "ERR", "msg": taxonomy_result.error_message or "Taxonomy pipeline completed"})
-        try:
-            from databases.database_metrics import build_database_metrics
-            from core.models import control_sample_ids, negative_control_ids
-            from databases.host import declared_hosts
-
-            metrics_files = {
-                key: str(path)
-                for key, path in build_database_metrics(
-                    run_config.output_dir / "databases",
-                    taxonomy_result.files.get("taxonomy_consensus_csv"),
-                    abundance_matrix_path,
-                    control_samples=control_sample_ids(run_config.samples),
-                    negative_samples=negative_control_ids(run_config.samples),
-                    contaminant_threshold=run_config.vsearch_params.get("contaminant_threshold"),
-                    sample_types={sample.internal_id: sample.sample_type for sample in run_config.samples},
-                    sample_metadata={sample.internal_id: sample.metadata for sample in run_config.samples},
-                    groups={sample.internal_id: sample.group for sample in run_config.samples if sample.group},
-                    detection_min_reads=run_config.vsearch_params.get("detection_min_reads"),
-                    detection_min_relative_abundance=run_config.vsearch_params.get("detection_min_relative_abundance"),
-                    hosts=declared_hosts(run_config.samples),
-                    host_fasta=run_config.vsearch_params.get("host_sequences"),
-                    features_fasta=fasta_path,
-                    taxdump_path=getattr(get_db_paths(), "taxdump", None),
-                    threads=int(run_config.vsearch_params.get("threads", 8)),
-                ).items()
-            }
-        except Exception as exc:
-            metrics_files = {}
-            log_lines.append({"ts": utc_now_iso(), "level": "ERR", "msg": f"Failed to build taxonomy metrics: {exc}"})
-
-        record = {
-            "signature": signature,
-            "status": "success" if taxonomy_result.success else "failure",
-            "updated_at": utc_now_iso(),
-            "outputs": {"taxonomy": serialize_step_output(taxonomy_result)},
-            "metrics_files": metrics_files,
-            "log_lines": log_lines,
-            "error_message": taxonomy_result.error_message,
-        }
-        return run_db_classification(project_data=project_data, samples_data=samples_data, step_outputs={"analysis": analysis_record, "databases": record}), record

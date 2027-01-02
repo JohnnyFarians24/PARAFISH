@@ -2,19 +2,22 @@
 
 from __future__ import annotations
 
+import shutil
 import uuid
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any
 
 from dash import Input, Output, State, ctx, html, no_update
 from dash.exceptions import PreventUpdate
 from dash import ALL
 
+from core.example import EXAMPLE_HOST, EXAMPLE_NAME, example_reads
 from core.project_store import load_all_projects, load_project_bundle, save_project_bundle
 from ui.pipeline_state import get_stage_record, record_belongs_to, stage_status
 from ui.components.sidebar import render_sidebar
 from ui.components.topbar import render_topbar
-from ui.runtime_state import resolve_project_data, restore_run_state
+from ui.runtime_state import project_run_dir, resolve_project_data, restore_run_state, with_lost_details
 
 from ui.pages.page_analysis import layout as analysis_layout
 from ui.pages.page_databases import layout as databases_layout
@@ -224,29 +227,44 @@ def register_callbacks(app: Any) -> None:
 		Output("store-project", "data", allow_duplicate=True),
 		Output("store-samples", "data", allow_duplicate=True),
 		Output("url", "pathname", allow_duplicate=True),
+		Output("samples-upload-status", "children", allow_duplicate=True),
 		Input("btn-load-example", "n_clicks"),
 		State("store-project", "data"),
 		prevent_initial_call=True,
 	)
 	def _load_example(n_clicks, current_store):
+		from ui.callbacks_samples import _samples_from_files, remember_samples
+
 		if not n_clicks:
-			return no_update, no_update, no_update
+			raise PreventUpdate
 		store = current_store or {"active_id": None, "projects": {}}
 		projects = dict(store.get("projects", {}))
 		proj_id = "proj_example"
 		projects[proj_id] = {
 			"id": proj_id,
-			"name": "Example - Trout COI",
-			"project_name": "Example - Trout COI",
+			"name": EXAMPLE_NAME,
+			"project_name": EXAMPLE_NAME,
 			"mode": "Complete",
-			"notes": "Demo project with synthetic COI reads.",
+			"notes": "Synthetic 18S reads of two cod, one with three parasites. The tutorial of the documentation uses them.",
 			"created_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z"),
 			"samples": [],
 			"status": "active",
 			"run_id": "example_run",
 		}
 		store = {"active_id": proj_id, "projects": projects}
-		return store, {}, "/samples"
+		# It made a project with no samples: there was nothing to try.
+		# Copied as an upload is: a run reads only from the folders PARAFISH may use.
+		run_root = project_run_dir(store)
+		(run_root / "input").mkdir(parents=True, exist_ok=True)
+		files = []
+		for path in example_reads():
+			copy = Path(shutil.copy(path, run_root / "input" / path.name))
+			files.append({"filename": copy.name, "path": str(copy), "size": copy.stat().st_size})
+		samples, _, _ = _samples_from_files(files, run_root, store, None, "Example")
+		for sample in samples["samples"]:
+			sample["host"] = EXAMPLE_HOST
+		note = "Two synthetic 18S samples: a cod without parasites, and one with a roundworm, a fluke and a tapeworm. Next, open Setup."
+		return store, remember_samples(store, samples), "/samples", html.Div(note, className="status-pill")
 
 	@app.callback(
 		Output("project-session-state-info", "children"),
@@ -586,7 +604,7 @@ def register_callbacks(app: Any) -> None:
 		if disk_project:
 			projects[proj_id] = disk_project
 		store = {"active_id": proj_id, "projects": projects}
-		return store, (disk_samples or {}), no_update
+		return store, with_lost_details(store, disk_samples), no_update
 
 	@app.callback(
 		Output("topbar", "children"),

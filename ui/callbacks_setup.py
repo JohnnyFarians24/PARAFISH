@@ -69,6 +69,23 @@ def _packages_for(marker: str) -> list:
     return found
 
 
+def _no_reference_left(db_sources, run_config) -> str:
+    """Why no chosen reference could name anything in this run, when one is missing; or ``""``."""
+    from core.config import get_db_paths
+    from core.preflight import how_to_install, missing_references
+    from databases.reference_filter import resolve_run_marker
+    from databases.taxonomy_runner import SOURCE_SUPPORTED_MARKERS, _marker_incompatible
+
+    marker, _ = resolve_run_marker((sample.marker for sample in run_config.samples), run_config.vsearch_params)
+    inapplicable = [source for source in SOURCE_SUPPORTED_MARKERS if _marker_incompatible(source, marker)]
+    missing = missing_references(db_sources, get_db_paths(), inapplicable)
+    unusable = {name.lower() for name in (*missing, *inapplicable)}
+    usable = {str(source).lower() for source in db_sources or ()} - unusable
+    if missing and not usable and not run_config.vsearch_params.get("custom_db_path"):
+        return how_to_install(missing)
+    return ""
+
+
 def register_callbacks(app: Any) -> None:
     """Register setup page callbacks."""
 
@@ -339,7 +356,7 @@ def register_callbacks(app: Any) -> None:
         """
         from analysis.vsearch_runner import PRIMER_PRESETS
         from core.config import get_db_paths
-        from core.preflight import available_memory_bytes, max_samples_for_memory, preflight_notes, total_memory_bytes
+        from core.preflight import available_memory_bytes, how_to_install, max_samples_for_memory, missing_references, preflight_notes, total_memory_bytes
         from databases.reference_filter import marker_filter_applies, resolve_run_marker
 
         samples = [s for s in (samples_data or {}).get("samples", []) if s.get("selected", True)]
@@ -381,6 +398,9 @@ def register_callbacks(app: Any) -> None:
             features=_features_of_last_run(project_data),  # the number of this run is not known yet
             local_packages=_packages_for(marker),
         )
+        missing = missing_references(db_sources or [], get_db_paths(), inapplicable)
+        if missing:
+            notes = [how_to_install(missing), *notes]
 
         pills = [
             html.Div(f"{n_samples} sample(s) selected", className="status-pill"),
@@ -867,6 +887,12 @@ def register_callbacks(app: Any) -> None:
                 className="status-pill badge badge-amber",
             )
             return no_update, no_update, no_update, warning, no_update, no_update
+
+        # Said here and not at the end of the run, when nothing got a name.
+        if enabled_stages["databases"]:
+            problem = _no_reference_left(db_sources, run_config)
+            if problem:
+                return no_update, no_update, no_update, html.Div(problem, className="status-pill badge badge-amber"), no_update, no_update
 
         project_store = dict(project_data or {})
         projects = dict(project_store.get("projects", {}))

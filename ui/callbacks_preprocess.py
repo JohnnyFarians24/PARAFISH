@@ -5,17 +5,14 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from dash import Input, Output, State, dcc, html, no_update
-from dash.exceptions import PreventUpdate
+from dash import Input, Output, State, dcc, html
 
-from preprocess.merge_runner import merger_of, run_merge
 from preprocess.preprocess_metrics import build_preprocess_metrics
-from preprocess.trimmomatic_runner import run_trimmomatic
 from ui.components.log_viewer import log_viewer
 from ui.components.table import data_table
-from ui.pipeline_state import _normalize_store, get_stage_record, stage_ready, stage_status, utc_now_iso
+from ui.pipeline_state import _normalize_store, get_stage_record, stage_status
 from ui.plots import MIN_RETENTION_PCT
-from ui.runtime_state import latest_run_dir, run_config_from_store, samples_from_store, serialize_step_output
+from ui.runtime_state import latest_run_dir
 
 
 def _preprocess_metric_paths(preprocess_data, run_config_data, project_data=None) -> dict[str, str]:
@@ -292,117 +289,3 @@ def register_callbacks(app: Any) -> None:
     """Register preprocess callbacks in the Dash application."""
     # The summary and log viewer are rendered by _sync_preprocess_from_store above,
     # so this callback only has to publish the stage record.
-    @app.callback(
-        Output("store-preprocess-outputs", "data"),
-        Input("btn-run-preprocess", "n_clicks"),
-        State("store-project", "data"),
-        State("store-run-config", "data"),
-        State("store-samples", "data"),
-        State("store-qc-outputs", "data"),
-        State("store-preprocess-outputs", "data"),
-        prevent_initial_call=True,
-    )
-    def _run_preprocess(n_clicks, project_data, run_config_data, samples_data, qc_outputs, preprocess_outputs):
-        if not n_clicks:
-            raise PreventUpdate
-        run_config = run_config_from_store(project_data, samples_data, run_config_data)
-        samples = samples_from_store(samples_data)
-        qc_record = _normalize_store(qc_outputs)
-        existing = _normalize_store(preprocess_outputs)
-        signature = "|".join([run_config.run_id, run_config.branch.value, qc_record.get("signature", ""), *[sample.internal_id for sample in samples]])
-
-        if existing.get("signature") == signature and stage_status(existing) in {"success", "failure", "blocked"}:
-            return no_update
-
-        if not samples:
-            return no_update
-
-        if not stage_ready(qc_record):
-            record = {
-                "signature": signature,
-                "status": "blocked" if stage_status(qc_record) == "failure" else "pending",
-                "updated_at": utc_now_iso(),
-                "outputs": {},
-                "next_samples": [],
-                "log_lines": [
-                    {"ts": utc_now_iso(), "level": "ERR" if stage_status(qc_record) == "failure" else "INF", "msg": "Preprocess waiting for QC to complete"}
-                ],
-                "blocked_by": "qc" if stage_status(qc_record) == "failure" else None,
-            }
-            return record
-
-        input_errors = []
-        for sample in run_config.samples:
-            try:
-                sample.paths.validate(sample.mode)
-            except AssertionError as exc:
-                input_errors.append(str(exc))
-        if input_errors:
-            record = {
-                "signature": signature,
-                "status": "failure",
-                "updated_at": utc_now_iso(),
-                "outputs": {},
-                "next_samples": [],
-                "log_lines": [{"ts": utc_now_iso(), "level": "ERR", "msg": error} for error in input_errors],
-                "error_message": "; ".join(input_errors),
-            }
-            return record
-
-        log_lines = [{"ts": utc_now_iso(), "level": "RUN", "msg": "Starting Trimmomatic stage"}]
-        outputs = {}
-        next_samples = []
-        all_success = True
-
-        for sample in run_config.samples:
-            trim_result = run_trimmomatic(sample, run_config)
-            outputs[sample.internal_id] = {"trimmomatic": serialize_step_output(trim_result)}
-            if trim_result.success:
-                skipped = (trim_result.metrics or {}).get("quality_trim_skipped")
-                message = f"Trimmomatic skipped (pairs merged first): {sample.internal_id}" if skipped else f"Trimmomatic completed: {sample.internal_id}"
-                log_lines.append({"ts": utc_now_iso(), "level": "OK", "msg": message})
-                next_sample = {
-                    "internal_id": sample.internal_id,
-                    "display_label": sample.display_label,
-                    "mode": sample.mode.value,
-                    "marker": sample.marker.value,
-                    "is_control": sample.is_control,
-                    "sample_type": sample.sample_type,
-                    "metadata": dict(sample.metadata),
-                    "group": sample.group,
-                    "host": sample.host,
-                    "r1_path": str(trim_result.files.get("r1_trimmed", sample.paths.r1)),
-                    "r2_path": str(trim_result.files.get("r2_trimmed")) if trim_result.files.get("r2_trimmed") else None,
-                }
-                next_samples.append(next_sample)
-            else:
-                all_success = False
-                log_lines.append({"ts": utc_now_iso(), "level": "ERR", "msg": f"Trimmomatic failed: {sample.internal_id} -> {trim_result.error_message or 'unknown error'}"})
-                continue
-
-            if sample.mode.value == "PE":
-                pear_result = run_merge(sample, run_config, trim_result)
-                outputs[sample.internal_id]["pear"] = serialize_step_output(pear_result)
-                merger_name = "PEAR" if merger_of(run_config) == "pear" else "VSEARCH merge"
-                if pear_result.success:
-                    log_lines.append({"ts": utc_now_iso(), "level": "OK", "msg": f"{merger_name} completed: {sample.internal_id}"})
-                else:
-                    all_success = False
-                    log_lines.append({"ts": utc_now_iso(), "level": "ERR", "msg": f"{merger_name} failed: {sample.internal_id} -> {pear_result.error_message or 'unknown error'}"})
-
-        try:
-            metrics_files = {key: str(path) for key, path in build_preprocess_metrics(run_config.output_dir / "preprocess").items()}
-        except Exception as exc:
-            metrics_files = {}
-            log_lines.append({"ts": utc_now_iso(), "level": "ERR", "msg": f"Failed to build preprocess metrics: {exc}"})
-
-        record = {
-            "signature": signature,
-            "status": "success" if all_success else "failure",
-            "updated_at": utc_now_iso(),
-            "outputs": outputs,
-            "next_samples": next_samples,
-            "metrics_files": metrics_files,
-            "log_lines": log_lines,
-        }
-        return record

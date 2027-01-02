@@ -5,15 +5,13 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, Optional
 
-from dash import Input, Output, State, dcc, html, no_update
+from dash import Input, Output, State, dcc, html
 from dash.exceptions import PreventUpdate
 
-from core.models import AnalysisMode
-from qc.fastqc_runner import run_fastqc
 from qc.qc_metrics import build_qc_metrics
 from ui.components.table import STYLE_CELL, data_table
-from ui.pipeline_state import _normalize_store, get_stage_record, stage_status, utc_now_iso
-from ui.runtime_state import latest_run_dir, resolve_project_data, run_config_from_store, serialize_step_output
+from ui.pipeline_state import _normalize_store, get_stage_record, stage_status
+from ui.runtime_state import latest_run_dir, resolve_project_data
 
 
 def build_qc_summary(*args, **kwargs):
@@ -59,7 +57,7 @@ def _qc_metric_paths(qc_data, run_config_data, project_data=None) -> dict[str, s
         if run_dir is None:
             return {}
         output_dir = str(run_dir)
-    from qc.qc_metrics import build_qc_metrics, qc_metrics_paths
+    from qc.qc_metrics import qc_metrics_paths
 
     qc_dir = Path(output_dir) / "qc"
     existing = qc_metrics_paths(qc_dir)
@@ -169,22 +167,6 @@ def _module_status_panel(status_csv: str):
     )
 
 
-def _qc_preflight(run_config) -> list[str]:
-    errors = []
-    seen_ids = set()
-    for sample in run_config.samples:
-        if sample.internal_id in seen_ids:
-            errors.append(f"Duplicate sample ID: {sample.internal_id}")
-        seen_ids.add(sample.internal_id)
-        try:
-            sample.paths.validate(sample.mode)
-        except AssertionError as exc:
-            errors.append(str(exc))
-        if sample.mode == AnalysisMode.PE and sample.paths.r2 is None:
-            errors.append(f"Modo PE requer R2: {sample.internal_id}")
-    return errors
-
-
 def register_callbacks(app: Any) -> None:
     """Register QC callbacks in the Dash application."""
 
@@ -268,76 +250,9 @@ def register_callbacks(app: Any) -> None:
             _card(stats["mean_gc"], "Mean GC"),
         )
 
+
     @app.callback(
         Output("qc-summary", "children"),
-        Output("store-qc-outputs", "data"),
-        Input("btn-run-qc", "n_clicks"),
-        State("store-project", "data"),
-        State("store-run-config", "data"),
-        State("store-samples", "data"),
-        State("store-qc-outputs", "data"),
-        prevent_initial_call=True,
-    )
-    def _run_qc(n_clicks, project_data, run_config_data, samples_data, qc_outputs):
-        if not n_clicks:
-            raise PreventUpdate
-        run_config = run_config_from_store(project_data, samples_data, run_config_data)
-        if not run_config.samples:
-            return build_qc_summary(project_data=project_data, samples_data=samples_data, step_outputs={"qc": {"status": "pending"}}), no_update
-        signature = "|".join(
-            [
-                run_config.run_id,
-                run_config.branch.value,
-                *[
-                    f"{sample.internal_id}:{sample.paths.r1}:{sample.paths.r2 or ''}:{sample.mode.value}"
-                    for sample in run_config.samples
-                ],
-            ]
-        )
-
-        errors = _qc_preflight(run_config)
-        if errors:
-            record = {
-                "signature": signature,
-                "status": "failure",
-                "updated_at": utc_now_iso(),
-                "errors": errors,
-                "outputs": {},
-                "log_lines": [{"ts": utc_now_iso(), "level": "ERR", "msg": error} for error in errors],
-            }
-            return build_qc_summary(project_data=project_data, samples_data=samples_data, step_outputs={"qc": record}), record
-
-        outputs = {}
-        log_lines = []
-        all_success = True
-        for sample in run_config.samples:
-            log_lines.append({"ts": utc_now_iso(), "level": "RUN", "msg": f"FastQC start: {sample.internal_id}"})
-            result = run_fastqc(sample, run_config.output_dir / "qc" / sample.internal_id, threads=int(run_config.vsearch_params.get("threads", 4)))
-            outputs[sample.internal_id] = serialize_step_output(result)
-            if result.success:
-                log_lines.append({"ts": utc_now_iso(), "level": "OK", "msg": f"FastQC completed: {sample.internal_id}"})
-            else:
-                all_success = False
-                log_lines.append({"ts": utc_now_iso(), "level": "ERR", "msg": f"FastQC failed: {sample.internal_id} -> {result.error_message or 'unknown error'}"})
-
-        try:
-            metrics_files = {key: str(path) for key, path in build_qc_metrics(run_config.output_dir / "qc").items()}
-        except Exception as exc:
-            metrics_files = {}
-            log_lines.append({"ts": utc_now_iso(), "level": "ERR", "msg": f"Failed to build QC metrics: {exc}"})
-
-        record = {
-            "signature": signature,
-            "status": "success" if all_success else "failure",
-            "updated_at": utc_now_iso(),
-            "outputs": outputs,
-            "metrics_files": metrics_files,
-            "log_lines": log_lines,
-        }
-        return build_qc_summary(project_data=project_data, samples_data=samples_data, step_outputs={"qc": record}), record
-
-    @app.callback(
-        Output("qc-summary", "children", allow_duplicate=True),
         Input("store-qc-outputs", "data"),
         State("store-project", "data"),
         State("store-samples", "data"),

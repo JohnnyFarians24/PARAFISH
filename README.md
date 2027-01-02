@@ -26,7 +26,7 @@ The interface has ten pages, in the order of an analysis.
 | # | Page | Tools | What it does |
 |---|---|---|---|
 | 1 | **Project** | | Creates and selects the project that holds samples and runs |
-| 2 | **Samples** | | Upload, paired-end detection from `_R1`/`_R2`, sample sheet (host, type, tissue, individual, site, date, groups) |
+| 2 | **Samples** | | Upload, paired-end detection from the names (`_R1`/`_R2`, Illumina's `_R1_001`), sample sheet (host, type, tissue, individual, site, date, groups) |
 | 3 | **Setup** | | Marker, primers, method, reference sources, tree mode, and a memory preflight |
 | 4 | **QC** | FastQC | Per-file quality reports, read depth and FastQC module status |
 | 5 | **Preprocess** | cutadapt, Trimmomatic, VSEARCH | Primer removal, quality trimming, read merging, reads kept per step |

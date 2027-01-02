@@ -107,9 +107,5 @@ def stage_status(record: Optional[dict]) -> str:
 	return str((record or {}).get("status") or "pending")
 
 
-def stage_ready(record: Optional[dict]) -> bool:
-	return stage_status(record) == "success"
-
-
 def stage_failed(record: Optional[dict]) -> bool:
 	return stage_status(record) in {"failure", "blocked"}

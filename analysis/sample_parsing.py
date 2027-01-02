@@ -19,11 +19,19 @@ class ParsedFastqName:
     marker: Optional[str]
     mode: str
     mate: Optional[int] = None
+    # The name with its _R1/_R2 left open: the two files of a pair have the same one.
+    pair: str = ""
+
+
+# The names Illumina's own software gives: <sample>_S<number>_L<lane>_R<1|2>_<part>, where the
+# lane is missing when the lanes were joined. The sample's name is what comes before _S.
+_ILLUMINA = re.compile(r"(?i)^(?P<sample>.+?)_S\d+(?P<lane>_L\d{3})?_R(?P<mate>[12])_\d{3}$")
 
 
 def _infer_marker_from_name(name: str) -> Optional[str]:
     lowered = str(name or "").lower()
-    if any(token in lowered for token in ("coi", "cox1", "mtcoi")):
+    # Not the start of a word: "Coimbra" is a place.
+    if re.search(r"coi(?![a-z])|cox1", lowered):
         return "COI"
     if any(token in lowered for token in ("12s", "mifish")):
         return "12S"
@@ -31,7 +39,7 @@ def _infer_marker_from_name(name: str) -> Optional[str]:
         return "16S"
     if any(token in lowered for token in ("18s", "18s_r", "euk")):
         return "18S"
-    if "its" in lowered:
+    if re.search(r"(?<![a-z])its(?![a-z])", lowered):
         return "ITS"
     if re.search(r"(?i)(?:^|[^A-Za-z0-9])I\d+[A-Z]?(?:$|[^A-Za-z0-9])", name) and not any(
         token in lowered for token in ("coi", "cox1", "its", "16s", "28s")
@@ -76,8 +84,17 @@ def _detect_mode_and_mate(stem: str) -> Tuple[str, Optional[int]]:
 def parse_fastq_name(raw_path: str) -> ParsedFastqName:
     """Parse a FASTQ/FASTA file name into display and internal naming fields."""
     stem = _strip_extensions(raw_path)
-    mode, mate = _detect_mode_and_mate(stem)
-    normalized = re.sub(r"(?i)(?:[_\.-]?(?:r|fwd|rev)?[_\.-]?(?:1|2|forward|reverse))$", "", stem)
+    illumina = _ILLUMINA.match(stem)
+    if illumina:
+        mode, mate = "PE", int(illumina.group("mate"))
+        # A second lane is another pair of files, so it keeps its lane in the name.
+        lane = illumina.group("lane") or ""
+        normalized = illumina.group("sample") + ("" if lane.upper() in ("", "_L001") else lane)
+        pair = stem[: illumina.start("mate")] + "#" + stem[illumina.end("mate"):]
+    else:
+        mode, mate = _detect_mode_and_mate(stem)
+        normalized = re.sub(r"(?i)(?:[_\.-]?(?:r|fwd|rev)?[_\.-]?(?:1|2|forward|reverse))$", "", stem)
+        pair = normalized
     normalized = normalized.strip("_.-") or stem
     marker = _infer_marker_from_name(stem)
     internal_sample_id = re.sub(r"[^A-Za-z0-9_.-]+", "_", normalized).strip("._-") or "sample"
@@ -88,6 +105,7 @@ def parse_fastq_name(raw_path: str) -> ParsedFastqName:
         marker=marker,
         mode=mode,
         mate=mate,
+        pair=pair.lower(),
     )
 
 

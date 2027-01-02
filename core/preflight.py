@@ -154,6 +154,21 @@ def remote_note(remote: list[str], marker: str, features: Optional[int], local: 
     )
 
 
+def missing_references(db_sources: Iterable[str], db_paths, inapplicable: Iterable[str] = ()) -> list[str]:
+    """The references chosen in Setup that are not installed here (``["SILVA", "PR2"]``)."""
+    chosen = {str(source).lower() for source in db_sources or ()} - {str(source).lower() for source in inapplicable or ()}
+    found = {"SILVA": getattr(db_paths, "silva", None), "PR2": getattr(db_paths, "pr2", None)}
+    return [name for name, path in found.items() if name.lower() in chosen and not (path and Path(path).exists())]
+
+
+def how_to_install(missing: list[str]) -> str:
+    return (
+        f"{' and '.join(missing)} {'is' if len(missing) == 1 else 'are'} chosen but not installed on this computer. To install, "
+        f"type in the terminal: docker compose exec parafish parafish db fetch (without Docker: parafish db fetch). Or untick "
+        f"{'it' if len(missing) == 1 else 'them'} in Identify species."
+    )
+
+
 def preflight_notes(
     db_sources: Iterable[str],
     db_paths,

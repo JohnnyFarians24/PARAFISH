@@ -6,6 +6,7 @@ from dash import dcc, html
 
 from ui.components.collapsible import details
 from ui.components.db_toggle import db_toggle
+from ui.components.setup_link import setup_link
 
 
 def feature_set_bar():
@@ -43,7 +44,7 @@ def layout():
 		[
 			html.Div([html.Div("Databases", className="page-title"), html.Div("Enable and inspect SILVA, PR2, NCBI and BOLD sources.", className="page-sub")], className="page-header"),
 			html.Div(id="databases-run-banner"),
-			html.Div([html.Button("Run Databases", id="btn-run-databases", className="btn-run")], className="control-row"),
+			setup_link(),
 			feature_set_bar(),
 			html.Div(
 				[

@@ -15,7 +15,8 @@ from dash import Input, Output, State, html, no_update
 from dash.exceptions import PreventUpdate
 
 from core import stage_reuse
-from ui.runtime_state import resolve_project_data, slugify
+from ui.callbacks_samples import remember_samples
+from ui.runtime_state import SAMPLE_DETAILS, resolve_project_data, run_sample_details, slugify
 
 REPEAT_OPTIONS = [{"label": f"from {stage}", "value": stage} for stage in stage_reuse.CHAIN]
 STAGE_IDS = ("qc", "preprocess", "analysis", "databases", "phylo")
@@ -150,6 +151,13 @@ def register_callbacks(app: Any) -> None:
             return refuse(f"These samples of the run are no longer in the project: {', '.join(missing)}.")
         if used:
             samples = [{**sample, "selected": str(sample.get("internal_id")) in used} for sample in samples]
+        # As the run had them: a host or a blank changed since would make it another run.
+        details = run_sample_details(run_dir, state)
+        samples = [
+            {**{key: value for key, value in sample.items() if key not in SAMPLE_DETAILS}, **details[str(sample.get("internal_id"))]}
+            if str(sample.get("internal_id")) in details else sample
+            for sample in samples
+        ]
 
         custom = (recorded["parameters"].get("vsearch") or {}).get("custom_db_path")
         custom_store, custom_status = {}, ""
@@ -167,7 +175,7 @@ def register_callbacks(app: Any) -> None:
         )
         return (
             *[values.get(field, no_update) for field in FIELD_IDS], stage, custom_store, custom_status,
-            {**(samples_data or {}), "samples": samples}, note, "/setup", "",
+            remember_samples(project_data, {**(samples_data or {}), "samples": samples}), note, "/setup", "",
         )
 
     @app.callback(

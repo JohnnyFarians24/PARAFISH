@@ -79,10 +79,13 @@ def test_every_page_is_in_the_menu():
         assert re.search(rf"(?::|^) +{re.escape(name)}$", menu, re.MULTILINE), name
 
 
-def test_the_tutorial_uses_the_reads_that_exist():
+def test_the_tutorial_uses_the_example_that_exists():
+    from core.example import EXAMPLE_HOST, example_reads
+
     text = (DOCS / "tutorial.md").read_text(encoding="utf-8")
-    for name in re.search(r"for name in ([^;]+);", text).group(1).split():
-        assert (ROOT / "tests" / "data" / "public" / "reads" / f"SYN18S_{name}.fastq.gz").is_file()
+    assert "**Load example**" in text and EXAMPLE_HOST in text
+    samples = {path.name.split("_R")[0] for path in example_reads()}
+    assert samples == set(re.findall(r"^\| `(SYN18S_\w+)` \|", text, re.MULTILINE))
 
 
 def test_the_check_option_changes_nothing(tmp_path):

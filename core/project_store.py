@@ -57,7 +57,10 @@ def save_project_bundle(project_id: str, project: dict, samples: Optional[dict] 
             return False
         project_dir.mkdir(parents=True, exist_ok=True)
         payload = {"project": project or {}, "samples": samples or {}, "saved_at": _now()}
-        (project_dir / "project.json").write_text(json.dumps(payload, default=str), encoding="utf-8")
+        # Whole or not at all: it is written at every edit, and another browser may be reading it.
+        from core.progress_writer import _atomic_write
+
+        _atomic_write(project_dir / "project.json", json.dumps(payload, default=str))
         return True
     except Exception:
         return False

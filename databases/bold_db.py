@@ -10,6 +10,8 @@ import shutil
 import subprocess
 import sys
 import time
+import urllib.error
+import urllib.request
 from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
@@ -550,6 +552,22 @@ _ANSWER_COLUMNS = {
 }
 _TRANSIENT = ("503", "KeyError", "ConnectionError", "Max retries", "timed out", "RemoteDisconnected", "NewConnectionError", "NameResolutionError", "ProtocolError")
 _POLL_SEC = 2.0
+BOLD_ADDRESS = "https://id.boldsystems.org/"
+
+
+def _service_problem() -> str:
+	"""Why BOLD cannot be reached from this computer, or ``""``.
+
+	BOLDigger3 insists without saying so when the service is down or the network blocks it, and the run
+	would be silent until the timeout.
+	"""
+	try:
+		urllib.request.urlopen(BOLD_ADDRESS, timeout=20).close()
+	except urllib.error.HTTPError:
+		return ""  # it answered
+	except (OSError, ValueError) as exc:
+		return str(getattr(exc, "reason", "") or exc)[:200]
+	return ""
 
 
 def _read_sequences(fasta_path: Path) -> dict[str, str]:
@@ -741,6 +759,9 @@ def _identify(sanitized_fasta: Path, header_mapping, config: BOLDConfig, output_
 		command = _offline_command(sanitized_fasta, local_db, config) if all_answered else _boldigger_command(sanitized_fasta, config)
 		log_lines.append(f"--- boldigger3 attempt {attempt}/{BOLD_ATTEMPTS}: {' '.join(command)}")
 		try:
+			problem = "" if all_answered else _service_problem()
+			if problem:
+				raise subprocess.CalledProcessError(1, command, output=f"ConnectionError: BOLD did not answer ({problem})")
 			completed = _run_identify(command, input=credential_input, cwd=str(output_dir), timeout=config.timeout, tick=keep_new_answers)
 			keep_new_answers(finished=True)
 			log_lines.append((completed.stdout or "") + "\n" + (completed.stderr or ""))
