@@ -5,15 +5,9 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from Bio import SeqIO
-from dash import Input, Output, State, dcc, html, no_update
-from dash.exceptions import PreventUpdate
+from dash import Input, Output, State, dcc, html
 
-from phylo import phylo_input_error
-from phylo.phylo_metrics import build_metrics_from_files
-from phylo.phylo_runner import run_phylo as run_phylo_step
-from ui.pipeline_state import _normalize_store, get_stage_record, stage_ready, stage_status, utc_now_iso
-from ui.runtime_state import run_config_from_store
+from ui.pipeline_state import _normalize_store, get_stage_record, stage_status
 
 
 _GRAPH_CONFIG = {"displaylogo": False, "responsive": True}
@@ -127,10 +121,8 @@ def _build_phylo_summary(**kwargs):
     status = stage_status(stage_record)
     return html.Div(
         [
-            html.Div("Phylogenetics readiness", className="status-pill"),
             html.Div(f"Stage status: {status}", className="status-pill"),
-            html.Div(f"{sample_count} sample group(s) ready for tree inference", className="mini-note"),
-            html.Div(f"{len(step_outputs)} stored output group(s) available for tree building", className="mini-note"),
+            html.Div(f"{sample_count} sample(s) in this project", className="mini-note"),
         ],
         className="chip-list",
     )
@@ -138,147 +130,14 @@ def _build_phylo_summary(**kwargs):
 
 def register_callbacks(app: Any) -> None:
     """Register phylogenetics callbacks in the Dash application."""
+
     @app.callback(
         Output("phylo-summary", "children"),
-        Output("store-phylo-outputs", "data"),
-        Input("btn-run-phylo", "n_clicks"),
-        State("store-project", "data"),
-        State("store-run-config", "data"),
+        Input("store-phylo-outputs", "data"),
         State("store-samples", "data"),
-        State("store-analysis-outputs", "data"),
-        State("store-databases-outputs", "data"),
-        State("store-phylo-outputs", "data"),
-        prevent_initial_call=True,
     )
-    def _run_phylo(n_clicks, project_data, run_config_data, samples_data, analysis_outputs, databases_outputs, phylo_outputs):
-        if not n_clicks:
-            raise PreventUpdate
-        run_config = run_config_from_store(project_data, samples_data, run_config_data)
-        analysis_record = _normalize_store(analysis_outputs)
-        databases_record = _normalize_store(databases_outputs)
-        existing = _normalize_store(phylo_outputs)
-        signature = "|".join([run_config.run_id, run_config.phylo_mode.value if run_config.phylo_mode else "", databases_record.get("signature", ""), analysis_record.get("signature", "")])
-
-        if existing.get("signature") == signature and stage_status(existing) in {"success", "failure", "blocked"}:
-            return _build_phylo_summary(samples_data=samples_data, step_outputs={"analysis": analysis_record, "databases": databases_record, "phylo": existing}), no_update
-
-        if stage_status(databases_record) in {"failure", "blocked"}:
-            blocker = "databases"
-            record = {
-                "signature": signature,
-                "status": "blocked" if blocker else "pending",
-                "updated_at": utc_now_iso(),
-                "outputs": {},
-                "log_lines": [{"ts": utc_now_iso(), "level": "INF", "msg": "Phylo waiting for its inputs to complete"}],
-                "blocked_by": blocker,
-            }
-            return _build_phylo_summary(samples_data=samples_data, step_outputs={"analysis": analysis_record, "databases": databases_record, "phylo": record}), record
-
-        if not stage_ready(databases_record):
-            record = {
-                "signature": signature,
-                "status": "pending",
-                "updated_at": utc_now_iso(),
-                "outputs": {},
-                "log_lines": [{"ts": utc_now_iso(), "level": "INF", "msg": "Phylo waiting for taxonomy to complete"}],
-            }
-            return _build_phylo_summary(samples_data=samples_data, step_outputs={"analysis": analysis_record, "databases": databases_record, "phylo": record}), record
-
-        fasta_value = None
-        if stage_ready(databases_record):
-            fasta_value = (databases_record.get("outputs") or {}).get("taxonomy", {}).get("files", {}).get("annotated_fasta")
-        if not fasta_value:
-            fasta_value = (analysis_record.get("outputs") or {}).get("combined_fasta")
-        if not fasta_value:
-            record = {
-                "signature": signature,
-                "status": "failure",
-                "updated_at": utc_now_iso(),
-                "outputs": {},
-                "log_lines": [{"ts": utc_now_iso(), "level": "ERR", "msg": "No FASTA available for phylo"}],
-                "error_message": "No FASTA available for phylo",
-            }
-            return _build_phylo_summary(samples_data=samples_data, step_outputs={"analysis": analysis_record, "databases": databases_record, "phylo": record}), record
-
-        fasta_path = Path(fasta_value)
-        if not fasta_path.exists():
-            record = {
-                "signature": signature,
-                "status": "failure",
-                "updated_at": utc_now_iso(),
-                "outputs": {},
-                "log_lines": [{"ts": utc_now_iso(), "level": "ERR", "msg": f"FASTA not found: {fasta_path}"}],
-                "error_message": f"FASTA not found: {fasta_path}",
-            }
-            return _build_phylo_summary(samples_data=samples_data, step_outputs={"analysis": analysis_record, "databases": databases_record, "phylo": record}), record
-
-        if fasta_path.stat().st_size == 0:
-            record = {
-                "signature": signature,
-                "status": "failure",
-                "updated_at": utc_now_iso(),
-                "outputs": {},
-                "log_lines": [{"ts": utc_now_iso(), "level": "ERR", "msg": f"Empty FASTA: {fasta_path}"}],
-                "error_message": f"Empty FASTA: {fasta_path}",
-            }
-            return _build_phylo_summary(samples_data=samples_data, step_outputs={"analysis": analysis_record, "databases": databases_record, "phylo": record}), record
-
-        try:
-            seq_count = sum(1 for _ in SeqIO.parse(str(fasta_path), "fasta"))
-        except Exception as exc:
-            record = {
-                "signature": signature,
-                "status": "failure",
-                "updated_at": utc_now_iso(),
-                "outputs": {},
-                "log_lines": [{"ts": utc_now_iso(), "level": "ERR", "msg": f"Failed to read the FASTA for phylo: {exc}"}],
-                "error_message": f"Failed to read the FASTA for phylo: {exc}",
-            }
-            return _build_phylo_summary(samples_data=samples_data, step_outputs={"analysis": analysis_record, "databases": databases_record, "phylo": record}), record
-
-        guard_error = phylo_input_error(seq_count)
-        if guard_error:
-            record = {
-                "signature": signature,
-                "status": "failure",
-                "updated_at": utc_now_iso(),
-                "outputs": {},
-                "log_lines": [{"ts": utc_now_iso(), "level": "ERR", "msg": guard_error}],
-                "error_message": guard_error,
-            }
-            return _build_phylo_summary(samples_data=samples_data, step_outputs={"analysis": analysis_record, "databases": databases_record, "phylo": record}), record
-
-        # Write per feature set, exactly as the pipeline does — a flat phylo/ dir made
-        # the per-set readers (tree viewer, KPIs, Results) look one directory too high.
-        from ui.feature_sets import resolve_feature_set
-
-        feature_set = resolve_feature_set(None, analysis_record.get("outputs") or {}, run_config.output_dir)
-        phylo_base = run_config.output_dir / "phylo" / feature_set
-        phylo_result = run_phylo_step(fasta_path, run_config, phylo_base)
-        phylo_files = {key: str(value) for key, value in phylo_result.files.items()}
-        log_lines = [{"ts": utc_now_iso(), "level": "OK" if phylo_result.success else "ERR", "msg": phylo_result.error_message or "Phylo pipeline completed"}]
-        try:
-            from ui.callbacks_results import _find_abundance_matrix
-
-            metrics_files = build_metrics_from_files(
-                phylo_base,
-                phylo_files,
-                _find_abundance_matrix(analysis_record.get("outputs") or {}, run_config.output_dir),
-            )
-        except Exception as exc:
-            metrics_files = {}
-            log_lines.append({"ts": utc_now_iso(), "level": "ERR", "msg": f"Failed to build phylogeny metrics: {exc}"})
-
-        record = {
-            "signature": signature,
-            "status": "success" if phylo_result.success else "failure",
-            "updated_at": utc_now_iso(),
-            "outputs": {"phylo": {"files": phylo_files, "metrics": phylo_result.metrics}},
-            "metrics_files": metrics_files,
-            "log_lines": log_lines,
-            "error_message": phylo_result.error_message,
-        }
-        return _build_phylo_summary(samples_data=samples_data, step_outputs={"analysis": analysis_record, "databases": databases_record, "phylo": record}), record
+    def _sync_phylo_summary(phylo_outputs, samples_data):
+        return _build_phylo_summary(samples_data=samples_data, step_outputs={"phylo": _normalize_store(phylo_outputs)})
 
     @app.callback(
         Output("phylo-alignment", "children"),

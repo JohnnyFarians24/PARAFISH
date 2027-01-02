@@ -15,6 +15,7 @@ from dash import html
 
 from ui.components.collapsible import details
 from ui.components.log_viewer import log_viewer
+from ui.components.setup_link import setup_link
 
 
 def layout():
@@ -22,7 +23,7 @@ def layout():
 		[
 			html.Div([html.Div("Preprocess", className="page-title"), html.Div("Trimmomatic and read-merging parameters with per-sample progress.", className="page-sub")], className="page-header"),
 			html.Div(id="preprocess-run-banner"),
-			html.Div([html.Button("Run Preprocess", id="btn-run-preprocess", className="btn-run")], className="control-row"),
+			setup_link(),
 			html.Div(id="preprocess-summary", className="empty-state card"),
 			html.Div(id="preprocess-pipeline-bar"),
 

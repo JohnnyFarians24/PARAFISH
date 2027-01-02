@@ -230,7 +230,8 @@ _RULES = (
         r"not configured|reference was not found|preparing the (?:database|reference)|erro a preparar a base|manifest",
         "A reference database is missing or cannot be read",
         "The source is selected in Setup, but its file is not at the configured place or is not valid.",
-        "Check the DB_ paths in .env (docs/references.md lists the files), or deselect this source in Setup.",
+        "Install it: parafish db fetch (with Docker: docker compose exec parafish parafish db fetch); the page References shows what is installed. "
+        "If you set its DB_ path in .env, check that path. Or deselect this source in Setup.",
     ),
     _Rule(
         "no_taxonomy",

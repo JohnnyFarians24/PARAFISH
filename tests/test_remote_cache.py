@@ -18,6 +18,7 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
+from core.failures import explain
 from databases import bold_db, ncbi_db, remote_cache
 from databases.remote_cache import Answers
 
@@ -313,6 +314,26 @@ def _table(result) -> pd.DataFrame:
 
 
 class TestBold:
+    def test_a_service_out_of_reach_is_said_at_once(self, bold, monkeypatch, tmp_path):
+        """BOLDigger3 insists in silence, and the run stopped for 15 minutes without a word."""
+        monkeypatch.undo()
+        monkeypatch.setenv("RUNS_DIR", str(tmp_path / "runs"))
+        monkeypatch.setattr(bold_db, "boldigger_version", lambda: (3, 0, 3))
+        monkeypatch.setattr(bold_db, "BOLD_RETRY_BACKOFF_SEC", 0)
+        monkeypatch.setattr(bold_db, "BOLD_ADDRESS", "http://127.0.0.1:9/")
+        monkeypatch.setenv("no_proxy", "127.0.0.1")
+        monkeypatch.setattr(bold_db, "_run_identify", lambda *_args, **_more: pytest.fail("BOLDigger3 was started"))
+        result, said = _identify(_fasta(tmp_path / "otus.fasta", range(3)), tmp_path / "out", tmp_path)
+        assert not result.success and "BOLD did not answer" in result.error_message
+        assert len(said) == bold_db.BOLD_ATTEMPTS - 1 and explain(result.error_message).title == "A remote server did not answer"
+
+    def test_any_answer_of_the_service_is_an_answer(self, bold, monkeypatch):
+        monkeypatch.undo()
+        monkeypatch.setenv("no_proxy", "127.0.0.1")
+        monkeypatch.setattr(bold_db, "BOLD_ADDRESS", bold.address + "/upload")  # 501 or 404, not a silence
+        bold.server.RequestHandlerClass.do_GET = lambda handler: handler.send_error(503)
+        assert bold_db._service_problem() == ""
+
     def test_a_cut_search_goes_on_and_gives_what_a_whole_one_gives(self, bold, monkeypatch, tmp_path):
         fasta = _fasta(tmp_path / "otus.fasta", range(45))  # three requests
         monkeypatch.setenv("PARAFISH_REMOTE_CACHE_DAYS", "0")

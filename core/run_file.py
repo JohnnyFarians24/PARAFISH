@@ -226,6 +226,11 @@ def _folder_samples(reads: dict, base: Path) -> List[dict]:
         ]
         if not files:
             raise RunFileError(f"[reads] folder: there is no FASTQ file in {folder}")
+        from core.fastq_check import fastq_problem
+
+        for item in files:
+            if problem := fastq_problem(item["path"]):
+                raise RunFileError(f"[reads] {item['filename']} {problem}")
         records = _samples_from_files(files, folder, None, None, "")[0]["samples"]
         return [{**record, "marker": marker or record.get("marker")} for record in records]
     if str(pattern).count("{id}") != 1 or ("r2" in reads and str(reads["r2"]).count("{id}") != 1):

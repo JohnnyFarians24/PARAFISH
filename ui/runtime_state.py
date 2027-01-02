@@ -147,6 +147,38 @@ def restore_run_state(project_data: Optional[dict]) -> Optional[dict]:
 	}
 
 
+# What a person says about a sample in the table, beside which file it is.
+SAMPLE_DETAILS = ("host", "group", "sample_type", "is_control", "metadata")
+
+
+def run_sample_details(run_dir: Optional[Path], state: Optional[dict] = None) -> dict:
+	"""``{sample id: {host, group, type...}}`` as a run had them: from its request, or its record."""
+	if run_dir is None:
+		return {}
+	from core.progress_writer import _read
+	from core.run_queue import REQUEST_FILE
+
+	samples = (_read(Path(run_dir) / REQUEST_FILE).get("samples_data") or {}).get("samples")
+	if not samples:
+		state = _run_state(run_dir) if state is None else state
+		samples = (state.get("preprocess_record") or {}).get("next_samples")
+	return {
+		str(sample.get("internal_id")): {key: sample[key] for key in SAMPLE_DETAILS if sample.get(key)}
+		for sample in samples or [] if isinstance(sample, dict)
+	}
+
+
+def with_lost_details(project_data: Optional[dict], samples_data: Optional[dict]) -> dict:
+	"""The samples of a project saved before their details were (only the files were kept),
+	with what the newest run of the project knew of them. What the project says wins."""
+	samples_data = samples_data or {}
+	samples = samples_data.get("samples") or []
+	if not samples or any(key in sample for sample in samples for key in SAMPLE_DETAILS):
+		return samples_data
+	known = run_sample_details(_newest_by_run_id(_project_run_dirs(project_data)))
+	return {**samples_data, "samples": [{**sample, **known.get(str(sample.get("internal_id")), {})} for sample in samples]}
+
+
 def resolve_project_data(project_store: Optional[dict]) -> dict:
 	project_store = project_store or {}
 	projects = project_store.get("projects")

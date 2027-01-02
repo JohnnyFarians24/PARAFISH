@@ -314,6 +314,8 @@ def _samples_preview(results, looked_in):
 
 
 def register_callbacks(app: Any) -> None:
+    from ui.callbacks_samples import remember_samples
+
     @app.callback(
         Output("sheet-samples-preview", "children"),
         Output("sheet-samples-block", "style"),
@@ -428,16 +430,17 @@ def register_callbacks(app: Any) -> None:
         Output("group-by-result", "children"),
         Input("group-by-field", "value"),
         State("store-samples", "data"),
+        State("store-project", "data"),
         prevent_initial_call=True,
     )
-    def _group_by(field_name, samples_data):
+    def _group_by(field_name, samples_data, project_data):
         samples = (samples_data or {}).get("samples") or []
         if not field_name or not samples:
             raise PreventUpdate
         count = sheet.group_by(samples, field_name)
         groups = sorted({sample["group"] for sample in samples if sample.get("group")})
         shown = ", ".join(groups[:8]) + (f" and {len(groups) - 8} more" if len(groups) > 8 else "")
-        return {**samples_data, "samples": samples}, f"{count} sample(s) grouped by {field_name}: {shown}."
+        return remember_samples(project_data, {**samples_data, "samples": samples}), f"{count} sample(s) grouped by {field_name}: {shown}."
 
     @app.callback(
         Output("host-import-preview", "children"),
@@ -478,9 +481,10 @@ def register_callbacks(app: Any) -> None:
         State("host-overwrite", "value"),
         State("host-bulk-value", "value"),
         State("store-samples", "data"),
+        State("store-project", "data"),
         prevent_initial_call=True,
     )
-    def _apply(n_sheet, n_selected, sheet_data, dictionary_text, overwrite, bulk_value, samples_data):
+    def _apply(n_sheet, n_selected, sheet_data, dictionary_text, overwrite, bulk_value, samples_data, project_data):
         trigger = (callback_context.triggered or [{}])[0].get("prop_id", "").split(".")[0]
         samples = (samples_data or {}).get("samples") or []
         if not samples:
@@ -509,4 +513,4 @@ def register_callbacks(app: Any) -> None:
                 sample["host"] = resolution.species
             changed = len(selected)
             message = f"{changed} selected sample(s) now have {resolution.species} as host."
-        return {**samples_data, "samples": samples}, html.Div(message, className="status-pill")
+        return remember_samples(project_data, {**samples_data, "samples": samples}), html.Div(message, className="status-pill")

@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from dash import dcc, html
 
+from core.example import example_reads
+
 def layout():
 	return html.Div(
 		[
@@ -30,7 +32,7 @@ def layout():
 								[
 										html.Div([html.Label("Project name"), dcc.Input(id="input-project-name", type="text", placeholder="Trout Gill Parasites")]),
 										html.Div([html.Label("Notes"), dcc.Textarea(id="textarea-project-notes", placeholder="Capture protocol and run context here.")]),
-										html.Div([html.Button("Create project", id="btn-create-project", className="btn-parafish btn-run"), html.Button("Load example", id="btn-load-example", className="btn-parafish")], className="control-row"),
+										html.Div([html.Button("Create project", id="btn-create-project", className="btn-parafish btn-run"), html.Button("Load example", id="btn-load-example", className="btn-parafish", style={} if example_reads() else {"display": "none"})], className="chip-list"),
 								],
 								className="card-body",
 							),

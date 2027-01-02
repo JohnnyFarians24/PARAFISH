@@ -1,5 +1,47 @@
 # DEVLOG
 
+## 2027-01-02 — Four faults that could spoil a run, and a first run that is easier
+
+Found by using the platform in Chrome as someone new would. None is in the calculations: they are in the pages and in how the names of
+the files are read.
+
+**Before, and now.**
+
+- **Names given by Illumina.** `Fish1_S1_L001_R1_001.fastq.gz` and its `R2` became two single-end samples. They are now one paired
+  sample, `Fish1`. Lanes other than L001 stay in the name, so each lane is a sample.
+- **A finished run was written over.** Pressing *Start Pipeline* again used the same folder. Each start now makes a new run. Two clicks
+  within 3 seconds are one.
+- **Host, type, group and selection were lost** when a project was opened with *Load*, or on another computer. They are now kept in the project at every
+  change. In projects made before today, they are read from their newest run.
+- **The buttons *Run QC*, *Run Preprocess*, *Run Analysis*, *Run Databases* and *Run Phylo*** were an older way of running: the primers stayed in the reads
+  and the run was not recorded. They are gone, with the 630 lines behind them. One stage, or some, can still be chosen in
+  *Setup*, with the modes *One* and *Special*.
+
+**Also.**
+
+- *Load example* loads the two samples of the tutorial, with their host. It used to make an empty project. The tutorial is three steps shorter.
+- Setup says which references chosen are not installed, and how to install them. If none can be used, the run does not start; it used to fail at
+  the fourth stage.
+- A file that is not FASTQ is left out, with the reason. A file without its pair is marked `no R2` or `no R1`.
+- A run without samples, or without Setup, does not start.
+- After a reload, Progress shows the run in progress.
+- Warnings are yellow and errors red, and long ones wrap. They were all grey.
+- COI and ITS are only read as markers when they are not part of a word: "Coimbra" was read as COI.
+- If BOLD cannot be reached, the run says so and goes on after about 3 minutes for each set of sequences. It used to be silent for 15 minutes each.
+- When the names of the files do not say the marker and no primers are chosen, the message says where to choose them. It said "This is a OTHER run".
+- The server guide says how to install from a pen drive, without building or downloading anything.
+
+**Runs to look at again.** Those started with one of the five buttons (they have no `progress.json`), those with Illumina names that show
+`SE`, and those started a second time from Progress. All others give the same as before.
+
+**Checks.** 1492 tests pass, 6 skipped. The golden tables are unchanged. The names of the 262 COI files of the thesis and those of the Guadiana are read exactly as before.
+The tutorial was followed in Chrome, in queue mode: 35 seconds from *Start Pipeline* to the end, and the same `otu_matrix.csv` (MD5 `ab8ca83c...`) as by the old path.
+
+Two samples of the thesis, COI, with 20,000 pairs of reads each: 94% and 97% of the reads have the primers, and they give 167 OTUs and 65 ASVs in one minute.
+Without BOLD, the run goes on to the tree. To name them, a COI reference on the computer is needed: `parafish db fetch midori2`.
+
+**Left to do.** To join the lanes of one sample, to change the marker in the table, and to run the path in Chrome in CI.
+
 ## 2026-12-27 — The nine updates of Dependabot, in one
 
 Dependabot opened nine pull requests (#3 to #11). Each changed `requirements.txt` or the workflows, but not the locks, so none could

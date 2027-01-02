@@ -208,10 +208,11 @@ def run_problems(config) -> List[str]:
         return []
     marker = auto_without_pair(config)
     if marker:
-        return [
-            f"This is a {marker} run and no primers are set: {marker} has no single standard pair. "
-            "Choose a primer preset or type the primers in Setup (Analysis → Primers)."
-        ]
+        which = (
+            "The names of the files do not say which marker this is, and no primers are set." if marker == "OTHER"
+            else f"This is a {marker} run and no primers are set: {marker} has no single standard pair."
+        )
+        return [f"{which} In Setup, 3 · Find OTUs / ASVs, choose the pair of your samples in PCR primers, or type the two primers."]
     forward, reverse = resolve_primers(config)
     problems, measures = check_samples(getattr(config, "samples", None) or [], forward, reverse, min_pct)
     damaged = [f"{sample}: {measure['damaged']}" for sample, measure in measures.items() if measure.get("damaged")]

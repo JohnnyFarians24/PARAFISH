@@ -9,6 +9,9 @@ where needed.
 [install.md](install.md) instead of them, and use this guide for the references of the group (step 3), the
 folders (step 4) and the first analysis (step 6).
 
+**On a pen drive.** For a server with a slow connection, or with little disk to build an image, see
+[Everything on a pen drive](#everything-on-a-pen-drive), at the end.
+
 ## 1. What the machine needs
 
 - Linux (Ubuntu 20.04 or newer) or Windows with WSL2, x86-64.
@@ -204,3 +207,27 @@ Back up the runs and the settings:
 Every few months, build once with `docker compose build --no-cache` (and the same
 `--build-arg`), even with no new version: it brings the security fixes of the system packages.
 The analysis tools keep the same versions.
+
+## Everything on a pen drive
+
+On a computer where PARAFISH already runs, in its folder (`PEN` is the folder of the pen drive):
+
+```bash
+docker save parafish:latest | gzip > PEN/parafish_image.tar.gz
+docker compose exec parafish python scripts/release_bundle.py --image parafish:latest --out /tmp/pen
+docker compose cp parafish:/tmp/pen/. PEN/
+mkdir -p PEN/refs && cp -r data/dbs/refs/. PEN/refs/
+```
+
+On the server, which needs Docker and nothing else:
+
+```bash
+docker load -i PEN/parafish_image.tar.gz
+tar xzf PEN/parafish-*.tar.gz -C ~ && cd ~/parafish
+cp -r PEN/refs/. data/dbs/refs/
+printf 'PARAFISH_UID=%s\nPARAFISH_GID=%s\n' "$(id -u)" "$(id -g)" > .env
+docker compose up -d --pull never
+docker compose exec parafish parafish check        # ends with "Ready"
+```
+
+Then open `http://localhost:8050` and press **Load example**, to see it work before using your own reads.

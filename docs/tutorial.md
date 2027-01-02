@@ -12,44 +12,31 @@ You need PARAFISH installed and open at <http://localhost:8050> ([Install](insta
 | `SYN18S_BLANK` | A cod (*Gadus morhua*) without parasites |
 | `SYN18S_SPIKED` | The same cod, a nematode (*Hysterothylacium reliquens*), a digenean (*Derogenes varicus*), a tapeworm (*Bothriocephalus scorpii*), and a sequence changed on purpose in 5% of its bases, which is no known species |
 
-## 1. Get the reads and the references
+## 1. Get the references
 
 In the terminal, in the folder of PARAFISH:
 
 ```bash
-mkdir -p data/reads/tutorial
-for name in BLANK_R1 BLANK_R2 SPIKED_R1 SPIKED_R2; do
-  docker compose cp parafish:/app/tests/data/public/reads/SYN18S_$name.fastq.gz data/reads/tutorial/
-done
 docker compose exec parafish parafish db fetch pr2 taxdump
 ```
 
-The last command downloads the PR2 reference and the NCBI taxonomy, and does nothing if they are already
-there. If you set `HOST_READS_DIR` in `.env`, use that folder instead of `data/reads`.
+It downloads the PR2 reference and the NCBI taxonomy, once.
 
-## 2. Project
+## 2. Load the example
 
-Write `Tutorial` as the name and press **Create project**. A project holds the samples and runs of one study.
+In **Project**, press **Load example**. It makes a project with the two samples and opens **Samples**.
 
-![The Project page](assets/tutorial/project.png)
-
-## 3. Samples
-
-Open **Samples**. In **From a folder on the server**, choose the folder *tutorial* and press **Load the 4 FASTQ
-file(s) of this folder**.
-
-![The tutorial folder, with its four files](assets/tutorial/samples_folder.png)
-
-The four files become two samples: `_R1` and `_R2` are the two reads of each pair, and the marker, 18S, was
-found in the names. In **Host**, write `Gadus morhua` in both.
+![The button, in the Project page](assets/tutorial/project.png)
 
 ![The two samples, with their host](assets/tutorial/samples_table.png)
+
+Each sample has two files, `_R1` and `_R2`: the two reads of each pair. The marker, 18S, was found in their names.
 
 - **Host** is the fish the sample was taken from. Its DNA is most of the reads, and is set apart from the parasites.
 - **Type** stays *Sample*. Despite its name, `SYN18S_BLANK` is a fish without parasites, not a negative control. In
   your own data, mark the extraction and PCR blanks here: they are used to find contamination.
 
-## 4. Setup
+## 3. Setup
 
 Open **Setup**. The settings are ready for most runs. Change one thing: in **4 · Identify species**, leave
 only **PR2** ticked. (SILVA is good for 18S too, but it is a larger download, and BOLD has no 18S.)
@@ -60,7 +47,7 @@ At the bottom, press **Run Pipeline**.
 
 ![The button that takes you to Progress](assets/tutorial/setup_run.png)
 
-## 5. Progress
+## 4. Progress
 
 Press **Start Pipeline**. The log shows each step. You can close the browser: the run goes on.
 
@@ -68,7 +55,7 @@ Press **Start Pipeline**. The log shows each step. You can close the browser: th
 
 When it says **Overall: success**, look at the pages of the stages, in the menu on the left.
 
-## 6. What each page shows
+## 5. What each page shows
 
 **QC.** The quality of the reads. FastQC marks *Sequence Duplication* and *Overrepresented sequences* in red:
 in metabarcoding this is expected, since every read is a copy of the same short piece of DNA.
@@ -93,7 +80,7 @@ when the reference cannot say what it is.
 
 ![The Phylo page](assets/tutorial/phylo.png)
 
-## 7. Results
+## 6. Results
 
 **The read funnel** shows how many reads reached the end. Bars in red are steps that lost more than expected.
 
@@ -121,7 +108,7 @@ not close enough to any reference stays without a name, instead of getting that 
 
 If your numbers are these, your installation gives the results it should.
 
-## 8. Take the results
+## 7. Take the results
 
 At the bottom of **Results**:
 
@@ -133,13 +120,4 @@ At the bottom of **Results**:
 
 - Run your own samples: [Running an analysis](running.md).
 - With other sources or settings: **Repeat this run**, in Results, keeps the stages that would come out the same.
-- The same run without the browser, as in [Without the browser](command_line.md):
-
-    ```toml
-    [run]
-    project = "tutorial"
-    db_sources = ["pr2"]
-
-    [reads]
-    folder = "tutorial"
-    ```
+- Without the browser, for many runs: [Without the browser](command_line.md).

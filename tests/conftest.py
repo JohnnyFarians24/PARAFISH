@@ -95,3 +95,9 @@ def public_run(name: str):
 
         _PUBLIC_RUNS[name] = run_dataset(name, Path(tempfile.mkdtemp(prefix="parafish_public_run_")))
     return _PUBLIC_RUNS[name]
+
+
+@pytest.fixture(autouse=True)
+def _bold_is_up(monkeypatch):
+    """The tests replace BOLDigger3, not the question whether the service answers, which would go to the internet."""
+    monkeypatch.setattr("databases.bold_db._service_problem", lambda: "")

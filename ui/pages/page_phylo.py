@@ -12,6 +12,7 @@ from dash import dcc, html
 
 from ui.components.collapsible import details
 from ui.components.ordination_panel import panel as ordination_panel
+from ui.components.setup_link import setup_link
 
 
 def layout():
@@ -25,7 +26,7 @@ def layout():
 				className="page-header",
 			),
 			html.Div(id="phylo-run-banner"),
-			html.Div([html.Button("Run Phylo", id="btn-run-phylo", className="btn-run")], className="control-row"),
+			setup_link(),
 			html.Div(id="phylo-summary", className="empty-state card"),
 			html.Div(id="phylo-pipeline-bar"),
 

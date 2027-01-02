@@ -41,7 +41,7 @@ def client():
     return create_app().server.test_client()
 
 
-def _edit(client, kind, table, sample, value, samples=None):
+def _edit(client, kind, table, sample, value, samples=None, project=None):
     """What the browser sends when one cell changes, with both tables on the page."""
     samples = samples or _samples()
     dependency = next(d for d in client.get("/_dash-dependencies").get_json() if any(kind in str(i["id"]) for i in d["inputs"]))
@@ -52,7 +52,10 @@ def _edit(client, kind, table, sample, value, samples=None):
         "output": dependency["output"],
         "outputs": {"id": "store-samples", "property": dependency["output"].split(".", 1)[1]},
         "inputs": [sent],
-        "state": [{"id": "store-samples", "property": "data", "value": {"files": ["kept"], "samples": samples}}],
+        "state": [
+            {"id": "store-samples", "property": "data", "value": {"files": ["kept"], "samples": samples}},
+            {"id": "store-project", "property": "data", "value": project},
+        ],
         "changedPropIds": [f"{changed}.value"],
     })
     if response.status_code == 204:
