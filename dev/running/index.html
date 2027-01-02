@@ -1042,7 +1042,10 @@
 <p>For the first time, do the <a href="../tutorial/">tutorial</a>.</p>
 <ol>
 <li><strong>Project</strong>: create or select a project.</li>
-<li><strong>Samples</strong>: upload or select FASTQ files (<code>.fastq</code>, <code>.fq</code>, gzipped or not). Assign
+<li><strong>Samples</strong>: put the FASTQ files (<code>.fastq</code>, <code>.fq</code>, gzipped or not) in a folder inside <code>data/reads</code> and open it in
+   <strong>From a folder on the server</strong>, or upload them if they are few. The two files of a pair are found by their names:
+   <code>X_R1</code> and <code>X_R2</code>, <code>X_1</code> and <code>X_2</code>, or those Illumina gives, <code>X_S1_L001_R1_001</code>. A sample sequenced in several lanes
+   makes one sample for each lane. Assign
    groups and set each sample's <strong>Type</strong>: sample, field, extraction or PCR blank, or
    positive control. The blanks are the reference of the contamination screen (decontam's
    prevalence method); every control is kept out of diversity and prevalence. All of this
@@ -1060,6 +1063,9 @@
 <li><strong>Results</strong>: read funnel, per-stage summary, composition, ordination and downloads.
    <a href="../results/">Reading the results</a> says how far to trust a name.</li>
 </ol>
+<p><img alt="A folder with four files, which make two samples" src="../assets/tutorial/samples_folder.png" /></p>
+<p>What you write in <strong>Samples</strong> is kept with the project, and <strong>Start Pipeline</strong> always makes a new run: an earlier one is never
+written over.</p>
 <p>Closing the browser does not lose a run: every page rebuilds its state from the run
 directory on disk.</p>
 <h2 id="trying-another-reference-or-setting">Trying another reference or setting<a class="headerlink" href="#trying-another-reference-or-setting" title="Permanent link">&para;</a></h2>

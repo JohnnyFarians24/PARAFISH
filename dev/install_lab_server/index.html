@@ -531,6 +531,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#everything-on-a-pen-drive" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Everything on a pen drive
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1131,6 +1142,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#everything-on-a-pen-drive" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Everything on a pen drive
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1156,6 +1178,8 @@ where needed.</p>
 <p><strong>Shorter way.</strong> From version 1.2.0-rc3 on, the image is published and steps 2 and 5 need no clone and no build: do
 <a href="../install/">install.md</a> instead of them, and use this guide for the references of the group (step 3), the
 folders (step 4) and the first analysis (step 6).</p>
+<p><strong>On a pen drive.</strong> For a server with a slow connection, or with little disk to build an image, see
+<a href="#everything-on-a-pen-drive">Everything on a pen drive</a>, at the end.</p>
 <h2 id="1-what-the-machine-needs">1. What the machine needs<a class="headerlink" href="#1-what-the-machine-needs" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Linux (Ubuntu 20.04 or newer) or Windows with WSL2, x86-64.</li>
@@ -1312,6 +1336,22 @@ produced them.</p>
 <p>Every few months, build once with <code>docker compose build --no-cache</code> (and the same
 <code>--build-arg</code>), even with no new version: it brings the security fixes of the system packages.
 The analysis tools keep the same versions.</p>
+<h2 id="everything-on-a-pen-drive">Everything on a pen drive<a class="headerlink" href="#everything-on-a-pen-drive" title="Permanent link">&para;</a></h2>
+<p>On a computer where PARAFISH already runs, in its folder (<code>PEN</code> is the folder of the pen drive):</p>
+<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>save<span class="w"> </span>parafish:latest<span class="w"> </span><span class="p">|</span><span class="w"> </span>gzip<span class="w"> </span>&gt;<span class="w"> </span>PEN/parafish_image.tar.gz
+docker<span class="w"> </span>compose<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>parafish<span class="w"> </span>python<span class="w"> </span>scripts/release_bundle.py<span class="w"> </span>--image<span class="w"> </span>parafish:latest<span class="w"> </span>--out<span class="w"> </span>/tmp/pen
+docker<span class="w"> </span>compose<span class="w"> </span>cp<span class="w"> </span>parafish:/tmp/pen/.<span class="w"> </span>PEN/
+mkdir<span class="w"> </span>-p<span class="w"> </span>PEN/refs<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>cp<span class="w"> </span>-r<span class="w"> </span>data/dbs/refs/.<span class="w"> </span>PEN/refs/
+</code></pre></div>
+<p>On the server, which needs Docker and nothing else:</p>
+<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>load<span class="w"> </span>-i<span class="w"> </span>PEN/parafish_image.tar.gz
+tar<span class="w"> </span>xzf<span class="w"> </span>PEN/parafish-*.tar.gz<span class="w"> </span>-C<span class="w"> </span>~<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>~/parafish
+cp<span class="w"> </span>-r<span class="w"> </span>PEN/refs/.<span class="w"> </span>data/dbs/refs/
+<span class="nb">printf</span><span class="w"> </span><span class="s1">'PARAFISH_UID=%s\nPARAFISH_GID=%s\n'</span><span class="w"> </span><span class="s2">"</span><span class="k">$(</span>id<span class="w"> </span>-u<span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="s2">"</span><span class="k">$(</span>id<span class="w"> </span>-g<span class="k">)</span><span class="s2">"</span><span class="w"> </span>&gt;<span class="w"> </span>.env
+docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d<span class="w"> </span>--pull<span class="w"> </span>never
+docker<span class="w"> </span>compose<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>parafish<span class="w"> </span>parafish<span class="w"> </span>check<span class="w">        </span><span class="c1"># ends with "Ready"</span>
+</code></pre></div>
+<p>Then open <code>http://localhost:8050</code> and press <strong>Load example</strong>, to see it work before using your own reads.</p>
 
 
 

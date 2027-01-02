@@ -1714,7 +1714,7 @@ names of samples and files: look at it before making it public.</p>
 <p><strong>What to do.</strong> Set TRIMMOMATIC_ADAPTERS and TRIMMOMATIC_ADAPTERS_PE in .env, or use the Docker image, which has them.</p>
 <h3 id="a-reference-database-is-missing-or-cannot-be-read">A reference database is missing or cannot be read<a class="headerlink" href="#a-reference-database-is-missing-or-cannot-be-read" title="Permanent link">&para;</a></h3>
 <p><strong>Probable cause.</strong> The source is selected in Setup, but its file is not at the configured place or is not valid.</p>
-<p><strong>What to do.</strong> Check the DB_ paths in .env (docs/references.md lists the files), or deselect this source in Setup.</p>
+<p><strong>What to do.</strong> Install it: parafish db fetch (with Docker: docker compose exec parafish parafish db fetch); the page References shows what is installed. If you set its DB_ path in .env, check that path. Or deselect this source in Setup.</p>
 <h3 id="no-source-could-classify-the-sequences">No source could classify the sequences<a class="headerlink" href="#no-source-could-classify-the-sequences" title="Permanent link">&para;</a></h3>
 <p><strong>Probable cause.</strong> Every selected source failed, was skipped, or found nothing. Other entries of this stage say which, when it is known.</p>
 <p><strong>What to do.</strong> Fix the sources listed here, if any, or choose at least one that covers this marker (18S: SILVA or PR2; COI: BOLD).</p>
